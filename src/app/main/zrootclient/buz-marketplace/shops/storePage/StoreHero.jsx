@@ -1,4 +1,4 @@
-import { PLATFORM_ORDER_TEL } from "../../../shared-contact/platformContact";
+import { PHONE_ORDERING_ENABLED, PLATFORM_ORDER_TEL } from "../../../shared-contact/platformContact";
 
 const initials = (name = "") =>
   name
@@ -54,11 +54,13 @@ function StoreHero({ shopData, listingsTotal }) {
             </div>
           )}
         </div>
-        <div className="sp-cta">
-          <a className="sp-btn sp-primary" href={PLATFORM_ORDER_TEL}>
-            Call to order
-          </a>
-        </div>
+        {PHONE_ORDERING_ENABLED && (
+          <div className="sp-cta">
+            <a className="sp-btn sp-primary" href={PLATFORM_ORDER_TEL}>
+              Call to order
+            </a>
+          </div>
+        )}
       </div>
       <div className="sp-stats" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(0, 1fr))" }}>
         <div>

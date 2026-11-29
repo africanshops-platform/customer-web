@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { PLATFORM_ORDER_TEL } from "../../../shared-contact/platformContact";
+import { PHONE_ORDERING_ENABLED, PLATFORM_ORDER_TEL } from "../../../shared-contact/platformContact";
 import { timeLeft } from "./feedTime";
 
 const SECONDS_PER_STATUS = 6;
@@ -94,7 +94,7 @@ function StatusViewer({ statuses, start = 0, shopName, onClose }) {
               {action.label || "Shop now"}
             </button>
           )}
-          {action?.kind === "CALL" && (
+          {PHONE_ORDERING_ENABLED && action?.kind === "CALL" && (
             <a className="sp-story-cta" href={PLATFORM_ORDER_TEL}>
               {action.label || "Call to order"}
             </a>

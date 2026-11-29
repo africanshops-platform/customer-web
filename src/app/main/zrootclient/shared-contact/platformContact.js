@@ -11,3 +11,9 @@ export const PLATFORM_ORDER_TEL = `tel:${PLATFORM_ORDER_PHONE}`;
 
 export const PLATFORM_TRADE_WARNING =
 	"AfricanShops will not be held liable for any trade that does not go through the platform.";
+
+/**
+ * Ordering by phone is switched off until it is decided (founder, 29 Nov 2026): the shop page and status "Call to order"
+ * buttons and the "call to place your order" lines. "Call Seller" and the other contact buttons stay. Set to true to switch it back on.
+ */
+export const PHONE_ORDERING_ENABLED = false;
