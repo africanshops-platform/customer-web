@@ -19,6 +19,7 @@ import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
 import ClienttErrorPage from "src/app/main/zrootclient/components/ClienttErrorPage";
 import { differenceInCalendarDays } from "date-fns";
 import { useCancelUserReservation } from "app/configs/data/server-calls/auth/userapp/a_bookings/use-reservations";
+import { IN_APP_CHAT_ENABLED } from "src/app/shared-components/chat/chatAvailability";
 import PropertyChatDialog from "./PropertyChatDialog";
 import StayCodesCard from "../../StayCodesCard";
 
@@ -421,39 +422,43 @@ function DemoContent(props) {
         </div>
       </div>
 
-      {/* Floating Chat Button */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.5 }}
-        className="fixed bottom-6 right-6 z-50"
-      >
-        <Button
-          variant="contained"
-          startIcon={<ChatBubble />}
-          onClick={handleChatToggle}
-          sx={{
-            textTransform: "none",
-            background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-            px: 4,
-            py: 1.5,
-            borderRadius: "9999px",
-            fontWeight: 600,
-            boxShadow: "0 10px 30px rgba(234, 88, 12, 0.4)",
-            "&:hover": {
-              background: "linear-gradient(135deg, #ea580c 0%, #c2410c 100%)",
-              boxShadow: "0 15px 40px rgba(234, 88, 12, 0.5)",
-              transform: "scale(1.05)",
-            },
-            transition: "all 0.3s ease",
-          }}
-        >
-          Chat with us
-        </Button>
-      </motion.div>
+      {IN_APP_CHAT_ENABLED && (
+        <>
+          {/* Floating Chat Button */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.5 }}
+            className="fixed bottom-6 right-6 z-50"
+          >
+            <Button
+              variant="contained"
+              startIcon={<ChatBubble />}
+              onClick={handleChatToggle}
+              sx={{
+                textTransform: "none",
+                background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
+                px: 4,
+                py: 1.5,
+                borderRadius: "9999px",
+                fontWeight: 600,
+                boxShadow: "0 10px 30px rgba(234, 88, 12, 0.4)",
+                "&:hover": {
+                  background: "linear-gradient(135deg, #ea580c 0%, #c2410c 100%)",
+                  boxShadow: "0 15px 40px rgba(234, 88, 12, 0.5)",
+                  transform: "scale(1.05)",
+                },
+                transition: "all 0.3s ease",
+              }}
+            >
+              Chat with us
+            </Button>
+          </motion.div>
 
-      {/* Property Chat Dialog */}
-      <PropertyChatDialog open={chatOpen} onClose={handleChatToggle} reservation={reservation} />
+          {/* Property Chat Dialog */}
+          <PropertyChatDialog open={chatOpen} onClose={handleChatToggle} reservation={reservation} />
+        </>
+      )}
     </div>
   );
 }
