@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { Button, Typography, IconButton, Chip, Rating } from "@mui/material";
+import { Button, Typography, IconButton, Chip } from "@mui/material";
 import {
   Favorite,
   FavoriteBorder,
@@ -15,6 +15,7 @@ import ClienttErrorPage from "src/app/main/zrootclient/components/ClienttErrorPa
 import ProductPaginationBar from "./ProductPaginationBar";
 import ContentLoadingPlaceholder from "./ContentLoadingPlaceholder";
 import { isItemAvailable, NOT_AVAILABLE_LABEL, NOT_AVAILABLE_NOTE, unavailableLook } from "../../../../shared/itemAvailability";
+import RatingSummary from "src/app/shared-components/ratings/RatingSummary";
 
 /**
  * ProductCard - Individual product card component
@@ -149,23 +150,8 @@ function ProductCard({ product, index }) {
           </Typography>
         )}
 
-        {/* Rating - Using dummy data for now */}
-        <div className="flex items-center gap-2 mb-3">
-          <Rating
-            value={4.5}
-            precision={0.5}
-            size="small"
-            readOnly
-            sx={{
-              "& .MuiRating-iconFilled": {
-                color: "#f59e0b",
-              },
-            }}
-          />
-          <Typography variant="caption" className="text-gray-500">
-            ({Math.floor(Math.random() * 50) + 10})
-          </Typography>
-        </div>
+        {/* Rating: real reviews only */}
+        <RatingSummary rating={product?.rating} count={product?.numReviews} size="small" className="mb-3" />
 
         {/* Price Section */}
         <div className="flex items-end justify-between mb-4">

@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { Typography, Chip, Divider, Card, CardContent, Button, Rating } from "@mui/material";
+import { Typography, Chip, Divider, Card, CardContent, Button } from "@mui/material";
 import {
   Verified,
   Wifi,
@@ -45,6 +45,7 @@ import {
 import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
 import ImageGalleryView from "./ImageGalleryView";
 import ContentLoadingPlaceholder from "../../bookingsPage/shared-components/ContentLoadingPlaceholder";
+import RatingSummary from "src/app/shared-components/ratings/RatingSummary";
 
 // Amenities icon mapping - maps amenity names/labels to their icons
 const AMENITIES_ICON_MAP = {
@@ -406,26 +407,7 @@ function SingleListDemoContent(props) {
 
                 {/* Rating and Location */}
                 <div className="flex items-center gap-4 mb-3">
-                  <div className="flex items-center gap-2">
-                    <Rating value={4.3} precision={0.5} readOnly size="medium" />
-                    <Typography
-                      sx={{
-                        fontSize: "1.25rem",
-                        fontWeight: 700,
-                        color: "#111827",
-                      }}
-                    >
-                      4.3
-                    </Typography>
-                    <Typography
-                      sx={{
-                        fontSize: "1.125rem",
-                        color: "#6b7280",
-                      }}
-                    >
-                      (24 reviews)
-                    </Typography>
-                  </div>
+                  <RatingSummary rating={bookingData?.rating} count={bookingData?.numReviews} />
                 </div>
 
                 <div className="flex items-center gap-2 text-gray-600">
@@ -695,8 +677,8 @@ function SingleListDemoContent(props) {
         propertyData={{
           title: bookingData?.title,
           shortDescription: bookingData?.shortDescription,
-          rating: 4.3,
-          reviewCount: 24,
+          rating: bookingData?.rating,
+          reviewCount: bookingData?.numReviews,
         }}
       />
     </div>

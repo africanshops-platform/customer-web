@@ -3,10 +3,8 @@ import {
   Dialog,
   DialogContent,
   IconButton,
-  TextField,
   Button,
   Typography,
-  Avatar,
   Rating,
   useMediaQuery,
   useTheme,
@@ -17,23 +15,14 @@ import {
   Close,
   NavigateBefore,
   NavigateNext,
-  Send,
-  ThumbUp,
-  Reply,
   ZoomIn,
   Favorite,
   FavoriteBorder,
   Share,
   LocalOffer,
-  Star,
-  Image as ImageIcon,
-  EmojiEmotions,
   RestaurantMenu,
-  VerifiedUser,
 } from "@mui/icons-material";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAppSelector } from "app/store/hooks";
-import { selectUser } from "src/app/auth/user/store/userSlice";
 import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
 
 /**
@@ -48,66 +37,19 @@ import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
  *   • Dish-appropriate copy in review prompts
  */
 function FoodMartImageGalleryView({ open, onClose, images = [], menuData = {}, onAddToCart }) {
-  const user = useAppSelector(selectUser);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const isTablet = useMediaQuery(theme.breakpoints.down("lg"));
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [comment, setComment] = useState("");
-  const [rating, setRating] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
-
-  const [reviews, setReviews] = useState([
-    {
-      id: 1,
-      author: "Adaeze Okafor",
-      authorImage: "https://placehold.co/40x40",
-      timeAgo: "2d",
-      content: "Absolutely delicious! The flavours were perfectly balanced and the portion was generous. Will definitely order again! 🔥",
-      rating: 5,
-      likes: 7,
-      isAuthor: false,
-      replies: [
-        {
-          id: 1,
-          author: "Restaurant Response",
-          authorImage: "https://placehold.co/40x40",
-          timeAgo: "1d",
-          content: "Thank you so much! We're thrilled you loved it — see you at the table again soon! 🍽️",
-          isAuthor: true,
-        },
-      ],
-    },
-  ]);
 
   const handlePrevImage = () =>
     setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
 
   const handleNextImage = () =>
     setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-
-  const handleSubmitComment = () => {
-    if (comment.trim() || rating > 0) {
-      setReviews([
-        {
-          id: reviews.length + 1,
-          author: user?.displayName || "Guest Diner",
-          authorImage: user?.photoURL || "https://placehold.co/40x40",
-          timeAgo: "Just now",
-          content: comment,
-          rating,
-          likes: 0,
-          replies: [],
-          isAuthor: false,
-        },
-        ...reviews,
-      ]);
-      setComment("");
-      setRating(0);
-    }
-  };
 
   const hasDiscount = menuData?.listprice && menuData?.listprice > menuData?.price;
   const discountPercent = hasDiscount
@@ -351,7 +293,7 @@ function FoodMartImageGalleryView({ open, onClose, images = [], menuData = {}, o
             </div>
           </div>
 
-          {/* ── RIGHT: Dish details & reviews ── */}
+          {/* ── RIGHT: Dish details ── */}
           <div
             className={`${isMobile ? "w-full" : "w-1/2"} flex flex-col ${isMobile ? "h-[60vh]" : ""}`}
             style={{ background: "linear-gradient(180deg, #ffffff 0%, #fafaf9 100%)" }}
@@ -411,7 +353,7 @@ function FoodMartImageGalleryView({ open, onClose, images = [], menuData = {}, o
               </div>
 
               {/* Rating */}
-              {menuData?.rating && (
+              {menuData?.rating > 0 && menuData?.reviewCount > 0 && (
                 <div className="flex items-center gap-2 mb-4">
                   <Rating
                     value={menuData.rating}
@@ -423,7 +365,7 @@ function FoodMartImageGalleryView({ open, onClose, images = [], menuData = {}, o
                     {menuData.rating}
                   </Typography>
                   <Typography variant="body2" className="text-gray-500">
-                    ({menuData.reviewCount || 0} reviews)
+                    ({menuData.reviewCount} reviews)
                   </Typography>
                 </div>
               )}
@@ -452,276 +394,8 @@ function FoodMartImageGalleryView({ open, onClose, images = [], menuData = {}, o
             </motion.div>
 
             {/* ── Reviews panel (logged in) ── */}
-            {user?.email && (
-              <>
-                {/* Write a review */}
-                <motion.div
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.4 }}
-                  className={`${isMobile ? "p-4" : "p-6"} border-b-2 border-gray-200 flex-shrink-0`}
-                  style={{ background: "linear-gradient(135deg, #fff7ed 0%, #fef9c3 100%)" }}
-                >
-                  <div className="flex items-center gap-2 mb-3">
-                    <VerifiedUser sx={{ color: "#ea580c", fontSize: "1.5rem" }} />
-                    <Typography variant={isMobile ? "subtitle1" : "h6"} className="font-bold text-gray-900">
-                      Write a Review
-                    </Typography>
-                  </div>
-
-                  {/* Star input */}
-                  <div className="mb-3">
-                    <Typography variant="body2" className="text-gray-700 font-semibold mb-2">
-                      Your Rating
-                    </Typography>
-                    <div className="flex items-center gap-3">
-                      <Rating
-                        value={rating}
-                        onChange={(_, v) => setRating(v)}
-                        size={isMobile ? "medium" : "large"}
-                        sx={{
-                          "& .MuiRating-iconFilled": { color: "#f59e0b" },
-                          "& .MuiRating-iconHover": { color: "#f59e0b" },
-                        }}
-                      />
-                      {rating > 0 && (
-                        <Chip
-                          label={`${rating} star${rating > 1 ? "s" : ""}`}
-                          size="small"
-                          sx={{ backgroundColor: "#ffedd5", color: "#c2410c", fontWeight: 700 }}
-                        />
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Comment input */}
-                  <div className={`flex ${isMobile ? "gap-2" : "gap-3"}`}>
-                    <Avatar
-                      sx={{
-                        width: isMobile ? 36 : 40,
-                        height: isMobile ? 36 : 40,
-                        fontSize: isMobile ? "1rem" : "1.25rem",
-                        backgroundColor: "#ea580c",
-                      }}
-                    >
-                      {user?.displayName?.[0] || "U"}
-                    </Avatar>
-                    <div className="flex-1">
-                      <TextField
-                        fullWidth
-                        multiline
-                        rows={isMobile ? 2 : 3}
-                        placeholder="How was the dish? Share your honest experience…"
-                        value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                        variant="outlined"
-                        sx={{
-                          "& .MuiOutlinedInput-root": {
-                            backgroundColor: "white",
-                            fontSize: isMobile ? "0.875rem" : "1rem",
-                            borderRadius: "12px",
-                            "&:hover fieldset": { borderColor: "#ea580c" },
-                            "&.Mui-focused fieldset": { borderColor: "#ea580c", borderWidth: "2px" },
-                          },
-                        }}
-                      />
-                      <div className={`flex items-center justify-between ${isMobile ? "mt-2" : "mt-3"}`}>
-                        {!isMobile && (
-                          <div className="flex gap-2">
-                            <IconButton size="small" sx={{ backgroundColor: "#f3f4f6", "&:hover": { backgroundColor: "#e5e7eb" } }}>
-                              <EmojiEmotions sx={{ color: "#f59e0b" }} />
-                            </IconButton>
-                            <IconButton size="small" sx={{ backgroundColor: "#f3f4f6", "&:hover": { backgroundColor: "#e5e7eb" } }}>
-                              <ImageIcon sx={{ color: "#3b82f6" }} />
-                            </IconButton>
-                          </div>
-                        )}
-                        <motion.div
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
-                          style={{ marginLeft: isMobile ? "auto" : 0 }}
-                        >
-                          <Button
-                            variant="contained"
-                            size={isMobile ? "small" : "medium"}
-                            endIcon={<Send />}
-                            onClick={handleSubmitComment}
-                            disabled={!comment.trim() && rating === 0}
-                            sx={{
-                              background: "linear-gradient(135deg, #ea580c 0%, #dc2626 100%)",
-                              "&:hover": { background: "linear-gradient(135deg, #c2410c 0%, #b91c1c 100%)" },
-                              textTransform: "none",
-                              fontSize: isMobile ? "0.875rem" : "1rem",
-                              fontWeight: 700,
-                              borderRadius: "12px",
-                              boxShadow: "0 4px 15px rgba(234,88,12,0.3)",
-                            }}
-                          >
-                            Post Review
-                          </Button>
-                        </motion.div>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* Reviews list */}
-                <div className={`flex-1 overflow-y-auto ${isMobile ? "p-4" : "p-6"}`}>
-                  <div className={`flex items-center justify-between ${isMobile ? "mb-3" : "mb-5"}`}>
-                    <div className="flex items-center gap-2">
-                      <Star sx={{ color: "#f59e0b", fontSize: "1.5rem" }} />
-                      <Typography variant={isMobile ? "subtitle1" : "h6"} className="font-bold text-gray-900">
-                        Diner Reviews ({reviews.length})
-                      </Typography>
-                    </div>
-                    <select className={`${isMobile ? "text-xs" : "text-sm"} text-gray-700 border-2 border-gray-200 rounded-lg px-3 py-1 outline-none cursor-pointer hover:border-orange-300 focus:border-orange-500 font-semibold`}>
-                      <option>Most relevant</option>
-                      <option>Newest first</option>
-                      <option>Highest rated</option>
-                    </select>
-                  </div>
-
-                  <div className={`${isMobile ? "space-y-3" : "space-y-5"}`}>
-                    {reviews.map((review, index) => (
-                      <motion.div
-                        key={review.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.1 }}
-                        className="bg-white rounded-xl p-4 border-2 border-gray-100 hover:border-orange-200 hover:shadow-md transition-all"
-                      >
-                        <div className={`flex ${isMobile ? "gap-2" : "gap-3"}`}>
-                          <Avatar
-                            src={review.authorImage}
-                            alt={review.author}
-                            sx={{ width: isMobile ? 40 : 48, height: isMobile ? 40 : 48, border: "3px solid #ffedd5" }}
-                          />
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <Typography variant={isMobile ? "body2" : "body1"} className="font-bold text-gray-900">
-                                {review.author}
-                              </Typography>
-                              <Typography variant="caption" className="text-gray-500">
-                                • {review.timeAgo}
-                              </Typography>
-                              {review.isAuthor && (
-                                <Chip
-                                  icon={<VerifiedUser fontSize="small" />}
-                                  label="Restaurant"
-                                  size="small"
-                                  sx={{ backgroundColor: "#ffedd5", color: "#c2410c", fontWeight: 700, fontSize: "0.7rem" }}
-                                />
-                              )}
-                            </div>
-                            {review.rating && (
-                              <Rating
-                                value={review.rating}
-                                readOnly
-                                size="small"
-                                className="mb-2"
-                                sx={{ "& .MuiRating-iconFilled": { color: "#f59e0b" } }}
-                              />
-                            )}
-                            <Typography variant={isMobile ? "body2" : "body1"} className="text-gray-700 leading-relaxed">
-                              {review.content}
-                            </Typography>
-                            <div className={`flex items-center ${isMobile ? "gap-3 mt-2" : "gap-4 mt-3"}`}>
-                              <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                className={`flex items-center gap-1 text-gray-600 hover:text-orange-600 ${isMobile ? "text-xs" : "text-sm"} font-semibold`}
-                              >
-                                <ThumbUp fontSize="small" sx={{ fontSize: isMobile ? 14 : 16 }} />
-                                <span>{review.likes > 0 ? review.likes : "Like"}</span>
-                              </motion.button>
-                              <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                className={`flex items-center gap-1 text-gray-600 hover:text-orange-600 ${isMobile ? "text-xs" : "text-sm"} font-semibold`}
-                              >
-                                <Reply fontSize="small" sx={{ fontSize: isMobile ? 14 : 16 }} />
-                                <span>Reply</span>
-                              </motion.button>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Replies */}
-                        {review.replies?.length > 0 && (
-                          <div className={`${isMobile ? "ml-8 space-y-2 mt-3" : "ml-12 space-y-3 mt-4"} border-l-2 border-orange-200 pl-4`}>
-                            {review.replies.map((reply) => (
-                              <div key={reply.id} className={`flex ${isMobile ? "gap-2" : "gap-3"} bg-orange-50 rounded-lg p-3`}>
-                                <Avatar src={reply.authorImage} alt={reply.author} sx={{ width: isMobile ? 32 : 36, height: isMobile ? 32 : 36 }} />
-                                <div className="flex-1">
-                                  <div className={`flex items-center ${isMobile ? "gap-1" : "gap-2"} mb-1`}>
-                                    <Typography variant={isMobile ? "caption" : "body2"} className="font-bold text-gray-900">
-                                      {reply.author}
-                                    </Typography>
-                                    <Typography variant="caption" className="text-gray-500">• {reply.timeAgo}</Typography>
-                                    {reply.isAuthor && (
-                                      <span className={`${isMobile ? "text-[10px]" : "text-xs"} bg-orange-600 text-white px-2 py-0.5 rounded font-bold`}>
-                                        Restaurant
-                                      </span>
-                                    )}
-                                  </div>
-                                  <Typography variant={isMobile ? "caption" : "body2"} className="text-gray-700 leading-relaxed">
-                                    {reply.content}
-                                  </Typography>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </motion.div>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
 
             {/* ── Sign-in prompt (logged out) ── */}
-            {!user?.email && (
-              <motion.div
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.4 }}
-                className={`${isMobile ? "p-4" : "p-6"}`}
-              >
-                {/* Dish info for non-logged-in users */}
-                <div className="mb-4 pb-4 border-b border-gray-200">
-                  <Typography variant={isMobile ? "h6" : "h5"} className="font-bold text-gray-900 mb-1">
-                    {menuData?.title || "Dish Name"}
-                  </Typography>
-                  {menuData?.description && (
-                    <Typography variant="body2" className="text-gray-600 mb-2 leading-relaxed">
-                      {menuData.description}
-                    </Typography>
-                  )}
-                  <Typography
-                    variant={isMobile ? "h5" : "h4"}
-                    sx={{
-                      fontWeight: 900,
-                      background: "linear-gradient(to right, #ea580c, #dc2626)",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                    }}
-                  >
-                    ₦{formatCurrency(menuData?.price)}
-                  </Typography>
-                </div>
-
-                {/* Sign-in card */}
-                <div className="bg-orange-50 rounded-2xl p-6 border-2 border-orange-200 text-center">
-                  <RestaurantMenu sx={{ fontSize: "3rem", color: "#ea580c", mb: 1 }} />
-                  <Typography variant="h6" className="font-bold text-gray-900 mb-1">
-                    Sign in to review this dish
-                  </Typography>
-                  <Typography variant="body2" className="text-gray-600">
-                    Help other diners discover great food — share your honest experience
-                  </Typography>
-                </div>
-              </motion.div>
-            )}
           </div>
         </div>
       </DialogContent>

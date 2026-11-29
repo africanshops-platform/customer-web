@@ -3,83 +3,42 @@ import {
   Dialog,
   DialogContent,
   IconButton,
-  TextField,
   Button,
   Typography,
-  Avatar,
-  Divider,
   Rating,
   useMediaQuery,
   useTheme,
   Chip,
   Zoom,
-  Fade,
 } from "@mui/material";
 import {
   Close,
   NavigateBefore,
   NavigateNext,
-  Send,
-  ThumbUp,
-  Reply,
   ZoomIn,
   Favorite,
   FavoriteBorder,
   Share,
   ShoppingCart,
-  VerifiedUser,
   LocalOffer,
-  Star,
-  Image as ImageIcon,
-  EmojiEmotions,
 } from "@mui/icons-material";
 import { motion, AnimatePresence } from "framer-motion";
-import { useAppSelector } from "app/store/hooks";
-import { selectUser } from "src/app/auth/user/store/userSlice";
 import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
 
 /**
  * ProductImageGalleryView Modal Component
  * Completely redesigned with compelling, engaging, and professional UI
- * Full-screen modal for viewing product images with integrated review/comment functionality
+ * Full-screen modal for viewing product images with the listing details
  */
 function ProductImageGalleryView({ open, onClose, images = [], productData = {} }) {
   
-  const user = useAppSelector(selectUser);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const isTablet = useMediaQuery(theme.breakpoints.down("lg"));
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [comment, setComment] = useState("");
-  const [rating, setRating] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
-
-  // Mock reviews data - Replace with actual data from props or API
-  const [reviews, setReviews] = useState([
-    {
-      id: 1,
-      author: "Sarah Johnson",
-      authorImage: "https://placehold.co/40x40",
-      timeAgo: "2d",
-      content: "Great product! Exactly as described and arrived in perfect condition.",
-      rating: 5,
-      likes: 3,
-      isAuthor: false,
-      replies: [
-        {
-          id: 1,
-          author: "Vendor Response",
-          authorImage: "https://placehold.co/40x40",
-          timeAgo: "1d",
-          content:
-            "Thank you for your positive review! We're glad you're satisfied with your purchase.",
-          isAuthor: true,
-        },
-      ],
-    },
-  ]);
 
   const handlePrevImage = () => {
     setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
@@ -91,25 +50,6 @@ function ProductImageGalleryView({ open, onClose, images = [], productData = {} 
 
   const handleThumbnailClick = (index) => {
     setCurrentImageIndex(index);
-  };
-
-  const handleSubmitComment = () => {
-    if (comment.trim() || rating > 0) {
-      const newReview = {
-        id: reviews.length + 1,
-        author: user?.displayName || "Current User",
-        authorImage: user?.photoURL || "https://placehold.co/40x40",
-        timeAgo: "Just now",
-        content: comment,
-        rating: rating,
-        likes: 0,
-        replies: [],
-        isAuthor: false,
-      };
-      setReviews([newReview, ...reviews]);
-      setComment("");
-      setRating(0);
-    }
   };
 
   // Calculate discount percentage
@@ -388,7 +328,7 @@ function ProductImageGalleryView({ open, onClose, images = [], productData = {} 
             </div>
           </div>
 
-          {/* Right Side - Product Details & Reviews Panel */}
+          {/* Right Side - Product Details Panel */}
           <div
             className={`${isMobile ? "w-full" : "w-1/2"} bg-gradient-to-b from-white to-gray-50 flex flex-col ${isMobile ? "h-[60vh]" : ""}`}
           >
@@ -422,7 +362,7 @@ function ProductImageGalleryView({ open, onClose, images = [], productData = {} 
               </Typography>
 
               <Typography variant={isMobile ? "body2" : "body1"} className="text-gray-600 mb-3">
-                {productData?.shortDescription || "Share your thoughts about this product"}
+                {productData?.shortDescription || ""}
               </Typography>
 
               {/* Price Section */}
@@ -449,7 +389,7 @@ function ProductImageGalleryView({ open, onClose, images = [], productData = {} 
               </div>
 
               {/* Rating */}
-              {productData?.rating && (
+              {productData?.rating > 0 && productData?.reviewCount > 0 && (
                 <div className="flex items-center gap-2 mb-3">
                   <Rating
                     value={productData.rating}
@@ -468,7 +408,7 @@ function ProductImageGalleryView({ open, onClose, images = [], productData = {} 
                     {productData.rating}
                   </Typography>
                   <Typography variant="body2" className="text-gray-500">
-                    ({productData.reviewCount || 0} reviews)
+                    ({productData.reviewCount} reviews)
                   </Typography>
                 </div>
               )}
@@ -497,334 +437,6 @@ function ProductImageGalleryView({ open, onClose, images = [], productData = {} 
               </motion.div>
             </motion.div>
 
-            {user?.email && (
-              <>
-                {/* Add Comment Section - Enhanced */}
-                <motion.div
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.4 }}
-                  className={`${isMobile ? "p-4" : "p-6"} border-b-2 border-gray-200 bg-gradient-to-r from-orange-50 to-red-50`}
-                >
-                  <div className="flex items-center gap-2 mb-3">
-                    <VerifiedUser sx={{ color: "#ea580c", fontSize: "1.5rem" }} />
-                    <Typography
-                      variant={isMobile ? "subtitle1" : "h6"}
-                      className="font-bold text-gray-900"
-                    >
-                      Write a Review
-                    </Typography>
-                  </div>
-
-                  {/* Rating Input */}
-                  <div className="mb-3">
-                    <Typography variant="body2" className="text-gray-700 font-semibold mb-2">
-                      Your Rating
-                    </Typography>
-                    <div className="flex items-center gap-3">
-                      <Rating
-                        value={rating}
-                        onChange={(_, newValue) => setRating(newValue)}
-                        size={isMobile ? "medium" : "large"}
-                        sx={{
-                          "& .MuiRating-iconFilled": {
-                            color: "#f59e0b",
-                          },
-                          "& .MuiRating-iconHover": {
-                            color: "#f59e0b",
-                          },
-                        }}
-                      />
-                      {rating > 0 && (
-                        <Chip
-                          label={`${rating} star${rating > 1 ? "s" : ""}`}
-                          size="small"
-                          sx={{
-                            backgroundColor: "#ffedd5",
-                            color: "#c2410c",
-                            fontWeight: 700,
-                          }}
-                        />
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Comment Input */}
-                  <div className={`flex ${isMobile ? "gap-2" : "gap-3"}`}>
-                    <Avatar
-                      sx={{
-                        width: isMobile ? 36 : 40,
-                        height: isMobile ? 36 : 40,
-                        fontSize: isMobile ? "1rem" : "1.25rem",
-                        backgroundColor: "#ea580c",
-                      }}
-                    >
-                      {user?.displayName?.[0] || "U"}
-                    </Avatar>
-                    <div className="flex-1">
-                      <TextField
-                        fullWidth
-                        multiline
-                        rows={isMobile ? 2 : 3}
-                        placeholder="Share your experience with this product..."
-                        value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                        variant="outlined"
-                        sx={{
-                          "& .MuiOutlinedInput-root": {
-                            backgroundColor: "white",
-                            fontSize: isMobile ? "0.875rem" : "1rem",
-                            borderRadius: "12px",
-                            "&:hover fieldset": {
-                              borderColor: "#ea580c",
-                            },
-                            "&.Mui-focused fieldset": {
-                              borderColor: "#ea580c",
-                              borderWidth: "2px",
-                            },
-                          },
-                        }}
-                      />
-                      <div
-                        className={`flex items-center justify-between ${isMobile ? "mt-2" : "mt-3"}`}
-                      >
-                        {!isMobile && (
-                          <div className="flex gap-2">
-                            <IconButton
-                              size="small"
-                              sx={{
-                                backgroundColor: "#f3f4f6",
-                                "&:hover": { backgroundColor: "#e5e7eb" },
-                              }}
-                            >
-                              <EmojiEmotions sx={{ color: "#f59e0b" }} />
-                            </IconButton>
-                            <IconButton
-                              size="small"
-                              sx={{
-                                backgroundColor: "#f3f4f6",
-                                "&:hover": { backgroundColor: "#e5e7eb" },
-                              }}
-                            >
-                              <ImageIcon sx={{ color: "#3b82f6" }} />
-                            </IconButton>
-                          </div>
-                        )}
-                        <motion.div
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
-                          style={{ marginLeft: isMobile ? "auto" : 0 }}
-                        >
-                          <Button
-                            variant="contained"
-                            size={isMobile ? "small" : "medium"}
-                            endIcon={<Send />}
-                            onClick={handleSubmitComment}
-                            disabled={!comment.trim() && rating === 0}
-                            sx={{
-                              background: "linear-gradient(135deg, #ea580c 0%, #dc2626 100%)",
-                              "&:hover": {
-                                background: "linear-gradient(135deg, #c2410c 0%, #b91c1c 100%)",
-                              },
-                              textTransform: "none",
-                              fontSize: isMobile ? "0.875rem" : "1rem",
-                              fontWeight: 700,
-                              borderRadius: "12px",
-                              boxShadow: "0 4px 15px rgba(234, 88, 12, 0.3)",
-                            }}
-                          >
-                            Post Review
-                          </Button>
-                        </motion.div>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* Reviews/Comments List - Enhanced */}
-                <div className={`flex-1 overflow-y-auto ${isMobile ? "p-4" : "p-6"}`}>
-                  <div
-                    className={`flex items-center justify-between ${isMobile ? "mb-3" : "mb-5"}`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Star sx={{ color: "#f59e0b", fontSize: "1.5rem" }} />
-                      <Typography
-                        variant={isMobile ? "subtitle1" : "h6"}
-                        className="font-bold text-gray-900"
-                      >
-                        Reviews ({reviews.length})
-                      </Typography>
-                    </div>
-                    <select
-                      className={`${isMobile ? "text-xs" : "text-sm"} text-gray-700 border-2 border-gray-200 rounded-lg px-3 py-1 outline-none cursor-pointer hover:border-orange-300 focus:border-orange-500 font-semibold`}
-                    >
-                      <option>Most relevant</option>
-                      <option>Newest first</option>
-                      <option>Highest rated</option>
-                    </select>
-                  </div>
-
-                  <div className={`${isMobile ? "space-y-3" : "space-y-5"}`}>
-                    {reviews.map((review, index) => (
-                      <motion.div
-                        key={review.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.1 }}
-                        className="bg-white rounded-xl p-4 border-2 border-gray-100 hover:border-orange-200 hover:shadow-md transition-all"
-                      >
-                        <div className={`flex ${isMobile ? "gap-2" : "gap-3"}`}>
-                          <Avatar
-                            src={review.authorImage}
-                            alt={review.author}
-                            sx={{
-                              width: isMobile ? 40 : 48,
-                              height: isMobile ? 40 : 48,
-                              border: "3px solid #ffedd5",
-                            }}
-                          />
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <Typography
-                                variant={isMobile ? "body2" : "body1"}
-                                className="font-bold text-gray-900"
-                              >
-                                {review.author}
-                              </Typography>
-                              <Typography variant="caption" className="text-gray-500">
-                                • {review.timeAgo}
-                              </Typography>
-                              {review.isAuthor && (
-                                <Chip
-                                  icon={<VerifiedUser fontSize="small" />}
-                                  label="Vendor"
-                                  size="small"
-                                  sx={{
-                                    backgroundColor: "#ffedd5",
-                                    color: "#c2410c",
-                                    fontWeight: 700,
-                                    fontSize: "0.7rem",
-                                  }}
-                                />
-                              )}
-                            </div>
-                            {review.rating && (
-                              <Rating
-                                value={review.rating}
-                                readOnly
-                                size="small"
-                                className="mb-2"
-                                sx={{
-                                  "& .MuiRating-iconFilled": {
-                                    color: "#f59e0b",
-                                  },
-                                }}
-                              />
-                            )}
-                            <Typography
-                              variant={isMobile ? "body2" : "body1"}
-                              className="text-gray-700 leading-relaxed"
-                            >
-                              {review.content}
-                            </Typography>
-                            <div
-                              className={`flex items-center ${isMobile ? "gap-3 mt-2" : "gap-4 mt-3"}`}
-                            >
-                              <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                className={`flex items-center gap-1 text-gray-600 hover:text-orange-600 ${isMobile ? "text-xs" : "text-sm"} font-semibold`}
-                              >
-                                <ThumbUp fontSize="small" sx={{ fontSize: isMobile ? 14 : 16 }} />
-                                <span>{review.likes > 0 ? review.likes : "Like"}</span>
-                              </motion.button>
-                              <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                className={`flex items-center gap-1 text-gray-600 hover:text-orange-600 ${isMobile ? "text-xs" : "text-sm"} font-semibold`}
-                              >
-                                <Reply fontSize="small" sx={{ fontSize: isMobile ? 14 : 16 }} />
-                                <span>Reply</span>
-                              </motion.button>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Nested Replies */}
-                        {review.replies && review.replies.length > 0 && (
-                          <div
-                            className={`${isMobile ? "ml-8 space-y-2 mt-3" : "ml-12 space-y-3 mt-4"} border-l-2 border-orange-200 pl-4`}
-                          >
-                            {review.replies.map((reply) => (
-                              <div
-                                key={reply.id}
-                                className={`flex ${isMobile ? "gap-2" : "gap-3"} bg-orange-50 rounded-lg p-3`}
-                              >
-                                <Avatar
-                                  src={reply.authorImage}
-                                  alt={reply.author}
-                                  sx={{
-                                    width: isMobile ? 32 : 36,
-                                    height: isMobile ? 32 : 36,
-                                  }}
-                                />
-                                <div className="flex-1">
-                                  <div
-                                    className={`flex items-center ${isMobile ? "gap-1" : "gap-2"} mb-1`}
-                                  >
-                                    <Typography
-                                      variant={isMobile ? "caption" : "body2"}
-                                      className="font-bold text-gray-900"
-                                    >
-                                      {reply.author}
-                                    </Typography>
-                                    <Typography variant="caption" className="text-gray-500">
-                                      • {reply.timeAgo}
-                                    </Typography>
-                                    {reply.isAuthor && (
-                                      <span
-                                        className={`${isMobile ? "text-[10px]" : "text-xs"} bg-orange-600 text-white px-2 py-0.5 rounded font-bold`}
-                                      >
-                                        Vendor
-                                      </span>
-                                    )}
-                                  </div>
-                                  <Typography
-                                    variant={isMobile ? "caption" : "body2"}
-                                    className="text-gray-700 leading-relaxed"
-                                  >
-                                    {reply.content}
-                                  </Typography>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </motion.div>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-
-            {!user?.email && (
-              <motion.div
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.4 }}
-                className={`${isMobile ? "p-4" : "p-6"} text-center`}
-              >
-                <div className="bg-orange-50 rounded-2xl p-6 border-2 border-orange-200">
-                  <VerifiedUser sx={{ fontSize: "3rem", color: "#ea580c", mb: 2 }} />
-                  <Typography variant="h6" className="font-bold text-gray-900 mb-2">
-                    Sign in to leave a review
-                  </Typography>
-                  <Typography variant="body2" className="text-gray-600">
-                    Share your experience with other shoppers
-                  </Typography>
-                </div>
-              </motion.div>
-            )}
           </div>
         </div>
       </DialogContent>

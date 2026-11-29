@@ -17,7 +17,7 @@ function FoodMartCard({
   category = "Restaurant",
   rating = 0,
   reviewCount = 0,
-  priceRange = "$$",
+  priceRange,
 }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -150,8 +150,8 @@ function FoodMartCard({
         {/* Category and Price Range */}
         <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
           <span>{category}</span>
-          <span>•</span>
-          <span>{priceRange}</span>
+          {priceRange && <span>•</span>}
+          {priceRange && <span>{priceRange}</span>}
         </div>
 
         {/* Title */}
@@ -170,10 +170,18 @@ function FoodMartCard({
 
         {/* Rating Row */}
         <div className="flex items-center gap-2 mb-4">
-          <div className="flex text-xs">{renderStars()}</div>
-          <Typography variant="body2" className="text-gray-600 text-sm">
-            ({reviewCount.toString().padStart(2, "0")})
-          </Typography>
+          {reviewCount > 0 && rating > 0 ? (
+            <>
+              <div className="flex text-xs">{renderStars()}</div>
+              <Typography variant="body2" className="text-gray-600 text-sm">
+                ({reviewCount.toString().padStart(2, "0")})
+              </Typography>
+            </>
+          ) : (
+            <Typography variant="body2" className="text-gray-500 text-sm">
+              No reviews yet
+            </Typography>
+          )}
         </div>
 
         {/* Visit Mart Button */}

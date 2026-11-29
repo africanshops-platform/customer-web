@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useMemo } from "react";
-import { Button, Skeleton, Typography } from "@mui/material";
+import React, { useMemo } from "react";
+import { Button, Skeleton } from "@mui/material";
 
 import RecommendedHead from "./rcshubcomponents/RecommendedHead";
 import useGetAllFoodMarts from "app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo";
@@ -38,9 +38,9 @@ function RestaurantAndSpotsHub() {
                 title={foodmart?.title}
                 location={foodmart?.location || foodmart?.address || "Location not specified"}
                 category={foodmart?.category || "Restaurant"}
-                rating={foodmart?.rating || 4.5}
-                reviewCount={foodmart?.reviewCount || 10}
-                priceRange={foodmart?.priceRange || "$$"}
+                rating={foodmart?.rating || 0}
+                reviewCount={foodmart?.numReviews || foodmart?.reviewCount || 0}
+                priceRange={foodmart?.priceRange}
               />
             ))}
           </div>
