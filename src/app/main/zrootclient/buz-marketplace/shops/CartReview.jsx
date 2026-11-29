@@ -1759,7 +1759,7 @@ function CartReview() {
                       />
                     </svg>
                     <Typography variant="body2" className="text-gray-600">
-                      <strong>Losing these products</strong> - Stock is limited and selling fast
+                      <strong>Losing these products</strong> - You would need to add them again
                     </Typography>
                   </div>
 

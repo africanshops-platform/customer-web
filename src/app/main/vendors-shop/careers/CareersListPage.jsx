@@ -170,7 +170,7 @@ function CareersListPage() {
 						{...fadeUp(0.06)}
 						className="text-[30px] md:text-[48px] font-extrabold text-white leading-tight mb-4"
 					>
-						Help build the platform millions of Africans trade, ship, and grow through
+						Help build the platform Africans will trade, ship, and grow through
 					</motion.h1>
 					<motion.p
 						{...fadeUp(0.12)}

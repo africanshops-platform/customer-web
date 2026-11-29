@@ -254,7 +254,7 @@ function AboutUs() {
                     >
                       <Typography className="font-bold text-xl mb-2">Join Our Community</Typography>
                       <Typography className="mb-4">
-                        Millions of shoppers can't wait to see what you have in store. Become a part
+                        Put what you sell in front of shoppers. Become a part
                         of our community as we drive Africa's trade hub.
                       </Typography>
 

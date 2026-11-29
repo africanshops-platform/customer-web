@@ -5,10 +5,8 @@ import {
   LocalOffer,
   Star,
   Verified,
-  LocalShipping,
   Inventory,
   Phone,
-  WhatsApp,
   Share,
   FavoriteBorder,
   Favorite,
@@ -409,7 +407,7 @@ function DemoContentSingleProduct(props) {
                 <div className="flex items-center gap-2 mb-4">
                   <LocalOffer sx={{ color: "#a855f7", fontSize: "1.5rem" }} />
                   <Typography variant="h6" className="font-bold text-gray-900">
-                    Special Promotions
+                    Good to know
                   </Typography>
                 </div>
                 <ul className="space-y-3">
@@ -418,16 +416,6 @@ function DemoContentSingleProduct(props) {
                       icon: Phone,
                       text: `Call ${PLATFORM_ORDER_PHONE} to place your order`,
                       color: "#10b981",
-                    },
-                    {
-                      icon: WhatsApp,
-                      text: "Need extra money? Loan up to ₦500,000 on your Africanshops Wallet",
-                      color: "#22c55e",
-                    },
-                    {
-                      icon: LocalShipping,
-                      text: "Enjoy cheaper shipping fees when you select a PickUp Station at checkout",
-                      color: "#3b82f6",
                     },
                   ].map((promo, index) => (
                     <motion.li

@@ -1,5 +1,4 @@
 import FoodMartFilterList from "./FoodMartFilterList";
-import FoodMartAdsSlider from "./FoodMartAdsSlider";
 
 function DemoSidebar({ onFilterChange }) {
   return (
@@ -9,22 +8,9 @@ function DemoSidebar({ onFilterChange }) {
         background: "linear-gradient(180deg, #f9fafb 0%, #f3f4f6 100%)",
       }}
     >
-      {/* Filter Section — 70% */}
-      <div className="flex-[7] overflow-y-auto overflow-x-hidden mb-4">
+      {/* Filters */}
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
         <FoodMartFilterList onFilterChange={onFilterChange} />
-      </div>
-
-      {/* Ads Slider Section — 30% */}
-      <div
-        className="flex-[3] min-h-0 rounded-2xl overflow-hidden shadow-lg"
-        style={{
-          background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-          padding: "4px",
-        }}
-      >
-        <div className="h-full rounded-xl overflow-hidden bg-white">
-          <FoodMartAdsSlider />
-        </div>
       </div>
     </div>
   );
