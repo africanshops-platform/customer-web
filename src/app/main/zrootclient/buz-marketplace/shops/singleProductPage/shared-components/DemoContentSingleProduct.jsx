@@ -23,6 +23,7 @@ import ProductImageGalleryView from "./ProductImageGalleryView";
 import SingleProductLoadingPlaceholder from "./SingleProductLoadingPlaceholder";
 import OffPlatformNotice from "../../../../shared-contact/OffPlatformNotice";
 import {
+  PHONE_ORDERING_ENABLED,
   PLATFORM_ORDER_PHONE,
   PLATFORM_ORDER_TEL,
 } from "../../../../shared-contact/platformContact";
@@ -403,36 +404,38 @@ function DemoContentSingleProduct(props) {
               <OffPlatformNotice className="mt-2" />
 
               {/* Promotions Section */}
-              <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-6 border border-purple-200">
-                <div className="flex items-center gap-2 mb-4">
-                  <LocalOffer sx={{ color: "#a855f7", fontSize: "1.5rem" }} />
-                  <Typography variant="h6" className="font-bold text-gray-900">
-                    Good to know
-                  </Typography>
+              {PHONE_ORDERING_ENABLED && (
+                <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-6 border border-purple-200">
+                  <div className="flex items-center gap-2 mb-4">
+                    <LocalOffer sx={{ color: "#a855f7", fontSize: "1.5rem" }} />
+                    <Typography variant="h6" className="font-bold text-gray-900">
+                      Good to know
+                    </Typography>
+                  </div>
+                  <ul className="space-y-3">
+                    {[
+                      {
+                        icon: Phone,
+                        text: `Call ${PLATFORM_ORDER_PHONE} to place your order`,
+                        color: "#10b981",
+                      },
+                    ].map((promo, index) => (
+                      <motion.li
+                        key={index}
+                        whileHover={{ x: 5 }}
+                        className="flex items-start gap-3 p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
+                      >
+                        <promo.icon
+                          sx={{ color: promo.color, fontSize: "1.5rem", marginTop: "2px" }}
+                        />
+                        <Typography variant="body2" className="text-gray-700 leading-relaxed">
+                          {promo.text}
+                        </Typography>
+                      </motion.li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="space-y-3">
-                  {[
-                    {
-                      icon: Phone,
-                      text: `Call ${PLATFORM_ORDER_PHONE} to place your order`,
-                      color: "#10b981",
-                    },
-                  ].map((promo, index) => (
-                    <motion.li
-                      key={index}
-                      whileHover={{ x: 5 }}
-                      className="flex items-start gap-3 p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
-                    >
-                      <promo.icon
-                        sx={{ color: promo.color, fontSize: "1.5rem", marginTop: "2px" }}
-                      />
-                      <Typography variant="body2" className="text-gray-700 leading-relaxed">
-                        {promo.text}
-                      </Typography>
-                    </motion.li>
-                  ))}
-                </ul>
-              </div>
+              )}
             </div>
           </div>
         </motion.div>

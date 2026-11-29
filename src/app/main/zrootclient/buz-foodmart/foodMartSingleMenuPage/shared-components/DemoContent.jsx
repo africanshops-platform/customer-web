@@ -21,7 +21,7 @@ import AddToFoodCartButton from "../../components/AddToFoodCartButton";
 import FoodMartDetailsWithReviews from "./FoodMartDetailsWithReviews";
 import FoodMartImageGalleryView from "./FoodMartImageGalleryView";
 import OffPlatformNotice from "../../../shared-contact/OffPlatformNotice";
-import { PLATFORM_ORDER_PHONE, PLATFORM_ORDER_TEL } from "../../../shared-contact/platformContact";
+import { PHONE_ORDERING_ENABLED, PLATFORM_ORDER_PHONE, PLATFORM_ORDER_TEL } from "../../../shared-contact/platformContact";
 import { isItemAvailable, NOT_AVAILABLE_NOTE } from "../../../shared/itemAvailability";
 
 const PLACEHOLDER_IMG = "https://placehold.co/500x500/fff7ed/ea580c?text=No+Image";
@@ -379,7 +379,9 @@ function DemoContent({ isLoading, isError, menuData, onAddToFoodCart, addFoodCar
                 </div>
                 <ul className="space-y-3">
                   {[
-                    { Icon: Phone, text: `Call ${PLATFORM_ORDER_PHONE} to place your order directly`, color: "#10b981" },
+                    ...(PHONE_ORDERING_ENABLED
+                      ? [{ Icon: Phone, text: `Call ${PLATFORM_ORDER_PHONE} to place your order directly`, color: "#10b981" }]
+                      : []),
                     { Icon: LocalShipping, text: "Delivery is priced by the distance from the restaurant to your door", color: "#3b82f6" },
                   ].map(({ Icon, text, color }, index) => (
                     <motion.li
