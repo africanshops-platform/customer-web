@@ -534,7 +534,7 @@ function ContactUs() {
               Become a Part of Our Community
             </Typography>
             <Typography className="text-xl text-white/95 mb-8 max-w-3xl mx-auto">
-              Millions of shoppers can't wait to see what you have in store. Join Africanshops as we
+              Put what you sell in front of shoppers. Join Africanshops as we
               drive Africa's digital trade hub to new heights.
             </Typography>
             <div className="flex flex-wrap gap-4 justify-center">

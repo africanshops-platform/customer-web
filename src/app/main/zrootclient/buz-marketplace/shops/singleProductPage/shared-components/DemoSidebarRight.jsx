@@ -1,13 +1,11 @@
-import { Typography, Divider } from "@mui/material";
-import { Campaign, TrendingUp } from "@mui/icons-material";
+import { Typography } from "@mui/material";
+import { TrendingUp } from "@mui/icons-material";
 import { motion } from "framer-motion";
 import MinimumOrderDialogue from "./MinimumOrderDialogue";
-import AdsSlider from "./AdsSlider";
 
 /**
  * DemoSidebarRight Component
- * Completely redesigned with compelling, engaging, and professional UI
- * Features minimum order dialogue and beautiful ads slider
+ * The bulk order panel and the secure shopping note.
  */
 
 function DemoSidebarRight(props) {
@@ -43,7 +41,7 @@ function DemoSidebarRight(props) {
                 color: "white",
               }}
             >
-              Bulk Orders & Deals
+              Bulk Orders
             </Typography>
           </div>
         </motion.div>
@@ -55,47 +53,6 @@ function DemoSidebarRight(props) {
           transition={{ delay: 0.2, duration: 0.5 }}
         >
           <MinimumOrderDialogue productData={productInfo} />
-        </motion.div>
-
-        {/* Divider with Icon */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
-          className="flex items-center gap-4"
-        >
-          <Divider sx={{ flex: 1 }} />
-          <Campaign sx={{ color: "#ea580c", fontSize: "1.5rem" }} />
-          <Divider sx={{ flex: 1 }} />
-        </motion.div>
-
-        {/* Ads Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5, duration: 0.5 }}
-        >
-          <div
-            className="p-4 rounded-xl flex items-center gap-3 mb-6"
-            style={{
-              background: "linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)",
-              boxShadow: "0 4px 15px rgba(139, 92, 246, 0.3)",
-            }}
-          >
-            <Campaign sx={{ color: "white", fontSize: "1.75rem" }} />
-            <Typography
-              sx={{
-                fontSize: "1.25rem",
-                fontWeight: 700,
-                color: "white",
-              }}
-            >
-              Special Promotions
-            </Typography>
-          </div>
-
-          {/* Ads Slider */}
-          <AdsSlider />
         </motion.div>
 
         {/* Trust Badge Section */}
