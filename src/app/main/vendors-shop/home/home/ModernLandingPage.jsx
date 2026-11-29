@@ -12,7 +12,8 @@ import "react-responsive-carousel/lib/styles/carousel.min.css";
 // Material-UI Icons
 import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
 import InfoIcon from "@mui/icons-material/Info";
-import PhoneIcon from "@mui/icons-material/Phone";
+// Call to Order is switched off until phone ordering is decided; restore this import with the card below.
+// import PhoneIcon from "@mui/icons-material/Phone";
 import StoreIcon from "@mui/icons-material/Store";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
@@ -173,8 +174,8 @@ function ModernLandingPage() {
                     maxWidth: "600px",
                   }}
                 >
-                  Shop authentic products, book premium stays,
-                  <br /> discover amazing restaurants, and explore investment <br /> opportunities —{" "}
+                  Shop authentic products, book stays,
+                  <br /> and discover restaurants —{" "}
                   <span style={{ fontWeight: 500, color: "#fde047" }}>all in one ecosystem</span>.
                 </Typography>
               </motion.div>
@@ -317,10 +318,10 @@ function ModernLandingPage() {
                       />
                       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 sm:p-4 md:p-6">
                         <Typography className="text-white font-bold text-sm sm:text-lg md:text-xl">
-                          Premium Electronics
+                          Electronics
                         </Typography>
                         <Typography className="text-white/90 text-xs sm:text-sm">
-                          Exclusive deals on top brands
+                          Shop electronics from our merchants
                         </Typography>
                       </div>
                     </div>
@@ -333,10 +334,10 @@ function ModernLandingPage() {
                       />
                       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 sm:p-4 md:p-6">
                         <Typography className="text-white font-bold text-sm sm:text-lg md:text-xl">
-                          Luxury Accommodations
+                          Stays
                         </Typography>
                         <Typography className="text-white/90 text-xs sm:text-sm">
-                          Book your perfect stay across Africa
+                          Book apartments and hotels
                         </Typography>
                       </div>
                     </div>
@@ -349,10 +350,10 @@ function ModernLandingPage() {
                       />
                       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 sm:p-4 md:p-6">
                         <Typography className="text-white font-bold text-sm sm:text-lg md:text-xl">
-                          Fine Dining Experience
+                          Dining
                         </Typography>
                         <Typography className="text-white/90 text-xs sm:text-sm">
-                          Discover Africa's best restaurants
+                          Order from restaurants near you
                         </Typography>
                       </div>
                     </div>
@@ -368,7 +369,7 @@ function ModernLandingPage() {
                           Fashion & Style
                         </Typography>
                         <Typography className="text-white/90 text-xs sm:text-sm">
-                          Trending styles and new arrivals
+                          Find your style
                         </Typography>
                       </div>
                     </div>
@@ -503,14 +504,14 @@ function ModernLandingPage() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex flex-col justify-end p-12">
                       <Chip
-                        label="FLASH SALE"
+                        label="MARKETPLACE"
                         className="bg-red-600 text-white font-bold mb-4 w-fit"
                       />
                       <Typography variant="h2" className="text-white font-black mb-4">
-                        Mega Electronics Sale
+                        Shop Electronics
                       </Typography>
                       <Typography className="text-white/90 text-xl mb-6">
-                        Save up to 60% on top brands
+                        Browse products from merchants on AfricanShops
                       </Typography>
                       <Button
                         variant="contained"
@@ -529,14 +530,14 @@ function ModernLandingPage() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex flex-col justify-end p-12">
                       <Chip
-                        label="NEW ARRIVALS"
+                        label="STAYS"
                         className="bg-blue-600 text-white font-bold mb-4 w-fit"
                       />
                       <Typography variant="h2" className="text-white font-black mb-4">
-                        Luxury Stays Await
+                        Find Your Next Stay
                       </Typography>
                       <Typography className="text-white/90 text-xl mb-6">
-                        Book premium hotels across Africa
+                        Browse apartments and hotels listed on AfricanShops
                       </Typography>
                       <Button
                         variant="contained"
@@ -554,6 +555,8 @@ function ModernLandingPage() {
             <motion.div variants={fadeInUp} className="md:col-span-3 flex flex-col h-[500px]">
               <div className="h-full bg-gray-200 rounded-2xl p-4 flex flex-col justify-between">
                 <div className="flex flex-col space-y-4">
+                  {/* Call to Order: switched off until phone ordering is decided. Remove this comment wrapper (and restore the
+                      PhoneIcon import) to switch it back on.
                   <Link
                     to="/contact"
                     className="bg-white p-6 rounded-2xl shadow transition ease-in-out delay-150 hover:scale-105 cursor-pointer block"
@@ -575,6 +578,7 @@ function ModernLandingPage() {
                       </Typography>
                     </div>
                   </Link>
+                  */}
 
                   <Link
                     to={`${merchantUrl}`}
@@ -615,13 +619,13 @@ function ModernLandingPage() {
                       className="font-bold text-gray-900"
                       style={{ textDecoration: "none" }}
                     >
-                      Today's Deals
+                      Deals
                     </Typography>
                     <Typography
                       className="text-sm text-gray-600 mt-1"
                       style={{ textDecoration: "none" }}
                     >
-                      Limited time offers
+                      See current offers
                     </Typography>
                   </div>
                 </Link>
@@ -774,7 +778,7 @@ function ModernLandingPage() {
                     African Marketplace
                   </Typography>
                   <Typography className="text-xl text-gray-700 max-w-2xl mx-auto">
-                    Discover authentic African products from thousands of verified merchants
+                    Discover African products from merchants on AfricanShops
                   </Typography>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -822,7 +826,7 @@ function ModernLandingPage() {
                     Hotels & Apartments
                   </Typography>
                   <Typography className="text-xl text-gray-700 max-w-2xl mx-auto">
-                    Premium accommodations across Africa for business and leisure
+                    Accommodation for business and leisure
                   </Typography>
                 </div>
                 <BookingsHub />

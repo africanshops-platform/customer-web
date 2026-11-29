@@ -82,7 +82,7 @@ const DisabledServicePage = ({ serviceName = "Service" }) => {
   const exploreAlternatives = [
     {
       title: "Marketplace",
-      description: "Browse and shop from thousands of products",
+      description: "Browse and shop products",
       path: "/marketplace",
     },
     {

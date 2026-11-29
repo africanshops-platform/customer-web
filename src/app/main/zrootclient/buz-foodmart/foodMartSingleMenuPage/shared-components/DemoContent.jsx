@@ -9,7 +9,6 @@ import {
   LocalShipping,
   Inventory,
   Phone,
-  WhatsApp,
   Share,
   FavoriteBorder,
   Favorite,
@@ -22,7 +21,7 @@ import AddToFoodCartButton from "../../components/AddToFoodCartButton";
 import FoodMartDetailsWithReviews from "./FoodMartDetailsWithReviews";
 import FoodMartImageGalleryView from "./FoodMartImageGalleryView";
 import OffPlatformNotice from "../../../shared-contact/OffPlatformNotice";
-import { PLATFORM_ORDER_PHONE, PLATFORM_ORDER_TEL } from "../../../shared-contact/platformContact";
+import { PHONE_ORDERING_ENABLED, PLATFORM_ORDER_PHONE, PLATFORM_ORDER_TEL } from "../../../shared-contact/platformContact";
 import { isItemAvailable, NOT_AVAILABLE_NOTE } from "../../../shared/itemAvailability";
 
 const PLACEHOLDER_IMG = "https://placehold.co/500x500/fff7ed/ea580c?text=No+Image";
@@ -375,13 +374,14 @@ function DemoContent({ isLoading, isError, menuData, onAddToFoodCart, addFoodCar
                 <div className="flex items-center gap-2 mb-4">
                   <LocalOffer sx={{ color: "#a855f7", fontSize: "1.5rem" }} />
                   <Typography variant="h6" className="font-bold text-gray-900">
-                    Special Promotions
+                    Good to know
                   </Typography>
                 </div>
                 <ul className="space-y-3">
                   {[
-                    { Icon: Phone, text: `Call ${PLATFORM_ORDER_PHONE} to place your order directly`, color: "#10b981" },
-                    { Icon: WhatsApp, text: "Need extra money? Loan up to ₦500,000 on the Africanshops Wallet", color: "#22c55e" },
+                    ...(PHONE_ORDERING_ENABLED
+                      ? [{ Icon: Phone, text: `Call ${PLATFORM_ORDER_PHONE} to place your order directly`, color: "#10b981" }]
+                      : []),
                     { Icon: LocalShipping, text: "Delivery is priced by the distance from the restaurant to your door", color: "#3b82f6" },
                   ].map(({ Icon, text, color }, index) => (
                     <motion.li
