@@ -5,7 +5,6 @@ import {
   LocalOffer,
   Star,
   Verified,
-  LocalShipping,
   Inventory,
   Phone,
   Share,
@@ -417,11 +416,6 @@ function DemoContentSingleProduct(props) {
                       icon: Phone,
                       text: `Call ${PLATFORM_ORDER_PHONE} to place your order`,
                       color: "#10b981",
-                    },
-                    {
-                      icon: LocalShipping,
-                      text: "Enjoy cheaper shipping fees when you select a PickUp Station at checkout",
-                      color: "#3b82f6",
                     },
                   ].map((promo, index) => (
                     <motion.li
