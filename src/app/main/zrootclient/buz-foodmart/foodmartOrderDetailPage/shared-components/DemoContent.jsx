@@ -12,6 +12,7 @@ import { CheckCircle, RestaurantMenu, DeliveryDining } from "@mui/icons-material
 import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
 import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
 import ClienttErrorPage from "src/app/main/zrootclient/components/ClienttErrorPage";
+import { IN_APP_CHAT_ENABLED } from "src/app/shared-components/chat/chatAvailability";
 import FoodOrderTracker from "../../components/FoodOrderTracker";
 import DeliveryPartnerCard from "../../components/DeliveryPartnerCard";
 import { DeliveryCodePanel } from "../../../buz-marketplace/components/DeliveryCodeCard";
@@ -1041,7 +1042,7 @@ function DemoContent({ isLoading, isError, orderData, orderId }) {
           </DialogActions>
         </Dialog>
 
-        <ChatWidget restaurantName={restaurantName} orderRef={reference} />
+        {IN_APP_CHAT_ENABLED && <ChatWidget restaurantName={restaurantName} orderRef={reference} />}
 
       </div>
     </div>

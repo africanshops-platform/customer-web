@@ -23,6 +23,7 @@ import {
   useCreatePropertyOffer,
   useUploadOfferAttachment,
 } from "app/configs/data/server-calls/auth/userapp/a_estates/useOffersRepo";
+import { IN_APP_CHAT_ENABLED } from "src/app/shared-components/chat/chatAvailability";
 import { PLATFORM_ORDER_PHONE, PLATFORM_ORDER_TEL } from "../../shared-contact/platformContact";
 import OffPlatformNotice from "../../shared-contact/OffPlatformNotice";
 
@@ -290,30 +291,32 @@ function PropertyInteractionCard({ propertyData, realtorInfo }) {
             </Button>
 
             {/* Chat with Agent */}
-            <Button
-              fullWidth
-              variant="outlined"
-              onClick={handleChatNow}
-              sx={{
-                borderColor: "#d1d5db",
-                color: "#374151",
-                "&:hover": {
-                  borderColor: "#9ca3af",
-                  backgroundColor: "#f9fafb",
-                },
-                textTransform: "none",
-                fontSize: "0.95rem",
-                fontWeight: 600,
-                py: 1.75,
-                borderRadius: "8px",
-                borderWidth: 2,
-                display: "flex",
-                gap: 1.5,
-              }}
-            >
-              <i className="fas fa-comments text-orange-500 text-base" />
-              Chat with Agent
-            </Button>
+            {IN_APP_CHAT_ENABLED && (
+              <Button
+                fullWidth
+                variant="outlined"
+                onClick={handleChatNow}
+                sx={{
+                  borderColor: "#d1d5db",
+                  color: "#374151",
+                  "&:hover": {
+                    borderColor: "#9ca3af",
+                    backgroundColor: "#f9fafb",
+                  },
+                  textTransform: "none",
+                  fontSize: "0.95rem",
+                  fontWeight: 600,
+                  py: 1.75,
+                  borderRadius: "8px",
+                  borderWidth: 2,
+                  display: "flex",
+                  gap: 1.5,
+                }}
+              >
+                <i className="fas fa-comments text-orange-500 text-base" />
+                Chat with Agent
+              </Button>
+            )}
           </div>
 
           {/* Property Status Info */}
