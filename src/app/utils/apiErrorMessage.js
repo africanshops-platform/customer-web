@@ -6,7 +6,22 @@
 export function apiErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
 	const data = error?.response?.data;
 	const pick = (v) => {
-		if (typeof v === 'string' && v.trim()) return v.trim();
+		if (typeof v === 'string' && v.trim()) {
+			const text = v.trim();
+
+			// Some refusals arrive as JSON written into a string ('{"statusCode":400,"message":"..."}'): show the sentence, never the code.
+			if (text.startsWith('{')) {
+				try {
+					const inner = pick(JSON.parse(text));
+
+					if (inner) return inner;
+				} catch {
+					// not JSON after all: show it as it is
+				}
+			}
+
+			return text;
+		}
 		if (Array.isArray(v)) {
 			const parts = v.map(pick).filter(Boolean);
 
