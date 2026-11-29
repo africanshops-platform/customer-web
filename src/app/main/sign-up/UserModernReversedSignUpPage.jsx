@@ -650,8 +650,7 @@ function UserModernReversedSignUpPage() {
               <div>Community</div>
             </div>
             <div className="mt-24 text-lg leading-6 tracking-tight text-white/90">
-              Start your journey with AfricanShops and connect with thousands of merchants across
-              Africa.
+              Start your journey with AfricanShops and connect with merchants on AfricanShops.
             </div>
 
             {/* Features Grid */}
@@ -686,7 +685,7 @@ function UserModernReversedSignUpPage() {
                   Reach Customers
                 </Typography>
                 <Typography className="mt-4 text-sm text-white/80">
-                  Connect with buyers nationwide
+                  Connect with buyers on AfricanShops
                 </Typography>
               </div>
               <div className="flex flex-col">
