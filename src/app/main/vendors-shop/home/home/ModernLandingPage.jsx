@@ -12,7 +12,8 @@ import "react-responsive-carousel/lib/styles/carousel.min.css";
 // Material-UI Icons
 import ShoppingBagIcon from "@mui/icons-material/ShoppingBag";
 import InfoIcon from "@mui/icons-material/Info";
-import PhoneIcon from "@mui/icons-material/Phone";
+// Call to Order is switched off until phone ordering is decided; restore this import with the card below.
+// import PhoneIcon from "@mui/icons-material/Phone";
 import StoreIcon from "@mui/icons-material/Store";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
@@ -554,6 +555,8 @@ function ModernLandingPage() {
             <motion.div variants={fadeInUp} className="md:col-span-3 flex flex-col h-[500px]">
               <div className="h-full bg-gray-200 rounded-2xl p-4 flex flex-col justify-between">
                 <div className="flex flex-col space-y-4">
+                  {/* Call to Order: switched off until phone ordering is decided. Remove this comment wrapper (and restore the
+                      PhoneIcon import) to switch it back on.
                   <Link
                     to="/contact"
                     className="bg-white p-6 rounded-2xl shadow transition ease-in-out delay-150 hover:scale-105 cursor-pointer block"
@@ -575,6 +578,7 @@ function ModernLandingPage() {
                       </Typography>
                     </div>
                   </Link>
+                  */}
 
                   <Link
                     to={`${merchantUrl}`}
