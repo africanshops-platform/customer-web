@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useMemo } from "react";
-import { Button, Skeleton, Typography } from "@mui/material";
+import React, { useMemo } from "react";
+import { Button, Skeleton } from "@mui/material";
 
 import RecommendedHead from "./bookingshubcomponents/RecommendedHead";
 import useGetAllBookingProperties from "app/configs/data/server-calls/auth/userapp/a_bookings/useBookingPropertiesRepo";
@@ -43,10 +43,10 @@ function BookingsHub() {
                 address={property?.address}
                 price={property?.price}
                 roomCount={property?.roomCount}
-                rating={property?.rating || 4.5}
-                reviewCount={property?.reviewCount || 9}
-                duration={property?.duration || "3 - 8 hours"}
-                host={property?.host || "Captain"}
+                rating={property?.rating || 0}
+                reviewCount={property?.numReviews || property?.reviewCount || 0}
+                duration={property?.duration}
+                host={property?.host}
               />
             ))}
 

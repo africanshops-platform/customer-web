@@ -1,9 +1,8 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { Button, Typography, Chip, Rating, IconButton, Divider, Badge } from "@mui/material";
+import { Button, Typography, Chip, IconButton, Divider } from "@mui/material";
 import {
   LocalOffer,
-  Star,
   Verified,
   Inventory,
   Phone,
@@ -28,6 +27,8 @@ import {
   PLATFORM_ORDER_TEL,
 } from "../../../../shared-contact/platformContact";
 import { isItemAvailable, NOT_AVAILABLE_NOTE } from "../../../../shared/itemAvailability";
+import RatingSummary from "src/app/shared-components/ratings/RatingSummary";
+import { useGetProductReviews } from "app/configs/data/server-calls/auth/userapp/a_marketplace/useProductsRepo";
 
 /**
  * Demo Content - Single Product Page
@@ -52,6 +53,11 @@ function DemoContentSingleProduct(props) {
 
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
+
+  // Hooks must run before the early returns below.
+  const { data: reviewsResponse } = useGetProductReviews(productData?.id || productData?._id);
+  const reviewCount = reviewsResponse?.data?.count ?? 0;
+  const averageRating = reviewsResponse?.data?.averageRating ?? 0;
 
   // Loading state
   if (isLoading) {
@@ -266,25 +272,9 @@ function DemoContentSingleProduct(props) {
                 </Typography>
               </div>
 
-              {/* Rating Section */}
-              <div className="flex items-center gap-3 mb-6 p-4 bg-orange-50 rounded-xl">
-                <Rating
-                  value={4.5}
-                  precision={0.5}
-                  size="large"
-                  readOnly
-                  sx={{
-                    "& .MuiRating-iconFilled": {
-                      color: "#f59e0b",
-                    },
-                  }}
-                />
-                <Typography variant="body1" className="text-gray-700 font-medium">
-                  4.5 out of 5
-                </Typography>
-                <Typography variant="body2" className="text-gray-500">
-                  ({Math.floor(Math.random() * 100) + 50} reviews)
-                </Typography>
+              {/* Rating: real, purchase-gated reviews only */}
+              <div className="mb-6 p-4 bg-orange-50 rounded-xl">
+                <RatingSummary rating={averageRating} count={reviewCount} size="large" />
               </div>
 
               {/* Price Section */}
@@ -462,8 +452,8 @@ function DemoContentSingleProduct(props) {
           shortDescription: productData?.shortDescription,
           price: productData?.price,
           listprice: productData?.listprice,
-          rating: 4.5,
-          reviewCount: Math.floor(Math.random() * 100) + 50,
+          rating: averageRating,
+          reviewCount,
         }}
       />
     </div>

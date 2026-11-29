@@ -18,8 +18,8 @@ function BookinghubBookingCard({
   roomCount,
   rating = 0,
   reviewCount = 0,
-  duration = "3 - 8 hours",
-  host = "Captain",
+  duration,
+  host,
 }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -152,9 +152,9 @@ function BookinghubBookingCard({
       <div className="p-10">
         {/* Duration and Host */}
         <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
-          <span>{duration}</span>
-          <span>•</span>
-          <span>{host}</span>
+          {duration && <span>{duration}</span>}
+          {duration && host && <span>•</span>}
+          {host && <span>{host}</span>}
         </div>
 
         {/* Title */}
@@ -175,7 +175,7 @@ function BookinghubBookingCard({
           {/* Price */}
           <div className="flex items-baseline gap-1">
             <Typography variant="h6" className="font-bold text-[13px] text-gray-900">
-              ${formatCurrency(price)}
+              ₦{formatCurrency(price)}
             </Typography>
             <Typography variant="body2" className="text-gray-600">
               /night
@@ -184,10 +184,18 @@ function BookinghubBookingCard({
 
           {/* Rating */}
           <div className="flex items-center gap-2">
-            <div className="flex text-xs">{renderStars()}</div>
-            <Typography variant="body2" className="text-gray-600 text-sm">
-              ({reviewCount.toString().padStart(2, "0")})
-            </Typography>
+            {reviewCount > 0 && rating > 0 ? (
+              <>
+                <div className="flex text-xs">{renderStars()}</div>
+                <Typography variant="body2" className="text-gray-600 text-sm">
+                  ({reviewCount.toString().padStart(2, "0")})
+                </Typography>
+              </>
+            ) : (
+              <Typography variant="body2" className="text-gray-500 text-sm">
+                No reviews yet
+              </Typography>
+            )}
           </div>
         </div>
 
