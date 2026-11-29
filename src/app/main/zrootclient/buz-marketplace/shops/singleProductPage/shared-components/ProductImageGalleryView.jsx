@@ -330,7 +330,7 @@ function ProductImageGalleryView({ open, onClose, images = [], productData = {} 
 
           {/* Right Side - Product Details Panel */}
           <div
-            className={`${isMobile ? "w-full" : "w-1/2"} bg-gradient-to-b from-white to-gray-50 flex flex-col ${isMobile ? "h-[60vh]" : ""}`}
+            className={`${isMobile ? "w-full" : "w-1/2"} bg-white flex flex-col ${isMobile ? "h-[60vh]" : ""}`}
           >
             {/* Product Header - Enhanced */}
             <motion.div
