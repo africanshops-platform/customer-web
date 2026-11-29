@@ -163,7 +163,7 @@ export default function AuthenticatorCard({ tokens, card }) {
 
       {!backupCodes && !isLoading && enabled && (
         <div>
-          <Alert severity="success" className="mb-12">Authenticator is on. Payments of ₦1,000,000 or more ask for a code.</Alert>
+          <Alert severity="success" className="mb-12">Authenticator is on. Large payments ask for a code.</Alert>
           {profile?.twoFactorEntryName && (
             <Typography style={{ fontSize: F.small, color: tokens.textSecondary }} className="mb-12">
               Use this entry in your authenticator app: <b>{profile.twoFactorEntryName}</b>
