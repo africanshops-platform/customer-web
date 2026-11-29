@@ -37,6 +37,7 @@ export default function AuthenticatorCard({ tokens, card }) {
   const [offCode, setOffCode] = useState('');
   const [busy, setBusy] = useState(''); // which action is running: 'start' | 'confirm' | 'protect' | 'off'
   const [error, setError] = useState('');
+  const [removeHint, setRemoveHint] = useState(''); // launch-77: which entry to delete after turning it off
 
   const enabled = !!profile?.twoFactorEnabled;
   const refresh = () => qc.invalidateQueries(['me-authenticator']);
@@ -53,7 +54,11 @@ export default function AuthenticatorCard({ tokens, card }) {
     }
   };
 
-  const start = () => run(async () => setSetup((await setup2fa()).data), 'start');
+  const start = () =>
+    run(async () => {
+      setRemoveHint('');
+      setSetup((await setup2fa()).data);
+    }, 'start');
   const confirm = () =>
     run(async () => {
       const res = await confirm2fa(code.trim());
@@ -70,7 +75,9 @@ export default function AuthenticatorCard({ tokens, card }) {
     }, 'protect');
   const turnOff = () =>
     run(async () => {
-      await disable2fa({ password, totpCode: offCode.trim() });
+      const res = await disable2fa({ password, totpCode: offCode.trim() });
+
+      setRemoveHint(res?.data?.removeHint ?? '');
       setTurningOff(false);
       setPassword('');
       setOffCode('');
@@ -120,13 +127,25 @@ export default function AuthenticatorCard({ tokens, card }) {
         </div>
       )}
 
+      {removeHint && !enabled && !setup && (
+        <Alert severity="warning" className="mb-12" onClose={() => setRemoveHint('')}>
+          The authenticator is off. {removeHint}
+        </Alert>
+      )}
+
       {!backupCodes && !isLoading && !enabled && !setup && (
         <PendingButton variant="contained" onClick={start} pending={busy === 'start'} pendingLabel="Starting…" disabled={!!busy}>Turn on</PendingButton>
       )}
 
       {!backupCodes && setup && (
         <div>
+          {setup.beforeYouScan && <Alert severity="info" className="mb-12">{setup.beforeYouScan}</Alert>}
           <AuthenticatorAppHelp textColor={tokens.textPrimary} mutedColor={tokens.textSecondary} accentSoft={tokens.accentSoft} />
+          {setup.entryName && (
+            <Typography style={{ fontSize: F.small, color: tokens.textSecondary }} className="mb-8">
+              It will appear in your app as <b>{setup.entryName}</b>.
+            </Typography>
+          )}
           {setup.qrCodeDataUrl && <img src={setup.qrCodeDataUrl} alt="Authenticator QR code" width={180} height={180} />}
           <Typography style={{ fontSize: F.small, color: tokens.textMuted, wordBreak: 'break-all' }} className="my-8">
             Cannot scan? Enter this key by hand: <b>{setup.secret}</b>
@@ -144,7 +163,12 @@ export default function AuthenticatorCard({ tokens, card }) {
 
       {!backupCodes && !isLoading && enabled && (
         <div>
-          <Alert severity="success" className="mb-12">Authenticator is on. Payments of ₦1,000,000 or more ask for a code.</Alert>
+          <Alert severity="success" className="mb-12">Authenticator is on. Large payments ask for a code.</Alert>
+          {profile?.twoFactorEntryName && (
+            <Typography style={{ fontSize: F.small, color: tokens.textSecondary }} className="mb-12">
+              Use this entry in your authenticator app: <b>{profile.twoFactorEntryName}</b>
+            </Typography>
+          )}
           <FormControlLabel
             control={<Switch checked={!!profile?.protectAllTransactions} onChange={(e) => toggleProtect(e.target.checked)} disabled={!!busy} />}
             label="Protect all my transactions (ask for a code on every payment)"
