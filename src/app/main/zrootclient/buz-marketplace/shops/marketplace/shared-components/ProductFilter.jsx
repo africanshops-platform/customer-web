@@ -196,7 +196,7 @@ function ProductFilter({ onFilterChange, initialFilters = {}, onClearAll }) {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6 max-w-md mx-auto lg:max-w-xs">
+    <div className="bg-white rounded-lg shadow-md p-6 w-full shrink-0">
       {/* Header */}
       <div className="flex items-center gap-2 mb-6">
         <FilterListIcon className="text-orange-600" />

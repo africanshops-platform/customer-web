@@ -295,7 +295,7 @@ function FoodMartImageGalleryView({ open, onClose, images = [], menuData = {}, o
 
           {/* ── RIGHT: Dish details ── */}
           <div
-            className={`${isMobile ? "w-full" : "w-1/2"} flex flex-col ${isMobile ? "h-[60vh]" : ""}`}
+            className={`${isMobile ? "w-full" : "w-1/2"} bg-white flex flex-col ${isMobile ? "h-[60vh]" : ""}`}
             style={{ background: "linear-gradient(180deg, #ffffff 0%, #fafaf9 100%)" }}
           >
             {/* Dish header */}

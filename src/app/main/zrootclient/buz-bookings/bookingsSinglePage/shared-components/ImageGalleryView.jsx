@@ -311,7 +311,7 @@ function ImageGalleryView({ open, onClose, images = [], propertyData = {} }) {
 
           {/* Right Side - Property Details Panel */}
           <div
-            className={`${isMobile ? "w-full" : "w-1/2"} bg-gradient-to-b from-white to-gray-50 flex flex-col ${isMobile ? "h-[60vh]" : ""}`}
+            className={`${isMobile ? "w-full" : "w-1/2"} bg-white flex flex-col ${isMobile ? "h-[60vh]" : ""}`}
           >
             {/* Property Header */}
             <motion.div

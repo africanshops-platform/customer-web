@@ -244,7 +244,7 @@ function FilterList({ onFilterChange, initialFilters = {} }) {
 
   return (
     <div
-      className="rounded-2xl shadow-lg p-6 max-w-md mx-auto lg:max-w-xs overflow-hidden"
+      className="rounded-2xl shadow-lg p-6 w-full shrink-0 overflow-hidden"
       style={{
         background: "linear-gradient(135deg, #ffffff 0%, #fff5f0 50%, #ffedd5 100%)",
       }}
