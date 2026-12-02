@@ -180,7 +180,7 @@ export const clientLoggedInResetEmail = (formData) =>
 export const clientComfirmActivateNewEmail = (formData) =>
 	AuthApi().put('/auth-user/loggedin/settings/change-email/confirm ', formData);
 
-export const closeUserAccount = (formData) => AuthApi().put('/auth-user/loggedin/settings/close-account ', formData);
+export const closeUserAccount = (formData) => AuthApi().put('/auth-user/loggedin/settings/close-account', formData);
 
 /** **********************************************************************************************
  * END: USER ACCOUNT/PROFILE SETTINGS OPERATIONS
