@@ -146,15 +146,6 @@ function FooterAfricanshops() {
               Careers
             </Link>
           </div>
-
-          {/* Payment Methods */}
-          <div className="flex items-center space-x-3">
-            <img
-              src="https://hamart-shop.vercel.app/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Ffooter-payment.a37c49ac.png&w=640&q=75"
-              alt="Payment Methods"
-              className="h-40 md:h-48 object-contain opacity-90 hover:opacity-100 transition-opacity duration-300"
-            />
-          </div>
         </div>
       </div>
     </footer>
