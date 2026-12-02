@@ -23,6 +23,7 @@ import {
 	getApiMinimizedAuthUser,
 	clientComfirmActivateNewEmail,
 	closeUserAccount,
+	getCloseAccountReadiness,
 	userLogOutCall
 } from '../../client/RepositoryAuthClient';
 
@@ -396,6 +397,17 @@ export function useConfirmUserSettingsChangeMail() {
  * Used to permanently delete the user's account and all associated data
  * This action is irreversible
  */
+/** Close-account readiness: runs only while `enabled` (the last dialog is open), never cached, so it always reflects the latest state. */
+export function useCloseAccountReadiness(enabled) {
+	return useQuery(['closeAccountReadiness'], getCloseAccountReadiness, {
+		enabled: Boolean(enabled),
+		retry: false,
+		cacheTime: 0,
+		staleTime: 0,
+		refetchOnWindowFocus: false
+	});
+}
+
 export function useCloseUserAccount() {
 	const queryClient = useQueryClient();
 

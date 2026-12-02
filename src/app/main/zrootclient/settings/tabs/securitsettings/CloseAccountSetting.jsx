@@ -21,7 +21,7 @@ import {
 } from "@mui/material";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-toastify";
-import { useCloseUserAccount } from "app/configs/data/server-calls/useUsers/useUsersQuery";
+import { useCloseUserAccount, useCloseAccountReadiness } from "app/configs/data/server-calls/useUsers/useUsersQuery";
 
 const defaultValues = {
   email: "",
@@ -50,6 +50,8 @@ function CloseAccountSetting({ userEmail }) {
 
   // Initialize the close account mutation hook
   const closeAccountMutation = useCloseUserAccount();
+  // Runs while the last dialog is open: the Delete button stays disabled until it says the account can be closed.
+  const readiness = useCloseAccountReadiness(finalConfirmDialogOpen && !closed);
 
   const { control, reset, watch, handleSubmit, formState, getValues, setValue } = useForm({
     defaultValues,
@@ -122,6 +124,10 @@ function CloseAccountSetting({ userEmail }) {
 
   // While the account is being closed the dialog cannot be dismissed.
   const closing = closeAccountMutation.isLoading || closed;
+  const readinessChecking = readiness.isFetching;
+  const readinessBlockers = readiness.data?.data?.blockers || [];
+  const readinessFailed = readiness.isError;
+  const canClose = !readinessChecking && !readinessFailed && readiness.data?.data?.canClose === true;
   let buttonLabel = "Yes, Close My Account";
 
   if (closed) buttonLabel = "Account closed";
@@ -617,6 +623,71 @@ function CloseAccountSetting({ userEmail }) {
         </DialogTitle>
 
         <DialogContent sx={{ padding: "32px 24px" }}>
+          {!closing && readinessChecking && (
+            <div
+              className="flex items-center gap-3 p-4 rounded-xl mb-4"
+              style={{ background: "rgba(59, 130, 246, 0.08)", border: "2px solid rgba(59, 130, 246, 0.25)" }}
+              role="status"
+              aria-live="polite"
+            >
+              <CircularProgress size={24} />
+              <Typography className="text-sm text-gray-700">
+                Checking that your account is ready to be closed (wallet, orders, bookings, disputes)...
+              </Typography>
+            </div>
+          )}
+
+          {!closing && !readinessChecking && readinessFailed && (
+            <div
+              className="p-4 rounded-xl mb-4"
+              style={{ background: "rgba(245, 158, 11, 0.1)", border: "2px solid rgba(245, 158, 11, 0.4)" }}
+              role="alert"
+            >
+              <Typography className="text-sm font-bold text-amber-900 mb-1">We could not check your account</Typography>
+              <Typography className="text-xs text-amber-900 mb-2">
+                We cannot close your account until we have checked it. Nothing was changed. Please check again in a moment.
+              </Typography>
+              <Button size="small" variant="outlined" onClick={() => readiness.refetch()}>
+                Check again
+              </Button>
+            </div>
+          )}
+
+          {!closing && !readinessChecking && !readinessFailed && readinessBlockers.length > 0 && (
+            <div
+              className="p-4 rounded-xl mb-4"
+              style={{ background: "rgba(245, 158, 11, 0.1)", border: "2px solid rgba(245, 158, 11, 0.4)" }}
+              role="alert"
+            >
+              <Typography className="text-sm font-bold text-amber-900 mb-1">
+                Your account cannot be closed yet
+              </Typography>
+              <ul className="text-xs text-amber-900 space-y-1 list-disc list-inside">
+                {readinessBlockers.map((b, i) => (
+                  <li key={b?.code || i}>{b?.message || String(b)}</li>
+                ))}
+              </ul>
+              <Typography className="text-xs text-amber-900 mt-2 mb-2">
+                Sort these out, then check again. Nothing has been deleted and you are still signed in.
+              </Typography>
+              <Button size="small" variant="outlined" onClick={() => readiness.refetch()}>
+                Check again
+              </Button>
+            </div>
+          )}
+
+          {!closing && canClose && (
+            <div
+              className="p-3 rounded-xl mb-4"
+              style={{ background: "rgba(34, 197, 94, 0.08)", border: "2px solid rgba(34, 197, 94, 0.3)" }}
+              role="status"
+            >
+              <Typography className="text-xs font-bold text-green-800">
+                Your account is ready to be closed: no money in your wallet and nothing open.
+              </Typography>
+            </div>
+          )}
+
           {closing && (
             <div
               className="flex items-center gap-3 p-4 rounded-xl mb-4"
@@ -645,7 +716,7 @@ function CloseAccountSetting({ userEmail }) {
               role="alert"
             >
               <Typography className="text-sm font-bold text-amber-900 mb-1">
-                {blockers.length ? "Your account was not closed" : "Something went wrong"}
+                Your account was not closed
               </Typography>
               {blockers.length ? (
                 <ul className="text-xs text-amber-900 space-y-1 list-disc list-inside">
@@ -654,7 +725,7 @@ function CloseAccountSetting({ userEmail }) {
                   ))}
                 </ul>
               ) : (
-                <Typography className="text-xs text-amber-900">{closeError}</Typography>
+                <Typography className="text-xs text-amber-900">{closeError} You are still signed in and nothing was deleted.</Typography>
               )}
               {blockers.length > 0 && (
                 <Typography className="text-xs text-amber-900 mt-2">
@@ -720,7 +791,7 @@ function CloseAccountSetting({ userEmail }) {
             onClick={handleFinalConfirm}
             variant="contained"
             fullWidth
-            disabled={closing}
+            disabled={closing || !canClose}
             sx={{
               background: "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
               color: "white",
