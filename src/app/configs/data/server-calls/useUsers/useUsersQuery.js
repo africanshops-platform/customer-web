@@ -397,32 +397,21 @@ export function useConfirmUserSettingsChangeMail() {
  * This action is irreversible
  */
 export function useCloseUserAccount() {
-	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 
 	return useMutation(closeUserAccount, {
 		onSuccess: (data) => {
 			if (data?.data?.success) {
-				toast.success(data?.data?.message ? data?.data?.message : 'Account closed successfully!');
-
-				// Clear all user data and redirect to home
+				// Clear every cached user record, then sign out and go to the sign-in page.
 				queryClient.clear();
 
-				// Logout and redirect
 				setTimeout(() => {
 					userLogOutCall();
-					// This will trigger the logout flow
-					navigate('/sign-in');
-					window.location.reload();
-				}, 1500);
+					window.location.assign('/sign-in');
+				}, 2000);
 			}
-		},
-
-		onError: (error) => {
-			handleApiError(error, {
-				fallbackMessage: 'Failed to close account. Please try again or contact support.'
-			});
 		}
+		// Errors are shown inside the close-account dialog (refusal reasons or a plain message), not as a toast.
 	});
 }
 
