@@ -1,15 +1,16 @@
-import React from "react";
 import { AiFillFacebook, AiFillInstagram, AiFillYoutube, AiOutlineTwitter } from "react-icons/ai";
 import { Typography, Divider } from "@mui/material";
 import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
-import {
-  footercompanyLinks,
-  footerProductLinks,
-  footerSupportLinks,
-} from "@fuse/sitestaticdata/data";
 import { Link } from "react-router-dom";
 
-const FooterAfricanshops = () => {
+// Only links that have a real page. (Removed 2 Dec 2026: Store Locations, Our Blog, Reviews, FAQ, Shipping, Live chat, Contact Us and the whole
+// Shop column: no page behind them, or a placeholder page. Add a link back only when its page is real.)
+const companyLinks = [
+  { name: "About us", link: "/about" },
+  { name: "Careers", link: "/careers" },
+];
+
+function FooterAfricanshops() {
   return (
     <footer
       className="text-white"
@@ -19,7 +20,7 @@ const FooterAfricanshops = () => {
     >
       {/* Main Footer Content */}
       <div className="container mx-auto px-6 md:px-12 lg:px-16 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
           {/* Brand Section */}
           <div className="space-y-6">
             <Link
@@ -91,47 +92,7 @@ const FooterAfricanshops = () => {
               Company
             </Typography>
             <ul className="space-y-3">
-              {footerProductLinks.map((link, index) => (
-                <li key={index}>
-                  <Typography
-                    className="text-gray-400 hover:text-orange-500 hover:pl-2 duration-300 text-sm cursor-pointer transition-all"
-                    component={NavLinkAdapter}
-                    to={link.link}
-                  >
-                    {link.name}
-                  </Typography>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Shop Links */}
-          <div className="space-y-4">
-            <Typography variant="h6" className="font-bold text-white mb-6">
-              Shop
-            </Typography>
-            <ul className="space-y-3">
-              {footercompanyLinks.map((link, index) => (
-                <li key={index}>
-                  <Typography
-                    className="text-gray-400 hover:text-orange-500 hover:pl-2 duration-300 text-sm cursor-pointer transition-all"
-                    component={NavLinkAdapter}
-                    to={link.link}
-                  >
-                    {link.name}
-                  </Typography>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Support Links */}
-          <div className="space-y-4">
-            <Typography variant="h6" className="font-bold text-white mb-6">
-              Support
-            </Typography>
-            <ul className="space-y-3">
-              {footerSupportLinks.map((link, index) => (
+              {companyLinks.map((link, index) => (
                 <li key={index}>
                   <Typography
                     className="text-gray-400 hover:text-orange-500 hover:pl-2 duration-300 text-sm cursor-pointer transition-all"
@@ -185,19 +146,10 @@ const FooterAfricanshops = () => {
               Careers
             </Link>
           </div>
-
-          {/* Payment Methods */}
-          <div className="flex items-center space-x-3">
-            <img
-              src="https://hamart-shop.vercel.app/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Ffooter-payment.a37c49ac.png&w=640&q=75"
-              alt="Payment Methods"
-              className="h-8 object-contain opacity-80 hover:opacity-100 transition-opacity duration-300"
-            />
-          </div>
         </div>
       </div>
     </footer>
   );
-};
+}
 
 export default FooterAfricanshops;
