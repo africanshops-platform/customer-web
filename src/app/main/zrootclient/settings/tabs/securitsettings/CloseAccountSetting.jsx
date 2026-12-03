@@ -19,7 +19,7 @@ import {
   ListItemText,
   CircularProgress,
 } from "@mui/material";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { toast } from "react-toastify";
 import { useCloseUserAccount, useCloseAccountReadiness } from "app/configs/data/server-calls/useUsers/useUsersQuery";
 
@@ -39,6 +39,53 @@ const schema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters"),
   closeAccount: z.boolean(),
 });
+
+/** A bulb that glows softly so the notice is noticed; static (still lit, no motion) when the user prefers reduced motion. */
+function GlowingBulb() {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="flex items-center justify-center rounded-full shrink-0"
+      style={{ width: 48, height: 48, background: "#fef3c7", boxShadow: "0 0 14px 4px rgba(245, 158, 11, 0.45)" }}
+      animate={
+        reduceMotion
+          ? undefined
+          : {
+              boxShadow: [
+                "0 0 8px 2px rgba(245, 158, 11, 0.35)",
+                "0 0 26px 10px rgba(245, 158, 11, 0.75)",
+                "0 0 8px 2px rgba(245, 158, 11, 0.35)",
+              ],
+              scale: [1, 1.07, 1],
+            }
+      }
+      transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+    >
+      <FuseSvgIcon size={30} className="text-amber-500">
+        heroicons-solid:light-bulb
+      </FuseSvgIcon>
+    </motion.div>
+  );
+}
+
+/** An amber notice with the glowing bulb, a clear title and readable text. */
+function ClosureNotice({ title, children }) {
+  return (
+    <div
+      className="flex items-start gap-4 p-5 rounded-xl mb-4"
+      style={{ background: "rgba(245, 158, 11, 0.12)", border: "2px solid rgba(245, 158, 11, 0.5)" }}
+      role="alert"
+    >
+      <GlowingBulb />
+      <div className="flex-1 min-w-0">
+        <Typography className="text-lg font-bold text-amber-900 mb-2">{title}</Typography>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 function CloseAccountSetting({ userEmail }) {
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
@@ -631,49 +678,37 @@ function CloseAccountSetting({ userEmail }) {
               aria-live="polite"
             >
               <CircularProgress size={24} />
-              <Typography className="text-sm text-gray-700">
+              <Typography className="text-base text-gray-700">
                 Checking that your account is ready to be closed (wallet, orders, bookings, disputes)...
               </Typography>
             </div>
           )}
 
           {!closing && !readinessChecking && readinessFailed && (
-            <div
-              className="p-4 rounded-xl mb-4"
-              style={{ background: "rgba(245, 158, 11, 0.1)", border: "2px solid rgba(245, 158, 11, 0.4)" }}
-              role="alert"
-            >
-              <Typography className="text-sm font-bold text-amber-900 mb-1">We could not check your account</Typography>
-              <Typography className="text-xs text-amber-900 mb-2">
+            <ClosureNotice title="We could not check your account">
+              <Typography className="text-base text-amber-900 mb-3">
                 We cannot close your account until we have checked it. Nothing was changed. Please check again in a moment.
               </Typography>
-              <Button size="small" variant="outlined" onClick={() => readiness.refetch()}>
+              <Button size="medium" variant="outlined" onClick={() => readiness.refetch()}>
                 Check again
               </Button>
-            </div>
+            </ClosureNotice>
           )}
 
           {!closing && !readinessChecking && !readinessFailed && readinessBlockers.length > 0 && (
-            <div
-              className="p-4 rounded-xl mb-4"
-              style={{ background: "rgba(245, 158, 11, 0.1)", border: "2px solid rgba(245, 158, 11, 0.4)" }}
-              role="alert"
-            >
-              <Typography className="text-sm font-bold text-amber-900 mb-1">
-                Your account cannot be closed yet
-              </Typography>
-              <ul className="text-xs text-amber-900 space-y-1 list-disc list-inside">
+            <ClosureNotice title="Your account cannot be closed yet">
+              <ul className="text-base text-amber-900 space-y-2 list-disc list-inside">
                 {readinessBlockers.map((b, i) => (
                   <li key={b?.code || i}>{b?.message || String(b)}</li>
                 ))}
               </ul>
-              <Typography className="text-xs text-amber-900 mt-2 mb-2">
+              <Typography className="text-base text-amber-900 mt-3 mb-3">
                 Sort these out, then check again. Nothing has been deleted and you are still signed in.
               </Typography>
-              <Button size="small" variant="outlined" onClick={() => readiness.refetch()}>
+              <Button size="medium" variant="outlined" onClick={() => readiness.refetch()}>
                 Check again
               </Button>
-            </div>
+            </ClosureNotice>
           )}
 
           {!closing && canClose && (
@@ -682,7 +717,7 @@ function CloseAccountSetting({ userEmail }) {
               style={{ background: "rgba(34, 197, 94, 0.08)", border: "2px solid rgba(34, 197, 94, 0.3)" }}
               role="status"
             >
-              <Typography className="text-xs font-bold text-green-800">
+              <Typography className="text-base font-bold text-green-800">
                 Your account is ready to be closed: no money in your wallet and nothing open.
               </Typography>
             </div>
@@ -710,29 +745,24 @@ function CloseAccountSetting({ userEmail }) {
           )}
 
           {!closing && closeError && (
-            <div
-              className="p-4 rounded-xl mb-4"
-              style={{ background: "rgba(245, 158, 11, 0.1)", border: "2px solid rgba(245, 158, 11, 0.4)" }}
-              role="alert"
-            >
-              <Typography className="text-sm font-bold text-amber-900 mb-1">
-                Your account was not closed
-              </Typography>
+            <ClosureNotice title="Your account was not closed">
               {blockers.length ? (
-                <ul className="text-xs text-amber-900 space-y-1 list-disc list-inside">
+                <ul className="text-base text-amber-900 space-y-2 list-disc list-inside">
                   {blockers.map((b, i) => (
                     <li key={b?.code || i}>{b?.message || String(b)}</li>
                   ))}
                 </ul>
               ) : (
-                <Typography className="text-xs text-amber-900">{closeError} You are still signed in and nothing was deleted.</Typography>
+                <Typography className="text-base text-amber-900">
+                  {closeError} You are still signed in and nothing was deleted.
+                </Typography>
               )}
               {blockers.length > 0 && (
-                <Typography className="text-xs text-amber-900 mt-2">
+                <Typography className="text-base text-amber-900 mt-3">
                   Sort these out, then try again. Nothing was deleted.
                 </Typography>
               )}
-            </div>
+            </ClosureNotice>
           )}
 
           <Typography variant="h6" className="text-red-700 font-bold mb-4">

@@ -103,7 +103,7 @@ const UserAccountLeads = () => {
           )}
           <div className="flex-1">
             <Typography variant="h6" className="font-bold text-white mb-1 leading-tight">
-              {user.name || user.data.displayName || "Guest User"}
+              {user.name || user.data.displayName || ""}
             </Typography>
             <Typography variant="caption" className="text-white/80">
               {user.data.email || ""}
