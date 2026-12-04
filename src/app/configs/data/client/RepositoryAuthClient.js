@@ -81,6 +81,12 @@ export function AuthApi() {
 		async (error) => {
 			const originalRequest = error.config;
 
+			// A 401 on a request that opted out (the close-account password check) means "wrong password", not "session
+			// expired": hand the error back and keep the user signed in.
+			if (error?.response?.status === 401 && originalRequest?.skipSessionExpiry) {
+				return Promise.reject(error);
+			}
+
 			if (error?.response?.status === 401) {
 				// Already retried once → the refreshed token is also being rejected.
 				// Stop here and log the user out to avoid an infinite loop.
@@ -180,7 +186,12 @@ export const clientLoggedInResetEmail = (formData) =>
 export const clientComfirmActivateNewEmail = (formData) =>
 	AuthApi().put('/auth-user/loggedin/settings/change-email/confirm ', formData);
 
-export const closeUserAccount = (formData) => AuthApi().put('/auth-user/loggedin/settings/close-account ', formData);
+export const closeUserAccount = (formData) =>
+	AuthApi().put('/auth-user/loggedin/settings/close-account', formData, { skipSessionExpiry: true });
+
+/** Read-only: can this account be closed right now, and if not, why. */
+export const getCloseAccountReadiness = () =>
+	AuthApi().get('/auth-user/loggedin/settings/close-account/readiness', { skipSessionExpiry: true });
 
 /** **********************************************************************************************
  * END: USER ACCOUNT/PROFILE SETTINGS OPERATIONS

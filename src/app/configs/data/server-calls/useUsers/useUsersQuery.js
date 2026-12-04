@@ -23,6 +23,7 @@ import {
 	getApiMinimizedAuthUser,
 	clientComfirmActivateNewEmail,
 	closeUserAccount,
+	getCloseAccountReadiness,
 	userLogOutCall
 } from '../../client/RepositoryAuthClient';
 
@@ -396,33 +397,33 @@ export function useConfirmUserSettingsChangeMail() {
  * Used to permanently delete the user's account and all associated data
  * This action is irreversible
  */
+/** Close-account readiness: runs only while `enabled` (the last dialog is open), never cached, so it always reflects the latest state. */
+export function useCloseAccountReadiness(enabled) {
+	return useQuery(['closeAccountReadiness'], getCloseAccountReadiness, {
+		enabled: Boolean(enabled),
+		retry: false,
+		cacheTime: 0,
+		staleTime: 0,
+		refetchOnWindowFocus: false
+	});
+}
+
 export function useCloseUserAccount() {
-	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 
 	return useMutation(closeUserAccount, {
 		onSuccess: (data) => {
 			if (data?.data?.success) {
-				toast.success(data?.data?.message ? data?.data?.message : 'Account closed successfully!');
-
-				// Clear all user data and redirect to home
+				// Clear every cached user record, then sign out and go to the sign-in page.
 				queryClient.clear();
 
-				// Logout and redirect
 				setTimeout(() => {
 					userLogOutCall();
-					// This will trigger the logout flow
-					navigate('/sign-in');
-					window.location.reload();
-				}, 1500);
+					window.location.assign('/sign-in');
+				}, 2000);
 			}
-		},
-
-		onError: (error) => {
-			handleApiError(error, {
-				fallbackMessage: 'Failed to close account. Please try again or contact support.'
-			});
 		}
+		// Errors are shown inside the close-account dialog (refusal reasons or a plain message), not as a toast.
 	});
 }
 
