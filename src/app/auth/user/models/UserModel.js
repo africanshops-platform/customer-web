@@ -9,7 +9,7 @@ function UserModel(data) {
 		uid: '',
 		role: null, // guest
 		data: {
-			displayName: 'Guest User',
+			displayName: '', // never a placeholder name: logged out shows nothing, signed in shows the name saved on the server
 			photoURL: '',
 			shopemail: '',
 			email: '',

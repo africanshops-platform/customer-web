@@ -3,7 +3,8 @@ import { useOutletContext, useSearchParams } from 'react-router-dom';
 import CircularProgress from '@mui/material/CircularProgress';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useTransfer, useResolveInternalAccount, useFintechKycStatus, useWalletBeneficiaries, useWalletBeneficiaryActions } from '../hooks/useFintechApi';
+import { useTransfer, useResolveInternalAccount, useFintechKycStatus, useWalletBeneficiaries, useWalletBeneficiaryActions, useTransferLimits } from '../hooks/useFintechApi';
+import { overLimitMessage } from './shared/overLimit';
 import { useFinanceSwitches, switchNotice } from '../hooks/useFinanceSwitches';
 import { useFinanceTheme } from '../FinanceThemeContext';
 import { nairaFull } from '../financeFormat';
@@ -274,10 +275,13 @@ export default function FinanceTransferContent() {
   // Board F17: the admin can switch internal transfers off; the button stays and says why. The server enforces it as well.
   const { statuses: financeSwitches } = useFinanceSwitches();
   const transferNotice = switchNotice(financeSwitches, 'internalTransfer');
+  const { data: limits } = useTransferLimits(account?.accountNumber);
+  const overLimit = overLimitMessage(limits, amountNaira); // said before the PIN, the server enforces it as well
   const overMonthlyAllowance = exceedsMonthlyAllowance(kycSubmission, amountNaira);
-  const canContinue = !!recipient && !isSelf && form.amount && amountNaira > 0 && amountNaira <= availableNGN && !overMonthlyAllowance && !transferNotice;
+  const canContinue = !!recipient && !isSelf && form.amount && amountNaira > 0 && amountNaira <= availableNGN && !overMonthlyAllowance && !transferNotice && !overLimit;
   let amountHelper = '';
   if (amountNaira > availableNGN) amountHelper = 'Insufficient balance';
+  else if (overLimit) amountHelper = overLimit;
   else if (overMonthlyAllowance) amountHelper = 'Exceeds your remaining monthly allowance';
 
   let continueLabel = `Continue with ${nairaFull(amountNaira * 100)}`;

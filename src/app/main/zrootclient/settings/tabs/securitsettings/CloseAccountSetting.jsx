@@ -4,7 +4,6 @@ import { z } from "zod";
 import TextField from "@mui/material/TextField";
 import InputAdornment from "@mui/material/InputAdornment";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
-import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
@@ -20,9 +19,9 @@ import {
   ListItemText,
   CircularProgress,
 } from "@mui/material";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { toast } from "react-toastify";
-import { useCloseUserAccount } from "app/configs/data/server-calls/useUsers/useUsersQuery";
+import { useCloseUserAccount, useCloseAccountReadiness } from "app/configs/data/server-calls/useUsers/useUsersQuery";
 
 const defaultValues = {
   email: "",
@@ -41,12 +40,65 @@ const schema = z.object({
   closeAccount: z.boolean(),
 });
 
+/** A bulb that glows softly so the notice is noticed; static (still lit, no motion) when the user prefers reduced motion. */
+function GlowingBulb() {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="flex items-center justify-center rounded-full shrink-0"
+      style={{ width: 48, height: 48, background: "#fef3c7", boxShadow: "0 0 14px 4px rgba(245, 158, 11, 0.45)" }}
+      animate={
+        reduceMotion
+          ? undefined
+          : {
+              boxShadow: [
+                "0 0 8px 2px rgba(245, 158, 11, 0.35)",
+                "0 0 26px 10px rgba(245, 158, 11, 0.75)",
+                "0 0 8px 2px rgba(245, 158, 11, 0.35)",
+              ],
+              scale: [1, 1.07, 1],
+            }
+      }
+      transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+    >
+      <FuseSvgIcon size={30} className="text-amber-500">
+        heroicons-solid:light-bulb
+      </FuseSvgIcon>
+    </motion.div>
+  );
+}
+
+/** An amber notice with the glowing bulb, a clear title and readable text. */
+function ClosureNotice({ title, children }) {
+  return (
+    <div
+      className="flex items-start gap-4 p-5 rounded-xl mb-4"
+      style={{ background: "rgba(245, 158, 11, 0.12)", border: "2px solid rgba(245, 158, 11, 0.5)" }}
+      role="alert"
+    >
+      <GlowingBulb />
+      <div className="flex-1 min-w-0">
+        <Typography className="text-lg font-bold text-amber-900 mb-2">{title}</Typography>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function CloseAccountSetting({ userEmail }) {
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
   const [finalConfirmDialogOpen, setFinalConfirmDialogOpen] = useState(false);
+  // Reasons the server gave for refusing the close (money held, open orders...). Shown inside the dialog.
+  const [blockers, setBlockers] = useState([]);
+  const [closeError, setCloseError] = useState("");
+  const [closed, setClosed] = useState(false);
 
   // Initialize the close account mutation hook
   const closeAccountMutation = useCloseUserAccount();
+  // Runs while the last dialog is open: the Delete button stays disabled until it says the account can be closed.
+  const readiness = useCloseAccountReadiness(finalConfirmDialogOpen && !closed);
 
   const { control, reset, watch, handleSubmit, formState, getValues, setValue } = useForm({
     defaultValues,
@@ -85,33 +137,48 @@ function CloseAccountSetting({ userEmail }) {
       password: getValues("password"),
     };
 
-    // ========================================================================
-    // TEMPORARY DISABLE: Uncomment the toast below to temporarily disable this feature
-    // ========================================================================
-    // toast.info(
-    //   "Account closure feature is temporarily disabled. Please contact support."
-    // );
-    setFinalConfirmDialogOpen(false);
-    setValue("closeAccount", false);
-    setValue("checkEmail", "");
-    setValue("password", "");
-    return;
-    // ========================================================================
+    setBlockers([]);
+    setCloseError("");
 
-    // Execute the account closure mutation
     closeAccountMutation.mutate(formData, {
       onSuccess: () => {
-        setFinalConfirmDialogOpen(false);
+        // The hook signs the user out a moment later; keep the dialog up so they see it finished.
+        setClosed(true);
         setValue("closeAccount", false);
         setValue("checkEmail", "");
         setValue("password", "");
       },
-      onError: () => {
-        // Error is already handled in the mutation hook
-        // Keep the dialog open so user can retry
+      onError: (error) => {
+        const data = error?.response?.data;
+
+        if (error?.response?.status === 409 && Array.isArray(data?.blockers)) {
+          setBlockers(data.blockers);
+          setCloseError(data.message || "Your account cannot be closed yet.");
+        } else if (!error?.response) {
+          // The request may still have finished on the server: do not claim it failed.
+          setCloseError(
+            "We lost the connection before we heard back. Your account may already be closed. Reload this page; if you can still sign in, try again."
+          );
+        } else {
+          setCloseError(
+            (typeof data?.message === "string" && data.message) ||
+              "We could not close your account. Please try again or contact support."
+          );
+        }
       },
     });
   }
+
+  // While the account is being closed the dialog cannot be dismissed.
+  const closing = closeAccountMutation.isLoading || closed;
+  const readinessChecking = readiness.isFetching;
+  const readinessBlockers = readiness.data?.data?.blockers || [];
+  const readinessFailed = readiness.isError;
+  const canClose = !readinessChecking && !readinessFailed && readiness.data?.data?.canClose === true;
+  let buttonLabel = "Yes, Close My Account";
+
+  if (closed) buttonLabel = "Account closed";
+  else if (closeAccountMutation.isLoading) buttonLabel = "Closing your account...";
 
   return (
     <>
@@ -174,7 +241,7 @@ function CloseAccountSetting({ userEmail }) {
                     </div>
                     <div className="flex-1">
                       <Typography className="text-base font-semibold text-gray-800">
-                        I want to close my merchant account
+                        I want to close my account
                       </Typography>
                       <Typography className="text-xs text-gray-600 mt-1">
                         This action is permanent and cannot be undone
@@ -235,9 +302,11 @@ function CloseAccountSetting({ userEmail }) {
                           Before proceeding, please understand that:
                         </Typography>
                         <ul className="text-xs text-red-700 space-y-1 list-disc list-inside">
-                          <li>All your data will be permanently deleted</li>
-                          <li>Your products and listings will be removed</li>
-                          <li>All transaction history will be erased</li>
+                          <li>Your profile, sign-in details, reviews and saved items will be deleted</li>
+                          <li>
+                            Payment and order records we must keep by law are kept, separate from your profile
+                          </li>
+                          <li>We cannot close the account while your wallet holds money or an order is still open</li>
                           <li>This action cannot be reversed or undone</li>
                           <li>You will lose access to your account immediately</li>
                         </ul>
@@ -493,8 +562,8 @@ function CloseAccountSetting({ userEmail }) {
                 </FuseSvgIcon>
               </ListItemIcon>
               <ListItemText
-                primary="Loss of all your data"
-                secondary="Products, orders, and customer information will be deleted"
+                primary="Your personal data is deleted"
+                secondary="Your profile, reviews and saved items will be deleted. Payment records we must keep by law are kept."
               />
             </ListItem>
             <ListItem>
@@ -572,7 +641,9 @@ function CloseAccountSetting({ userEmail }) {
       {/* Final Confirmation Dialog */}
       <Dialog
         open={finalConfirmDialogOpen}
-        onClose={() => setFinalConfirmDialogOpen(false)}
+        onClose={() => {
+          if (!closing) setFinalConfirmDialogOpen(false);
+        }}
         maxWidth="sm"
         fullWidth
         PaperProps={{
@@ -599,12 +670,107 @@ function CloseAccountSetting({ userEmail }) {
         </DialogTitle>
 
         <DialogContent sx={{ padding: "32px 24px" }}>
+          {!closing && readinessChecking && (
+            <div
+              className="flex items-center gap-3 p-4 rounded-xl mb-4"
+              style={{ background: "rgba(59, 130, 246, 0.08)", border: "2px solid rgba(59, 130, 246, 0.25)" }}
+              role="status"
+              aria-live="polite"
+            >
+              <CircularProgress size={24} />
+              <Typography className="text-base text-gray-700">
+                Checking that your account is ready to be closed (wallet, orders, bookings, disputes)...
+              </Typography>
+            </div>
+          )}
+
+          {!closing && !readinessChecking && readinessFailed && (
+            <ClosureNotice title="We could not check your account">
+              <Typography className="text-base text-amber-900 mb-3">
+                We cannot close your account until we have checked it. Nothing was changed. Please check again in a moment.
+              </Typography>
+              <Button size="medium" variant="outlined" onClick={() => readiness.refetch()}>
+                Check again
+              </Button>
+            </ClosureNotice>
+          )}
+
+          {!closing && !readinessChecking && !readinessFailed && readinessBlockers.length > 0 && (
+            <ClosureNotice title="Your account cannot be closed yet">
+              <ul className="text-base text-amber-900 space-y-2 list-disc list-inside">
+                {readinessBlockers.map((b, i) => (
+                  <li key={b?.code || i}>{b?.message || String(b)}</li>
+                ))}
+              </ul>
+              <Typography className="text-base text-amber-900 mt-3 mb-3">
+                Sort these out, then check again. Nothing has been deleted and you are still signed in.
+              </Typography>
+              <Button size="medium" variant="outlined" onClick={() => readiness.refetch()}>
+                Check again
+              </Button>
+            </ClosureNotice>
+          )}
+
+          {!closing && canClose && (
+            <div
+              className="p-3 rounded-xl mb-4"
+              style={{ background: "rgba(34, 197, 94, 0.08)", border: "2px solid rgba(34, 197, 94, 0.3)" }}
+              role="status"
+            >
+              <Typography className="text-base font-bold text-green-800">
+                Your account is ready to be closed: no money in your wallet and nothing open.
+              </Typography>
+            </div>
+          )}
+
+          {closing && (
+            <div
+              className="flex items-center gap-3 p-4 rounded-xl mb-4"
+              style={{ background: "rgba(59, 130, 246, 0.08)", border: "2px solid rgba(59, 130, 246, 0.25)" }}
+              role="status"
+              aria-live="polite"
+            >
+              <CircularProgress size={28} />
+              <div>
+                <Typography className="text-sm font-bold text-gray-800">
+                  {closed ? "Your account has been closed" : "Closing your account"}
+                </Typography>
+                <Typography className="text-xs text-gray-600">
+                  {closed
+                    ? "Signing you out now..."
+                    : "We are checking your wallet and orders and removing your data. This can take up to a minute. Please keep this page open."}
+                </Typography>
+              </div>
+            </div>
+          )}
+
+          {!closing && closeError && (
+            <ClosureNotice title="Your account was not closed">
+              {blockers.length ? (
+                <ul className="text-base text-amber-900 space-y-2 list-disc list-inside">
+                  {blockers.map((b, i) => (
+                    <li key={b?.code || i}>{b?.message || String(b)}</li>
+                  ))}
+                </ul>
+              ) : (
+                <Typography className="text-base text-amber-900">
+                  {closeError} You are still signed in and nothing was deleted.
+                </Typography>
+              )}
+              {blockers.length > 0 && (
+                <Typography className="text-base text-amber-900 mt-3">
+                  Sort these out, then try again. Nothing was deleted.
+                </Typography>
+              )}
+            </ClosureNotice>
+          )}
+
           <Typography variant="h6" className="text-red-700 font-bold mb-4">
             This is your last chance to reconsider!
           </Typography>
 
           <Typography variant="body1" className="text-gray-700 mb-4">
-            Once you click "Yes, Delete Everything", your account and all data will be permanently
+            Once you click "Yes, Close My Account", your account is closed and your personal data is
             deleted. This action is irreversible.
           </Typography>
 
@@ -619,11 +785,9 @@ function CloseAccountSetting({ userEmail }) {
               What will be deleted:
             </Typography>
             <ul className="text-xs text-red-700 space-y-1 list-disc list-inside">
-              <li>Your profile and account settings</li>
-              <li>All products and inventory data</li>
-              <li>Order history and customer data</li>
-              <li>Financial records and analytics</li>
-              <li>All files and media uploads</li>
+              <li>Your profile, sign-in details and account settings</li>
+              <li>Your reviews, saved items and carts</li>
+              <li>Your notification settings and device details</li>
             </ul>
           </div>
         </DialogContent>
@@ -639,6 +803,7 @@ function CloseAccountSetting({ userEmail }) {
             onClick={() => setFinalConfirmDialogOpen(false)}
             variant="outlined"
             fullWidth
+            disabled={closing}
             sx={{
               borderColor: "#22c55e",
               color: "#22c55e",
@@ -656,7 +821,7 @@ function CloseAccountSetting({ userEmail }) {
             onClick={handleFinalConfirm}
             variant="contained"
             fullWidth
-            disabled={closeAccountMutation.isLoading}
+            disabled={closing || !canClose}
             sx={{
               background: "linear-gradient(135deg, #ef4444 0%, #dc2626 100%)",
               color: "white",
@@ -671,13 +836,9 @@ function CloseAccountSetting({ userEmail }) {
                 color: "white",
               },
             }}
-            startIcon={
-              closeAccountMutation.isLoading && (
-                <CircularProgress size={20} sx={{ color: "white" }} />
-              )
-            }
+            startIcon={closing && <CircularProgress size={20} sx={{ color: "white" }} />}
           >
-            {closeAccountMutation.isLoading ? "Deleting Account..." : "Yes, Delete Everything"}
+            {buttonLabel}
           </Button>
         </DialogActions>
       </Dialog>
