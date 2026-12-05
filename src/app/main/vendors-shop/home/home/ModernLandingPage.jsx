@@ -1215,6 +1215,14 @@ function ModernLandingPage() {
                   >
                     Partner With Us
                   </Button>
+                  <Button
+                    variant="outlined"
+                    size="large"
+                    disabled
+                    sx={{ borderRadius: "9999px", textTransform: "none", fontWeight: "bold", padding: "16px 40px", "&.Mui-disabled": { color: "rgba(255,255,255,0.85)", border: "2px solid rgba(255,255,255,0.6)" } }}
+                  >
+                    Whitepaper: coming soon
+                  </Button>
                 </div>
               </CardContent>
             </Card>
