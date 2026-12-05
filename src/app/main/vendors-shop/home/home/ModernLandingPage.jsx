@@ -26,12 +26,10 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import GpsFixedIcon from "@mui/icons-material/GpsFixed";
 import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
 import FavoriteIcon from "@mui/icons-material/Favorite";
-import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 import SchoolIcon from "@mui/icons-material/School";
 import LocalShippingIcon from "@mui/icons-material/LocalShipping";
 import HandshakeIcon from "@mui/icons-material/Handshake";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
-import DownloadIcon from "@mui/icons-material/Download";
 import HomeIcon from "@mui/icons-material/Home";
 import BusinessIcon from "@mui/icons-material/Business";
 import MapIcon from "@mui/icons-material/Map";
@@ -48,7 +46,6 @@ function ModernLandingPage() {
   const [activeService, setActiveService] = useState("marketplace");
   const navigate = useNavigate();
 
-  console.log('Merchant Portal', merchantUrl)
 
   // Animation variants
   const fadeInUp = {
@@ -1135,18 +1132,14 @@ function ModernLandingPage() {
               />
               <Typography
                 variant="h3"
-                sx={{ fontWeight: 900, color: "black", textAlign: "center" }}
+                sx={{ fontWeight: 900, color: "white", textAlign: "center" }}
               >
                 Coming Soon
               </Typography>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
               {[
                 { IconComponent: FavoriteIcon, label: "Healthcare" },
-                {
-                  IconComponent: AccountBalanceWalletIcon,
-                  label: "Digital Wallet",
-                },
                 { IconComponent: SchoolIcon, label: "Education" },
                 { IconComponent: LocalShippingIcon, label: "Logistics" },
                 { IconComponent: HandshakeIcon, label: "B2B Trading" },
@@ -1206,6 +1199,7 @@ function ModernLandingPage() {
                   <Button
                     variant="contained"
                     size="large"
+                    onClick={() => navigate("/contact")}
                     startIcon={<HandshakeIcon />}
                     sx={{
                       backgroundColor: "white",
@@ -1220,27 +1214,6 @@ function ModernLandingPage() {
                     }}
                   >
                     Partner With Us
-                  </Button>
-                  <Button
-                    variant="outlined"
-                    size="large"
-                    startIcon={<DownloadIcon />}
-                    sx={{
-                      borderColor: "white",
-                      borderWidth: "2px",
-                      color: "white",
-                      fontWeight: "bold",
-                      padding: "16px 40px",
-                      borderRadius: "9999px",
-                      textTransform: "none",
-                      "&:hover": {
-                        backgroundColor: "rgba(255, 255, 255, 0.1)",
-                        borderColor: "white",
-                        borderWidth: "2px",
-                      },
-                    }}
-                  >
-                    Whitepaper
                   </Button>
                 </div>
               </CardContent>
