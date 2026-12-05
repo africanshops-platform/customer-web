@@ -569,19 +569,6 @@ const CartSummaryAndPay = ({
             </div>
           )}
 
-          {/* Flutterwave Payment */}
-          {methodOfPay === "FLUTTERWAVE" && (
-            <button
-              className="w-full py-3 sm:py-4 rounded-xl font-bold text-sm sm:text-base transition-all duration-300"
-              style={{
-                background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-                color: "white",
-                boxShadow: "0 4px 15px rgba(234, 88, 12, 0.4)",
-              }}
-            >
-              🔒 Pay with Flutterwave ₦{formatCurrency(grandTotal)}
-            </button>
-          )}
 
         </div>
 
