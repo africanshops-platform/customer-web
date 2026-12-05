@@ -106,14 +106,12 @@ function DemoContent(props) {
   const handleViewAcceptedOffer = (offer) => {
     // Calculate fees (these should ideally come from the backend)
     const propertyPrice = offer?.property?.price || offer?.offerAmount;
-    const agencyFee = propertyPrice * 0.05; // 5% agency fee
     const legalFee = propertyPrice * 0.02; // 2% legal fee
-    const totalCost = parseFloat(propertyPrice) + agencyFee + legalFee;
+    const totalCost = parseFloat(propertyPrice) + legalFee;
 
     setAcceptedOfferDetails({
       ...offer,
       propertyPrice,
-      agencyFee,
       legalFee,
       totalCost,
     });
@@ -814,24 +812,6 @@ function DemoContent(props) {
                       </div>
 
                       <Divider />
-
-                      {/* Agency Fee */}
-                      <div className="flex justify-between items-center p-4 bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg">
-                        <div>
-                          <Typography
-                            variant="body2"
-                            className="text-purple-900 font-semibold mb-1"
-                          >
-                            Agency Fee (5%)
-                          </Typography>
-                          <Typography variant="caption" className="text-purple-700">
-                            Platform service charge
-                          </Typography>
-                        </div>
-                        <Typography variant="h6" className="font-bold text-purple-900">
-                          {formatCurrency(acceptedOfferDetails?.agencyFee)}
-                        </Typography>
-                      </div>
 
                       {/* Legal Fee */}
                       <div className="flex justify-between items-center p-4 bg-gradient-to-r from-indigo-50 to-indigo-100 rounded-lg">
