@@ -5,6 +5,7 @@ import { MapTiles, pinIcon } from 'src/app/main/zrootclient/shared-near/defaultM
 import 'leaflet/dist/leaflet.css';
 import { NearbyOverlays } from 'src/app/main/zrootclient/shared-near/NearbyMapLayers';
 import { DEFAULT_CENTER } from 'src/app/main/zrootclient/shared-near/nearby';
+import './SearchResultsPage.css';
 
 /** Keeps every pin (and the searched place) in view as results change. */
 function FitPins({ points }) {

@@ -34,4 +34,4 @@
 .afs-empty{margin-top:12px;background:#fff;border:2px dashed #d5dae3;border-radius:14px;padding:16px}
 .afs-empty button{margin-left:10px;color:#c2410c;font-weight:700}
 .afs-empty a{color:#c2410c!important;font-weight:700}
-.afs-map{width:100%;height:calc(100vh - 150px);min-height:360px;border-radius:12px;overflow:hidden;z-index:0}
+.afs-map{width:100%;flex:1 0 auto;align-self:stretch;height:calc(100vh - 67px);min-height:360px;z-index:0}
