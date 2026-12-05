@@ -4,6 +4,9 @@ import CategoryAndTradehub from 'src/app/main/zrootclient/buz-marketplace/shops/
 import PlatformStatsStrip from 'src/app/shared-components/platform-stats/PlatformStatsStrip';
 import BookingsHub from './bookingshub/BookingsHub';
 import RestaurantAndSpotsHub from './restaurantclubspotshub/RestaurantAndSpotsHub';
+import { searchPlaces } from 'src/app/main/zrootclient/shared-near/nearby';
+import useUserLocation from 'src/app/main/zrootclient/shared-near/useUserLocation';
+import { SEARCHES, searchTarget } from './searchVerticals';
 import './ModernLandingPage.css';
 
 /** The guest home page (reg-102, drawing docs/ui-ux/drawings/customer-home-v2.html, approved by the founder 5 Dec 2026). */
@@ -15,16 +18,6 @@ const FOOD = photo('1517248135467-4c7edcad34c4');
 const STORE = photo('1441986300917-64674bd600d8');
 const ESTATE = photo('1560518883-ce09059eeffa');
 const WORK = photo('1486262715619-67b85e0b08d3');
-
-export const SEARCHES = [
-	{ name: 'Stays', to: '/bookings/listings', hint: 'Search stays by name' },
-	{ name: 'Marketplace', to: '/marketplace/shop', hint: 'Rice, yam, phone charger...' },
-	{ name: 'Food', to: '/foodmarts/listings', hint: 'Search restaurants and kitchens' },
-	{ name: 'Real estate', to: '/realestate/listings', hint: 'Land, flat, house...' },
-	{ name: 'Engineering', to: '/engineering/find-shops', hint: null }
-];
-
-export const searchTarget = (search, text) => (search.hint && text.trim() ? `${search.to}?q=${encodeURIComponent(text.trim())}` : search.to);
 
 const HERO = [
 	[SHOP, 'Marketplaces', 'Seamless shopping and booking', 'From marketplaces to reservations.', 'Explore now', '/marketplace/shop'],
@@ -92,9 +85,48 @@ function Slider({ slides, className }) {
 
 function Finder() {
 	const navigate = useNavigate();
+	const gps = useUserLocation(false);
 	const [picked, setPicked] = useState(0);
 	const [text, setText] = useState('');
+	const [where, setWhere] = useState('');
+	const [mine, setMine] = useState(null);
+	const [note, setNote] = useState('');
+	const [busy, setBusy] = useState(false);
 	const search = SEARCHES[picked];
+
+	const useMine = async () => {
+		setNote('');
+		const point = await gps.refresh();
+		if (point) {
+			setMine({ ...point, label: 'your location' });
+			setWhere('My location');
+		} else {
+			setNote('We could not read your location. Type a town or area instead.');
+		}
+	};
+
+	const submit = async (e) => {
+		e.preventDefault();
+		setNote('');
+		let place = null;
+		if (search.near && mine) {
+			place = mine;
+		} else if (search.near && where.trim()) {
+			setBusy(true);
+			try {
+				[place = null] = await searchPlaces(where);
+			} catch {
+				place = null;
+			}
+			setBusy(false);
+			if (!place) {
+				setNote(`We could not find "${where.trim()}". Try a town or area, or clear the box.`);
+				return;
+			}
+		}
+		navigate(searchTarget(search, text, place));
+	};
+
 	return (
 		<div className="afh-wrap afh-finder">
 			<div className="afh-ftabs">
@@ -102,20 +134,29 @@ function Finder() {
 					<button type="button" key={s.name} className={i === picked ? 'on' : ''} onClick={() => setPicked(i)}>{s.name}</button>
 				))}
 			</div>
-			<form
-				className="afh-search"
-				onSubmit={(e) => {
-					e.preventDefault();
-					navigate(searchTarget(search, text));
-				}}
-			>
+			<form className="afh-search" onSubmit={submit}>
 				{search.hint ? (
 					<input value={text} onChange={(e) => setText(e.target.value)} placeholder={search.hint} aria-label={search.hint} />
 				) : (
 					<span>Find repair shops near you</span>
 				)}
-				<button type="submit">Search</button>
+				{search.near && (
+					<div className="afh-where">
+						<input
+							value={where}
+							onChange={(e) => {
+								setWhere(e.target.value);
+								setMine(null);
+							}}
+							placeholder="Where? Town or area"
+							aria-label="Where"
+						/>
+						<button type="button" title="Use my location" aria-label="Use my location" onClick={useMine}>📍</button>
+					</div>
+				)}
+				<button type="submit" disabled={busy}>{busy ? 'Finding...' : 'Search'}</button>
 			</form>
+			{note && <p className="afh-note" role="alert">{note}</p>}
 		</div>
 	);
 }

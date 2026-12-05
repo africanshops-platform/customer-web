@@ -1,9 +1,4 @@
-import { SEARCHES, searchTarget } from '../ModernLandingPage';
-
-jest.mock('src/app/main/zrootclient/buz-marketplace/shops/components/CategoryAndTradehub', () => () => null);
-jest.mock('src/app/shared-components/platform-stats/PlatformStatsStrip', () => () => null);
-jest.mock('../bookingshub/BookingsHub', () => () => null);
-jest.mock('../restaurantclubspotshub/RestaurantAndSpotsHub', () => () => null);
+import { SEARCHES, searchTarget } from '../searchVerticals';
 
 const by = (name) => SEARCHES.find((s) => s.name === name);
 
@@ -15,5 +10,11 @@ describe('home page search', () => {
 
 	it('opens repair shops without a query', () => {
 		expect(searchTarget(by('Engineering'), 'generator')).toBe('/engineering/find-shops');
+	});
+
+	it('adds the place only for services with the near-me filter', () => {
+		const abuja = { lat: 9.07, lng: 7.4, label: 'Abuja, Nigeria' };
+		expect(searchTarget(by('Stays'), 'reens suites', abuja)).toBe('/bookings/listings?q=reens%20suites&lat=9.07&lng=7.4&place=Abuja%2C%20Nigeria');
+		expect(searchTarget(by('Marketplace'), 'rice', abuja)).toBe('/marketplace/shop?q=rice');
 	});
 });
