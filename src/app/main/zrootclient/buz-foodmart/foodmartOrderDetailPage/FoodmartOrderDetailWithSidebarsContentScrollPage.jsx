@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { formatCurrency } from 'src/app/main/vendors-shop/PosUtils';
 import {
+  useCancelMyFoodOrder,
   useGetAuthUserFoodOrdersAndItems,
   useGetMartMenu,
   useReissueFoodDeliveryCode
@@ -14,6 +15,7 @@ import { DeliveryCodePanel } from '../../buz-marketplace/components/DeliveryCode
 import OrderShell, { Fact, OrderHero, OrderState, Panel } from '../../shared-activity/OrderShell';
 import FoodRouteMap from './shared-components/DemoSidebarRight';
 import ChatWidget from './ChatWidget';
+import { canCancelFood } from './canCancel';
 
 const FOOD_STEPS = [
   { key: "ordered",    label: "Order Received" },
@@ -33,6 +35,7 @@ function resolveActiveStep(orderData) {
 function stateOf(order) {
   const s = order.status?.toLowerCase();
   if (order.kitchenStage === 'DECLINED' || order.isCancelled) return ['Declined', 'grey'];
+  if (order.isCancelled) return ['Cancelled', 'grey'];
   if (order.kitchenStage === 'AWAITING_ACCEPTANCE') return ['Awaiting chef', 'amber'];
   if (order.kitchenStage === 'GONE_TO_MARKET') return ['At the market', 'blue'];
   if (order.kitchenStage === 'IN_PREPARATION') return ['Cooking', 'amber'];
@@ -51,6 +54,8 @@ function FoodmartOrderDetailWithSidebarsContentScrollPage() {
   // The order only carries the restaurant's id, so its name is looked up (cached).
   const { data: martRes } = useGetMartMenu(typeof order?.foodMart === 'string' ? order.foodMart : '');
   const [disputeOpen, setDisputeOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const cancelOrder = useCancelMyFoodOrder();
 
   if (isLoading || isError || !order) {
     return (
@@ -65,7 +70,7 @@ function FoodmartOrderDetailWithSidebarsContentScrollPage() {
   const restaurantName = order.foodMart?.title || martRes?.data?.foodMart?.title || order.rcsVendor?.title || 'Restaurant';
   const reference = order.paymentResult?.reference || order.id?.slice(0, 12);
   const total = order.grandTotal ?? order.totalPrice ?? 0;
-  const cancelled = ['cancelled', 'refunded'].includes(order.status?.toLowerCase());
+  const cancelled = order.isCancelled || ['cancelled', 'refunded'].includes(order.status?.toLowerCase());
   const items = order.foodOrderItems || [];
 
   return (
@@ -87,13 +92,13 @@ function FoodmartOrderDetailWithSidebarsContentScrollPage() {
       />
 
       {/* Delivery code: only for paid delivery orders; a lost code is replaced, never re-shown */}
-      {order.isPaid && (order.orderType ?? 'DELIVERY') === 'DELIVERY' && !order.isWalkIn && (
+      {order.isPaid && !cancelled && (order.orderType ?? 'DELIVERY') === 'DELIVERY' && !order.isWalkIn && (
         <DeliveryCodePanel order={order} orderId={order.id || foodOrderId} useReissue={useReissueFoodDeliveryCode} who="the restaurant's rider" />
       )}
 
       <DeliveryPartnerCard order={order} />
 
-      {order.isPaid && order.kitchenStage && <FoodOrderTracker order={order} />}
+      {order.isPaid && !cancelled && order.kitchenStage && <FoodOrderTracker order={order} />}
 
       {items.map((item) => (
         <Panel key={item._id || item.id}>
@@ -113,6 +118,36 @@ function FoodmartOrderDetailWithSidebarsContentScrollPage() {
           </div>
         </Panel>
       ))}
+
+      {canCancelFood(order) && (
+        <Panel icon="↩️" title="Change of plans?" tone="warm">
+          {asking ? (
+            <>
+              <p>
+                Cancel this order? Your order amount of <b>₦{formatCurrency(total)}</b> is refunded. The transaction fee is not refunded.
+              </p>
+              <div className="agd-acts">
+                <button type="button" className="agd-btn" onClick={() => setAsking(false)}>Keep my order</button>
+                <button
+                  type="button"
+                  className="agd-btn danger"
+                  disabled={cancelOrder.isLoading}
+                  onClick={() => cancelOrder.mutate(order.id || foodOrderId, { onSettled: () => setAsking(false) })}
+                >
+                  {cancelOrder.isLoading ? 'Cancelling…' : 'Yes, cancel order'}
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>You can cancel until your food is sent out, or, for food made for you, until the kitchen starts on it.</p>
+              <div className="agd-acts">
+                <button type="button" className="agd-btn danger" onClick={() => setAsking(true)}>Cancel order</button>
+              </div>
+            </>
+          )}
+        </Panel>
+      )}
 
       {/* Order-level flag, which is what the backend checks for a problem report. */}
       {order.isDelivered && (
