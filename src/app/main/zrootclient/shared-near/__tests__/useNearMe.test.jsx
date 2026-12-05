@@ -114,3 +114,15 @@ describe("useNearMe", () => {
 		});
 	});
 });
+
+describe('useNearMe from a home page search', () => {
+	afterEach(() => window.history.pushState({}, '', '/'));
+
+	it('opens already filtered on the place in the address', () => {
+		window.history.pushState({}, '', '/bookings/listings?lat=9.07&lng=7.4&place=Abuja');
+		const { result } = renderHook(() => useNearMe());
+		expect(result.current.nearParams).toEqual({ lat: 9.07, lng: 7.4, radiusKm: 25 });
+		expect(result.current.near.label).toBe('Abuja');
+	});
+});
+
