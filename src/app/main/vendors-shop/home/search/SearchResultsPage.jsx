@@ -55,13 +55,11 @@ function MarketFilter({ s, set }) {
 	);
 }
 
-function Card({ item, section, onPick }) {
+function Card({ item, section }) {
 	const card = section.card(item);
 	const image = imageOf(item);
-	const Wrap = card.to ? Link : 'button';
-	const wrapProps = card.to ? { to: card.to } : { type: 'button', onClick: () => onPick(item) };
 	return (
-		<Wrap className="afs-card" {...wrapProps}>
+		<Link className="afs-card" to={card.to}>
 			<div className="afs-ph" style={image ? { backgroundImage: `url("${image}")` } : undefined}>{image ? '' : section.icon}</div>
 			<div className="afs-b">
 				<h4>{card.title}</h4>
@@ -69,9 +67,9 @@ function Card({ item, section, onPick }) {
 				<b>{card.price}</b>
 				{card.badge && <u>{card.badge}</u>}
 				{item.distanceKm != null && <small>{item.distanceKm} km</small>}
-				{!card.to && <small className="go">See its shops →</small>}
+				{section.key === 'markets' && <small className="go">Enter market →</small>}
 			</div>
-		</Wrap>
+		</Link>
 	);
 }
 
@@ -189,8 +187,8 @@ function SearchResultsPage() {
 				{shown.map(({ section, items, count, loading, failed }) => (
 					<section key={section.key}>
 						<header>
-							<h3>{section.icon} {section.key === 'shops' && s.market ? `Shops in ${chosenMarket?.name || 'the chosen market'}` : section.name} {!loading && <em>{count}</em>}</h3>
-							<span>{section.key === 'shops' && s.market ? 'All shops in this market' : section.near ? (s.point ? `Nearest first, within ${s.radius} km` : 'Anywhere') : 'By state and market, not distance'}</span>
+							<h3>{section.icon} {section.key === 'shops' && s.market ? `Merchants in ${chosenMarket?.name || 'the chosen market'}` : section.name} {!loading && <em>{count}</em>}</h3>
+							<span>{section.key === 'shops' && s.market ? 'All merchants in this market' : section.near ? (s.point ? `Nearest first, within ${s.radius} km` : 'Anywhere') : 'By state and market, not distance'}</span>
 							{section.all && <Link to={seeAll(section, s)}>See all in {section.name} →</Link>}
 							{section.key === 'shops' && s.market && (
 								<button type="button" className="afs-clear" onClick={() => set({ market: '' })}>Clear market ✕</button>
@@ -206,7 +204,7 @@ function SearchResultsPage() {
 						)}
 						<div className="afs-grid">
 							{items.map((item) => (
-								<Card key={idOf(item)} item={item} section={section} onPick={(m) => set({ market: idOf(m), tab: '' })} />
+								<Card key={idOf(item)} item={item} section={section} />
 							))}
 						</div>
 					</section>

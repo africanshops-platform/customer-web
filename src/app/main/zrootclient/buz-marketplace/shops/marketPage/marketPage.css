@@ -1,0 +1,16 @@
+.afm{width:100%;padding:16px 16px 48px;color:#161b26}
+.afm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px}
+.afm-head>button{font-weight:700;white-space:nowrap}
+.afm-hero{display:flex;gap:16px;align-items:center;padding:24px;border-radius:20px;color:#fff;background:linear-gradient(120deg,#0b2d52,#1d4f86 55%,#f97316)}
+.afm-hero span{font-size:52px}
+.afm-hero h1{font-size:26px;font-weight:800;line-height:1.2}
+.afm-hero p{opacity:.9}
+.afm-search{width:100%;margin-top:14px;border:1px solid #d5dae3;border-radius:12px;padding:12px;background:#fff;color:#161b26}
+.afm-cart{margin-top:10px;background:#e8f1ff;border-radius:10px;padding:10px;font-size:13px}
+.afm-load{display:block;margin:20px auto 0;background:#f97316;color:#fff;border-radius:30px;padding:10px 26px;font-weight:700}
+.afm-side{width:100%;padding:16px}
+.afm-side h3{font-size:16px;font-weight:700;margin-bottom:10px}
+.afm-side h4{font-size:13px;font-weight:700;margin:18px 0 8px}
+.afm-side select,.afm-side input{width:100%;border:1px solid #d5dae3;border-radius:8px;padding:10px;margin-bottom:8px;background:#fff;color:#161b26}
+.afm-market{display:block;width:100%;text-align:left;padding:9px;border-radius:10px}
+.afm-market:hover,.afm-market.on{background:#fff1e6;font-weight:700}

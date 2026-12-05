@@ -1,3 +1,4 @@
+import DirectorySwitch from "../../../shared-directory/DirectorySwitch";
 import { useSearchParams } from "react-router-dom";
 import { styled } from "@mui/material/styles";
 import FusePageSimple from "@fuse/core/FusePageSimple";
@@ -189,7 +190,8 @@ function ActiveMarketplacePage() {
   // Memoize content component
   const contentComponent = useMemo(
     () => (
-      <DemoContentProduct
+      <DirectorySwitch itemsLabel="Items" markets>
+          <DemoContentProduct
         products={products}
         isLoading={isLoading}
         isError={isError}
@@ -199,6 +201,7 @@ function ActiveMarketplacePage() {
         onPageChange={handlePageChange}
         onItemsPerPageChange={handleItemsPerPageChange}
       />
+        </DirectorySwitch>
     ),
     [
       products,
