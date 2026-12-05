@@ -39,8 +39,7 @@ export const SECTIONS = [
 		directory: true,
 		fetch: searchMarketsApi,
 		list: 'markets',
-		// no link: choosing a market shows its shops on this page
-		card: (x) => ({ title: x.name, sub: x.address, price: '', to: null })
+		card: (x) => ({ title: x.name, sub: x.address, price: '', to: `/marketplace/market/${x.id}` })
 	},
 	{
 		key: 'food',

@@ -1,3 +1,4 @@
+import DirectorySwitch from "../../shared-directory/DirectorySwitch";
 import { useSearchParams } from "react-router-dom";
 import { styled } from "@mui/material/styles";
 import FusePageSimple from "@fuse/core/FusePageSimple";
@@ -208,7 +209,8 @@ function ActiveRealEstatePage() {
             onClear={nm.clear}
           />
         </div>
-        <DemoContent
+        <DirectorySwitch itemsLabel="Listings">
+          <DemoContent
           listings={propertyListings}
           isLoading={isLoading}
           isError={isError}
@@ -218,6 +220,7 @@ function ActiveRealEstatePage() {
           onPageChange={handlePageChange}
           onItemsPerPageChange={handleItemsPerPageChange}
         />
+        </DirectorySwitch>
       </div>
     ),
     [

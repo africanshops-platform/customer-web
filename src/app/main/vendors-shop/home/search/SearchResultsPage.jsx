@@ -55,13 +55,11 @@ function MarketFilter({ s, set }) {
 	);
 }
 
-function Card({ item, section, onPick }) {
+function Card({ item, section }) {
 	const card = section.card(item);
 	const image = imageOf(item);
-	const Wrap = card.to ? Link : 'button';
-	const wrapProps = card.to ? { to: card.to } : { type: 'button', onClick: () => onPick(item) };
 	return (
-		<Wrap className="afs-card" {...wrapProps}>
+		<Link className="afs-card" to={card.to}>
 			<div className="afs-ph" style={image ? { backgroundImage: `url("${image}")` } : undefined}>{image ? '' : section.icon}</div>
 			<div className="afs-b">
 				<h4>{card.title}</h4>
@@ -69,9 +67,9 @@ function Card({ item, section, onPick }) {
 				<b>{card.price}</b>
 				{card.badge && <u>{card.badge}</u>}
 				{item.distanceKm != null && <small>{item.distanceKm} km</small>}
-				{!card.to && <small className="go">See its shops →</small>}
+				{section.key === 'markets' && <small className="go">Enter market →</small>}
 			</div>
-		</Wrap>
+		</Link>
 	);
 }
 
@@ -206,7 +204,7 @@ function SearchResultsPage() {
 						)}
 						<div className="afs-grid">
 							{items.map((item) => (
-								<Card key={idOf(item)} item={item} section={section} onPick={(m) => set({ market: idOf(m), tab: '' })} />
+								<Card key={idOf(item)} item={item} section={section} />
 							))}
 						</div>
 					</section>

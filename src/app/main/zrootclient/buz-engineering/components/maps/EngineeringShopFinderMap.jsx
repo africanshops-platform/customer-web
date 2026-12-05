@@ -1,6 +1,7 @@
+import { MapTiles } from "../../../shared-near/defaultMap";
 import { useEffect, useMemo } from "react";
 import "leaflet/dist/leaflet.css";
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import { MapContainer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
 import { Typography, Chip } from "@mui/material";
@@ -114,15 +115,8 @@ function EngineeringShopFinderMap({ shops, userPosition, isPlaceholderLocation, 
         style={{ minHeight: "100%" }}
       >
         {/* Esri World Light Gray Base — free, no API key. See file-header note. */}
-        <TileLayer
-          attribution='Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
-          maxZoom={16}
-        />
-        <TileLayer
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
-          maxZoom={16}
-        />
+        <MapTiles />
+        
 
         <MapBounds positions={allPositions} />
 

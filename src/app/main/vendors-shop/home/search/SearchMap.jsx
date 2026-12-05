@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
+import { MapContainer, Marker, Popup, useMap } from 'react-leaflet';
+import { MapTiles, pinIcon } from 'src/app/main/zrootclient/shared-near/defaultMap';
 import 'leaflet/dist/leaflet.css';
-import { labelIcon, NearbyOverlays } from 'src/app/main/zrootclient/shared-near/NearbyMapLayers';
+import { NearbyOverlays } from 'src/app/main/zrootclient/shared-near/NearbyMapLayers';
 import { DEFAULT_CENTER } from 'src/app/main/zrootclient/shared-near/nearby';
 
 /** Keeps every pin (and the searched place) in view as results change. */
@@ -23,11 +24,11 @@ function SearchMap({ pins, point, radiusKm }) {
 	return (
 		<div className="afs-map">
 			<MapContainer center={[DEFAULT_CENTER.lat, DEFAULT_CENTER.lng]} zoom={11} style={{ height: '100%', width: '100%' }}>
-				<TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OpenStreetMap contributors" />
+				<MapTiles />
 				<FitPins points={points} />
 				{point && <NearbyOverlays near={{ point }} radiusKm={radiusKm} />}
 				{pins.map((p) => (
-					<Marker key={p.key} position={[p.lat, p.lng]} icon={labelIcon(p.icon)}>
+					<Marker key={p.key} position={[p.lat, p.lng]} icon={pinIcon(p.icon)}>
 						<Popup>
 							<b>{p.title}</b>
 							<br />

@@ -1,3 +1,4 @@
+import DirectorySwitch from "../../shared-directory/DirectorySwitch";
 import { styled } from "@mui/material/styles";
 import { useEffect, useRef, useState, useCallback, useMemo, memo } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -243,7 +244,8 @@ function ActiveBookingsPage() {
             onClear={nm.clear}
           />
         </div>
-        <DemoContent
+        <DirectorySwitch itemsLabel="Listings">
+          <DemoContent
           listings={bookingLists}
           isLoading={isLoading}
           isError={isError}
@@ -253,6 +255,7 @@ function ActiveBookingsPage() {
           onPageChange={handlePageChange}
           onItemsPerPageChange={handleItemsPerPageChange}
         />
+        </DirectorySwitch>
       </div>
     ),
     [
