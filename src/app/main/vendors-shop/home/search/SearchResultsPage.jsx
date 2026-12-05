@@ -13,6 +13,9 @@ import {
 import { RADIUS_OPTIONS_KM, searchPlaces } from 'src/app/main/zrootclient/shared-near/nearby';
 import { imageOf, pinsOf, queryFor, readSearch, SECTIONS, seeAll } from './searchSections';
 import SearchMap from './SearchMap';
+import LoadMore from '../../../zrootclient/shared-directory/LoadMore';
+import '../../../zrootclient/shared-directory/directory.css';
+import { usePagedDirectory } from '../../../zrootclient/shared-directory/paged';
 import './SearchResultsPage.css';
 
 /** Same three areas as the service pages: filters left, results in the centre, map right. */
@@ -121,7 +124,14 @@ function SearchResultsPage() {
 			return { queryKey: ['search', section.key, query], queryFn: () => section.fetch(query), retry: 1, staleTime: 30000 };
 		})
 	);
+	// The Merchants and Markets tabs scroll through every match; the All tab keeps its short preview.
+	const open = SECTIONS.find((x) => x.directory && x.key === s.tab);
+	const { limit, ...openQuery } = open ? queryFor(open, s) : {};
+	const paged = usePagedDirectory(`search-${open?.key}`, open?.fetch, open?.list, openQuery, { enabled: Boolean(open), keepPreviousData: false });
 	const rows = SECTIONS.map((section, i) => {
+		if (section === open) {
+			return { section, items: paged.items, count: paged.total ?? 0, loading: paged.isLoading, failed: paged.isError && !paged.items.length };
+		}
 		const items = listIn(results[i].data, section.list);
 		return {
 			section,
@@ -207,6 +217,7 @@ function SearchResultsPage() {
 								<Card key={idOf(item)} item={item} section={section} />
 							))}
 						</div>
+						{section === open && <LoadMore query={paged} />}
 					</section>
 				))}
 				{s.tab === 'all' && (

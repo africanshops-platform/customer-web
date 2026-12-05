@@ -7,6 +7,8 @@ import { styled } from '@mui/material/styles';
 import { getAllProducts, getProdCats, searchMarketsApi, searchShopsApi } from 'app/configs/data/client/RepositoryClient';
 import PillSwitch from '../../../shared-directory/PillSwitch';
 import { ShopTile, Tile } from '../../../shared-directory/Cards';
+import LoadMore from '../../../shared-directory/LoadMore';
+import { usePagedDirectory } from '../../../shared-directory/paged';
 import { idOf, usePlaces } from '../../../shared-directory/places';
 import SearchMap from '../../../../vendors-shop/home/search/SearchMap';
 import { imageOf } from '../../../../vendors-shop/home/search/searchSections';
@@ -63,17 +65,15 @@ function MarketPage() {
 	}, [market?.id, market?.stateId, market?.lgaId]);
 
 	const places = usePlaces(state, lga);
-	const shops = useQuery(['market-shops', marketId, view === 'shops' ? q : ''], () =>
-		searchShopsApi({ market: marketId, q: view === 'shops' ? q : '', limit: 24 })
-	);
+	const shops = usePagedDirectory('market-shops', searchShopsApi, 'shops', { market: marketId, q: view === 'shops' ? q : '' });
 	const query = productQuery(marketId, { q: view === 'products' ? q : '', category, min, max, limit });
 	const products = useQuery(['market-products', query], () => getAllProducts(query), { keepPreviousData: true });
 	const categories = useQuery('product-categories', getProdCats, { staleTime: 300000 });
 	const categoryList = categories.data?.data?.categories || (Array.isArray(categories.data?.data) ? categories.data.data : []);
 
-	const shopList = shops.data?.data?.shops || [];
+	const shopList = shops.items;
 	const goods = products.data?.data?.products || [];
-	const shopTotal = shops.data?.data?.total;
+	const shopTotal = shops.total;
 	const goodsTotal = products.data?.data?.pagination?.total ?? (products.isSuccess ? goods.length : undefined);
 	const active = view === 'shops' ? shops : products;
 
@@ -140,7 +140,7 @@ function MarketPage() {
 			<input className="afm-search" value={q} onChange={(e) => set({ q: e.target.value })} placeholder={`🔎 Search ${noun} in this market`} aria-label="Search in this market" />
 			{view === 'products' && <p className="afm-cart">🛒 One cart holds goods from one market, so everything you pick here can be checked out together.</p>}
 			{active.isLoading && <div className="afd-empty">Loading {noun}…</div>}
-			{active.isError && <div className="afd-empty">The {noun} could not be loaded just now. Please try again.</div>}
+			{active.isError && !(view === 'shops' ? shopList : goods).length && <div className="afd-empty">The {noun} could not be loaded just now. Please try again.</div>}
 			{active.isSuccess && !(view === 'shops' ? shopList : goods).length && <div className="afd-empty">No {noun} found here{q ? ` for "${q}"` : ''}.</div>}
 			<div className="afd-grid">
 				{view === 'shops'
@@ -157,6 +157,7 @@ function MarketPage() {
 							/>
 						))}
 			</div>
+			{view === 'shops' && <LoadMore query={shops} />}
 			{view === 'products' && goodsTotal > goods.length && (
 				<button type="button" className="afm-load" onClick={() => setLimit(limit + 24)}>Show more products</button>
 			)}
