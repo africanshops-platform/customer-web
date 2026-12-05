@@ -1,3 +1,4 @@
+import GetHelp from "app/main/zrootclient/shared-help/GetHelp";
 import { styled } from "@mui/material/styles";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -516,6 +517,7 @@ function BookingDetailPage() {
           </Button>
         </DialogActions>
       </Dialog>
+      <GetHelp floating type="REPAIR" id={booking?.id || id} />
     </>
   );
 }

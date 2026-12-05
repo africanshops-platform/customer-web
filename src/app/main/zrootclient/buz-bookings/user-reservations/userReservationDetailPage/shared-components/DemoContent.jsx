@@ -1,3 +1,4 @@
+import GetHelp from "app/main/zrootclient/shared-help/GetHelp";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { CircularProgress, Typography, Button, Chip } from "@mui/material";
@@ -421,6 +422,8 @@ function DemoContent(props) {
           </motion.div>
         </div>
       </div>
+
+      <GetHelp floating type="STAY" id={reservation?.id} />
 
       {IN_APP_CHAT_ENABLED && (
         <>

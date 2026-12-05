@@ -1,3 +1,4 @@
+import GetHelp from "app/main/zrootclient/shared-help/GetHelp";
 import FuseLoading from "@fuse/core/FuseLoading";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
@@ -1020,6 +1021,8 @@ function DemoContent(props) {
             </Button>
           </DialogActions>
         </Dialog>
+
+        <GetHelp floating type="GOODS" id={orderId} items={userOrder?.orderItems?.map((i) => ({ id: i.id, name: i.name }))} />
 
         {/* Chat Support Button */}
         {IN_APP_CHAT_ENABLED && (
