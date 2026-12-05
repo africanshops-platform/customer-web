@@ -1,4 +1,4 @@
-import { AiFillFacebook, AiFillInstagram, AiFillLinkedin } from "react-icons/ai";
+import { AiFillFacebook, AiFillInstagram, AiFillLinkedin, AiFillYoutube } from "react-icons/ai";
 import { Typography, Divider } from "@mui/material";
 import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
 import { Link } from "react-router-dom";
@@ -8,6 +8,7 @@ import { Link } from "react-router-dom";
 const companyLinks = [
   { name: "About us", link: "/about" },
   { name: "Contact", link: "/contact" },
+  { name: "Whitepaper", link: "/documents/africanshops-whitepaper.pdf", file: true },
 ];
 
 const columns = [
@@ -93,6 +94,16 @@ function FooterAfricanshops() {
               >
                 <AiFillInstagram size={20} />
               </a>
+              <a
+                href="https://www.youtube.com/@africanshops"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ width: 40, height: 40 }}
+                className="bg-gray-800 rounded-full flex items-center justify-center hover:bg-orange-600 transition-all duration-300 transform hover:scale-110"
+                aria-label="YouTube"
+              >
+                <AiFillYoutube size={20} />
+              </a>
             </div>
           </div>
 
@@ -106,8 +117,9 @@ function FooterAfricanshops() {
                   <li key={link.name}>
                     <Typography
                       className="text-gray-400 hover:text-orange-500 hover:pl-2 duration-300 text-sm cursor-pointer transition-all"
-                      component={NavLinkAdapter}
-                      to={link.link}
+                      {...(link.file
+                        ? { component: "a", href: link.link, target: "_blank", rel: "noopener" }
+                        : { component: NavLinkAdapter, to: link.link })}
                     >
                       {link.name}
                     </Typography>
