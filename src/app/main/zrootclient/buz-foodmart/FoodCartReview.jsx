@@ -180,7 +180,7 @@ function FoodCartReview() {
   const [selectedPaymentOption, setSelectedPaymentOption] = useState("");
   const payments = usePaymentOptions(knownPayments);
   // A way to pay that has just been switched off must not stay selected.
-  const selectedStillOffered = !selectedPaymentOption || payments.some((p) => p.keycode === selectedPaymentOption);
+  const selectedStillOffered = !selectedPaymentOption || payments.some((p) => p.available && p.keycode === selectedPaymentOption);
   useEffect(() => {
     if (!selectedStillOffered) setSelectedPaymentOption("");
   }, [selectedStillOffered]);
@@ -699,7 +699,7 @@ function FoodCartReview() {
                     />
 
                     <div className="p-4 sm:p-6 space-y-3">
-                      {payments.length === 0 && (
+                      {!payments.some((p) => p.available) && (
                         <p className="text-sm font-semibold text-red-600">Payments are temporarily unavailable. Please try again later.</p>
                       )}
                       {payments.map((payment) => (
@@ -707,7 +707,9 @@ function FoodCartReview() {
                           key={payment.keycode}
                           whileHover={{ scale: 1.01 }}
                           whileTap={{ scale: 0.99 }}
-                          onClick={() => setSelectedPaymentOption(payment.keycode)}
+                          aria-disabled={!payment.available}
+                          style={payment.available ? undefined : { opacity: 0.45, filter: "grayscale(1)", cursor: "not-allowed" }}
+                          onClick={() => payment.available && setSelectedPaymentOption(payment.keycode)}
                           className="p-4 rounded-xl cursor-pointer transition-all duration-200"
                           style={{
                             background:
@@ -754,7 +756,7 @@ function FoodCartReview() {
                             {/* Label */}
                             <div className="flex-1">
                               <h3 className={`text-sm sm:text-base font-bold ${selectedPaymentOption === payment.keycode ? "text-orange-600" : "text-gray-800"}`}>
-                                {payment.type}
+                                {payment.type}{payment.note && <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-xs font-bold text-gray-600">{payment.note}</span>}
                               </h3>
                               <p className="text-xs sm:text-sm text-gray-600 mt-0.5">{payment.shortbio}</p>
                             </div>
