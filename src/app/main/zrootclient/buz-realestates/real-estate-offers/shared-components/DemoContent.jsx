@@ -17,6 +17,8 @@ import {
 import ClienttErrorPage from "src/app/main/zrootclient/components/ClienttErrorPage";
 import { format, parseISO } from "date-fns";
 import { useState } from "react";
+import { toast } from "react-toastify";
+import { getAcquisitionQuoteApi } from "app/configs/data/server-calls/auth/userapp/a_estates/usePropertyAcquisitionRepo";
 import { useNavigate } from "react-router-dom";
 import {
   useUpdateOfferBid,
@@ -103,17 +105,22 @@ function DemoContent(props) {
     }
   };
 
-  const handleViewAcceptedOffer = (offer) => {
-    // Calculate fees (these should ideally come from the backend)
-    const propertyPrice = offer?.property?.price || offer?.offerAmount;
-    const legalFee = propertyPrice * 0.02; // 2% legal fee
-    const totalCost = parseFloat(propertyPrice) + legalFee;
+  const handleViewAcceptedOffer = async (offer) => {
+    // The figures come from the server; this screen only displays them
+    let quote;
+    try {
+      quote = (await getAcquisitionQuoteApi(offer.id))?.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not load the amount to pay. Please try again.");
+      return;
+    }
 
     setAcceptedOfferDetails({
       ...offer,
-      propertyPrice,
-      legalFee,
-      totalCost,
+      propertyPrice: quote.agreedPrice,
+      legalFee: quote.legalFee,
+      legalFeeRate: quote.legalFeeRate,
+      totalCost: quote.totalDue,
     });
     setAcceptedOfferDialogOpen(true);
   };
@@ -820,7 +827,7 @@ function DemoContent(props) {
                             variant="body2"
                             className="text-indigo-900 font-semibold mb-1"
                           >
-                            Legal Fee (2%)
+                            Legal Fee ({+(acceptedOfferDetails?.legalFeeRate * 100).toFixed(2)}%)
                           </Typography>
                           <Typography variant="caption" className="text-indigo-700">
                             Documentation & processing

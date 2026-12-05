@@ -56,6 +56,13 @@ export const submitPropertyDocumentsApi = async (offerId, formData) => {
 };
 
 /**
+ * Price, legal fee and total for the caller's accepted offer. Worked out on the server.
+ */
+export const getAcquisitionQuoteApi = async (offerId) => {
+	return AuthApi().get(`/real-estate/acquisitions/quote`, { params: { offerId } });
+};
+
+/**
  * Get Acquisition Status
  */
 export const getAcquisitionStatusApi = async (offerId, propertyId) => {
