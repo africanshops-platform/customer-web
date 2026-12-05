@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useQuery } from 'react-query';
 import FusePageSimpleWithMargin from '@fuse/core/FusePageSimple/FusePageSimpleWithMargin';
 import useThemeMediaQuery from '@fuse/hooks/useThemeMediaQuery';
 import { styled } from '@mui/material/styles';
-import { mySupportTickets } from 'app/configs/data/client/RepositoryAuthClient';
 import SealedDetailDrawer from 'app/shared-components/sealed/SealedDetailDrawer';
 import PillSwitch from '../shared-directory/PillSwitch';
 import ActivitySidebar, { ACTIVITY } from './ActivitySidebar';
 import GetHelp from '../shared-help/GetHelp';
-import { STATUS } from '../shared-help/help';
+import { PageSkeleton } from 'app/shared-components/loading';
+import RightRail from './RightRail';
 import '../shared-directory/directory.css';
 import './activity.css';
 
@@ -87,8 +86,6 @@ function ActivityPage({ kind, noun, cards, isLoading, isError, browse, sealedDet
 	const count = (key) => cards.filter((c) => c.group === key).length;
 	const shown = cards.filter((c) => c.group === tab && (!words || `${c.title} ${c.sub}`.toLowerCase().includes(words)));
 	const running = count('open');
-	const mine = useQuery('help-mine', mySupportTickets);
-	const requests = (mine.data?.data?.items || []).slice(0, 4);
 
 	const isMobile = useThemeMediaQuery((theme) => theme.breakpoints.down('lg'));
 	const [leftOpen, setLeftOpen] = useState(!isMobile);
@@ -119,6 +116,7 @@ function ActivityPage({ kind, noun, cards, isLoading, isError, browse, sealedDet
 				</div>
 				<span aria-hidden>{ACTIVITY.find((a) => a.kind === kind)?.icon}</span>
 			</div>
+			{isLoading && <PageSkeleton title={`Loading your ${noun}s`} subtitle="One moment" />}
 			{isError && <div className="afd-empty">Your {noun}s could not be loaded just now. Please try again.</div>}
 			{!isLoading && !isError && !shown.length && (
 				<div className="afd-empty">
@@ -154,22 +152,7 @@ function ActivityPage({ kind, noun, cards, isLoading, isError, browse, sealedDet
 			}
 			rightSidebarOpen={rightOpen}
 			rightSidebarOnClose={() => setRightOpen(false)}
-			rightSidebarContent={
-				<div className="agh-side">
-					<h3>🛟 Need help?</h3>
-					<p>Press Get help on the {noun}, or send a general request.</p>
-					<Link to="/help/new" className="agh-new">Start a request</Link>
-					<h3>My help requests</h3>
-					{!requests.length && <p>Nothing yet.</p>}
-					{requests.map((t) => (
-						<Link key={t.id} to={`/help/${t.id}`} className="agh-ticket">
-							<b>{t.subject}</b>
-							<small>{t.relatedLabel}</small>
-							<span className={`agh-pill ${(STATUS[t.status] || STATUS.OPEN).tone}`}>{(STATUS[t.status] || STATUS.OPEN).label}</span>
-						</Link>
-					))}
-				</div>
-			}
+			rightSidebarContent={<RightRail noun={noun} />}
 			scroll="content"
 		/>
 	);

@@ -67,21 +67,22 @@ function FoodOrderTracker({ order }) {
 			{!declined && (
 				<ol className="m-0 flex list-none flex-wrap gap-y-4 px-6 py-5">
 					{flow.map((s, i) => {
-						const done = i < active || stage === 'DELIVERED';
-						const current = i === active && stage !== 'DELIVERED';
+						// A stage that has happened is solid green; "received" has happened as soon as it shows.
+						const done = i < active || stage === 'DELIVERED' || (i === active && s === 'RECEIVED');
+						const current = i === active && !done;
 						return (
 							<li key={s} className="flex min-w-[96px] flex-1 flex-col items-center text-center" aria-current={current ? 'step' : undefined}>
 								<span
 									className="mb-2 flex h-10 w-10 items-center justify-center rounded-full text-base font-bold"
 									style={{
-										background: done || current ? 'linear-gradient(135deg,#f97316,#ea580c)' : 'rgba(229,231,235,1)',
+										background: done ? '#16a34a' : current ? 'linear-gradient(135deg,#f97316,#ea580c)' : 'rgba(229,231,235,1)',
 										color: done || current ? '#fff' : '#9ca3af',
 										boxShadow: current ? '0 0 0 6px rgba(249,115,22,0.18)' : 'none'
 									}}
 								>
 									{done ? '✓' : i + 1}
 								</span>
-								<span className="text-sm font-semibold leading-tight" style={{ color: done || current ? '#c2410c' : '#9ca3af' }}>
+								<span className="text-sm font-semibold leading-tight" style={{ color: done ? '#15803d' : current ? '#c2410c' : '#9ca3af' }}>
 									{STAGE_COPY[s].label}
 								</span>
 							</li>
