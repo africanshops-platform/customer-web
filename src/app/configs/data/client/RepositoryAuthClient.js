@@ -313,6 +313,10 @@ export const getMarketplaceCheckoutReadiness = () => {
 	return AuthApi().get(`checkout-readiness/marketplace`);
 };
 
+export const getCheckoutPaymentOptions = () => {
+	return AuthApi().get(`checkout-readiness/payment-options`);
+};
+
 /** Founder 2026-11-18: how the checkout shows a payment being confirmed ('overlay' | 'inline'); an admin chooses. Display only. */
 export const getCheckoutProcessingStyle = () => {
 	return AuthApi().get(`checkout-readiness/processing-style`);

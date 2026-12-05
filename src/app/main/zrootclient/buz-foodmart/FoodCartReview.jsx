@@ -41,6 +41,7 @@ import { formatCurrency } from "../../vendors-shop/PosUtils";
 import { selectUser } from "../../../auth/user/store/userSlice";
 import InfoLamp from "src/app/shared-components/InfoLamp";
 import TermsAndConditionsPreview from "../buz-marketplace/shops/components/TermsAndConditionsPreview";
+import usePaymentOptions from 'src/app/shared-components/payment/usePaymentOptions';
 
 
 
@@ -73,10 +74,8 @@ const schema = z.object({
   district: z.string().optional(),
 });
 
-const payments = [
+const knownPayments = [
   { type: "Paystack", shortbio: "Fast, secure payment via Paystack", keycode: "PAYSTACK" },
-  { type: "Flutterwave", shortbio: "Seamless payment via Flutterwave", keycode: "FLUTTERWAVE" },
-  { type: "Pay on Delivery", shortbio: "Pay when your food order arrives", keycode: "PAYONDELIVERY" },
 ];
 
 /**
@@ -179,6 +178,12 @@ function FoodCartReview() {
   const isMobile = useThemeMediaQuery((theme) => theme.breakpoints.down("lg"));
   const { data: foodCart } = useGetMyFoodCart(user?.id);
   const [selectedPaymentOption, setSelectedPaymentOption] = useState("");
+  const payments = usePaymentOptions(knownPayments);
+  // A way to pay that has just been switched off must not stay selected.
+  const selectedStillOffered = !selectedPaymentOption || payments.some((p) => p.available && p.keycode === selectedPaymentOption);
+  useEffect(() => {
+    if (!selectedStillOffered) setSelectedPaymentOption("");
+  }, [selectedStillOffered]);
   const [addressModalOpen, setAddressModalOpen] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentCloseDialogOpen, setPaymentCloseDialogOpen] = useState(false);
@@ -694,12 +699,17 @@ function FoodCartReview() {
                     />
 
                     <div className="p-4 sm:p-6 space-y-3">
+                      {!payments.some((p) => p.available) && (
+                        <p className="text-sm font-semibold text-red-600">Payments are temporarily unavailable. Please try again later.</p>
+                      )}
                       {payments.map((payment) => (
                         <motion.div
                           key={payment.keycode}
                           whileHover={{ scale: 1.01 }}
                           whileTap={{ scale: 0.99 }}
-                          onClick={() => setSelectedPaymentOption(payment.keycode)}
+                          aria-disabled={!payment.available}
+                          style={payment.available ? undefined : { opacity: 0.45, filter: "grayscale(1)", cursor: "not-allowed" }}
+                          onClick={() => payment.available && setSelectedPaymentOption(payment.keycode)}
                           className="p-4 rounded-xl cursor-pointer transition-all duration-200"
                           style={{
                             background:
@@ -735,27 +745,18 @@ function FoodCartReview() {
                                 selectedPaymentOption === payment.keycode ? "bg-orange-100" : "bg-gray-100"
                               }`}
                             >
-                              {payment.keycode === "PAYONDELIVERY" ? (
-                                <svg
-                                  className={`w-5 h-5 ${selectedPaymentOption === payment.keycode ? "text-orange-600" : "text-gray-600"}`}
-                                  fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                >
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                                </svg>
-                              ) : (
-                                <svg
+                              <svg
                                   className={`w-5 h-5 ${selectedPaymentOption === payment.keycode ? "text-orange-600" : "text-gray-600"}`}
                                   fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                 >
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                                 </svg>
-                              )}
                             </div>
 
                             {/* Label */}
                             <div className="flex-1">
                               <h3 className={`text-sm sm:text-base font-bold ${selectedPaymentOption === payment.keycode ? "text-orange-600" : "text-gray-800"}`}>
-                                {payment.type}
+                                {payment.type}{payment.note && <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-xs font-bold text-gray-600">{payment.note}</span>}
                               </h3>
                               <p className="text-xs sm:text-sm text-gray-600 mt-0.5">{payment.shortbio}</p>
                             </div>
