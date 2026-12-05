@@ -1,10 +1,21 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import StayPage from '../../buz-bookings/user-reservations/userReservationDetailPage/UserReservationDetailWithSidebarsContentScrollPage';
+import FoodPage from '../../buz-foodmart/foodmartOrderDetailPage/FoodmartOrderDetailWithSidebarsContentScrollPage';
 import { ACTIVITY } from '../ActivitySidebar';
 import GoodsPage from '../../buz-marketplace/shops/marketplaceOrderDetailPage/MarketplaceOrderDetailWithSidebarsContentScrollPage';
 
 const mockCancel = jest.fn();
+let mockFood;
+jest.mock('app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo', () => ({
+	useGetAuthUserFoodOrdersAndItems: () => ({ data: { data: { rcs_order: mockFood } } }),
+	useGetMartMenu: () => ({}),
+	useReissueFoodDeliveryCode: () => ({})
+}));
+jest.mock('../../buz-foodmart/components/FoodOrderTracker', () => () => null);
+jest.mock('../../buz-foodmart/components/DeliveryPartnerCard', () => () => null);
+jest.mock('../../buz-foodmart/foodmartOrderDetailPage/ChatWidget', () => () => null);
+jest.mock('../../buz-foodmart/foodmartOrderDetailPage/shared-components/DemoSidebarRight', () => () => null);
 const mockCancelStay = jest.fn();
 let mockStay;
 jest.mock('app/configs/data/server-calls/auth/userapp/a_bookings/use-reservations', () => ({
@@ -32,6 +43,7 @@ jest.mock('@mui/material/styles', () => ({ ...jest.requireActual('@mui/material/
 jest.mock('src/app/main/vendors-shop/PosUtils', () => ({ formatCurrency: (n) => String(n) }));
 jest.mock('src/app/main/zrootclient/buz-disputes/RaiseDisputeDialog', () => () => null);
 jest.mock('src/app/main/zrootclient/shared/paymentSummary', () => ({ paymentSummary: () => ({ gatewayFeeNaira: 150, chargedNaira: 10150 }) }));
+jest.mock('../../buz-marketplace/shops/marketplaceOrderDetailPage/OrderRouteMap', () => () => null);
 jest.mock('../../buz-marketplace/components/DeliveryCodeCard', () => ({ DeliveryCodePanel: () => <div>delivery code</div> }));
 
 const open = () =>
@@ -80,6 +92,9 @@ describe('Goods order page', () => {
 		mockOrder = { ...mockOrder, isPacked: true, isShipped: true, isDelivered: true, complaintWindowEndsAt: new Date(Date.now() - 1000).toISOString() };
 		open();
 		expect(screen.getByTestId('complaint-window-closed')).toBeInTheDocument();
+		// the item follows its delivered order, never "Processing"
+		expect(screen.getByText('✓ Delivered')).toBeInTheDocument();
+		expect(screen.queryByText('Processing')).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Report an issue' })).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Cancel item' })).toBeNull();
 	});
@@ -102,5 +117,18 @@ describe('Stay page', () => {
 		fireEvent.click(button);
 		expect(mockCancelStay).toHaveBeenCalledWith('r1');
 		ask.mockRestore();
+	});
+});
+
+describe('Food order page', () => {
+	it('marks every item delivered when the order is delivered', () => {
+		mockFood = { id: 'f1', isPaid: true, isDelivered: true, orderType: 'PICKUP', totalPrice: 10000, foodOrderItems: [{ id: 'a', name: 'Parfait', price: 5000, quantity: 1 }, { id: 'b', name: 'Sharwama', price: 5000, quantity: 1 }] };
+		render(
+			<MemoryRouter>
+				<FoodPage />
+			</MemoryRouter>
+		);
+		expect(screen.getAllByText('✓ Delivered')).toHaveLength(2);
+		expect(screen.queryByText('Processing')).toBeNull();
 	});
 });

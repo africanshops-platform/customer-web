@@ -102,9 +102,12 @@ function FoodmartOrderDetailWithSidebarsContentScrollPage() {
             <div className="what">
               <h4>{item.name}</h4>
               <small>{item.quantity} × ₦{formatCurrency(item.price)}</small>
-              {item.orderId?.isDelivered && <span className="agh-pill green">✓ Fulfilled</span>}
-              {!item.orderId?.isDelivered && !item.isCanceled && <span className="agh-pill amber">{item.orderId?.isShipped ? 'On the way' : 'Processing'}</span>}
-              {item.isCanceled && <span className="agh-pill grey">Cancelled</span>}
+              {/* An item travels with its order: the item has no delivery state of its own. */}
+              {item.isCanceled ? (
+                <span className="agh-pill grey">Cancelled</span>
+              ) : (
+                <span className={`agh-pill ${tone}`}>{tone === 'green' ? '✓ Delivered' : state}</span>
+              )}
             </div>
             <strong>₦{formatCurrency(item.price * item.quantity)}</strong>
           </div>

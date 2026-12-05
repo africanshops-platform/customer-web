@@ -22,6 +22,7 @@ function Leads() {
 	return (
 		<section className="aac-half aac-leads" aria-label="More marketplace leads">
 			<h3>✨ More marketplace leads</h3>
+			{found?.isLoading && <p>Finding listings…</p>}
 			<div className="aac-grid">
 				{leads.map((p) => (
 					<Link key={p.id} to={`/marketplace/product/${p.slug}/view`} className="aac-lead">

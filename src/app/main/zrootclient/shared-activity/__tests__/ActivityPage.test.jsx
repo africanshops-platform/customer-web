@@ -15,7 +15,7 @@ jest.mock('@fuse/core/FusePageSimple/FusePageSimpleWithMargin', () => (props) =>
 		{props.content}
 	</div>
 ));
-jest.mock('@mui/material/styles', () => ({ styled: (C) => () => C }));
+jest.mock('@mui/material/styles', () => ({ ...jest.requireActual('@mui/material/styles'), styled: (C) => () => C }));
 jest.mock('app/shared-components/sealed/SealedDetailDrawer', () => () => null);
 
 const cards = [
@@ -46,5 +46,17 @@ describe('My activity', () => {
 		expect(screen.getByRole('tab', { name: /Completed/ })).toHaveAttribute('aria-selected', 'true');
 		expect(screen.getByLabelText('Find')).toHaveValue('zzz');
 		expect(screen.queryByText('Knife Set')).toBeNull();
+	});
+});
+
+describe('My activity while loading', () => {
+	it('shows the approved page skeleton instead of a blank page', () => {
+		render(
+			<MemoryRouter>
+				<ActivityPage kind="goods" noun="order" cards={[]} isLoading browse={{ to: '/s', label: 'Browse' }} />
+			</MemoryRouter>
+		);
+		expect(screen.getAllByText('Loading your orders').length).toBeGreaterThan(0);
+		expect(screen.queryByText(/No orders here/)).toBeNull();
 	});
 });

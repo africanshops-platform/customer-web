@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import { formatCurrency } from 'src/app/main/vendors-shop/PosUtils';
 import { useGetAuthUserOrderItems } from 'app/configs/data/server-calls/auth/userapp/a_marketplace/useProductsRepo';
 import { useCancleOrderItem, useRequestRefundOnOrderItem } from 'app/configs/data/server-calls/auth/userapp/a_marketplace/useProductsRepo';
+import OrderRouteMap from './OrderRouteMap';
 import RaiseDisputeDialog from 'src/app/main/zrootclient/buz-disputes/RaiseDisputeDialog';
 import { paymentSummary } from 'src/app/main/zrootclient/shared/paymentSummary';
 import { DeliveryCodePanel } from '../../components/DeliveryCodeCard';
@@ -119,8 +120,11 @@ function MarketplaceOrderDetailWithSidebarsContentScrollPage() {
             <div className="what">
               <h4>{orderItem.name}</h4>
               <small>{orderItem.quantity} × ₦{formatCurrency(orderItem.price)}</small>
-              {orderItem.isDelivered && <span className="agh-pill green">✓ Fulfilled</span>}
-              {!orderItem.isDelivered && !orderItem.isCanceled && <span className={`agh-pill ${userOrder.isDelivered ? 'green' : 'amber'}`}>{routed ? warehouseStatusLabel(userOrder) : 'Processing'}</span>}
+              {!orderItem.isCanceled && (
+                <span className={`agh-pill ${orderItem.isDelivered || userOrder.isDelivered ? 'green' : 'amber'}`}>
+                  {orderItem.isDelivered || userOrder.isDelivered ? '✓ Delivered' : routed ? warehouseStatusLabel(userOrder) : state}
+                </span>
+              )}
               {orderItem.isCanceled && <span className="agh-pill grey">{droppedLabel(orderItem.droppedReason)}</span>}
               {orderItem.isRefundRequested && <span className="agh-pill blue">Refund pending</span>}
             </div>
@@ -168,6 +172,8 @@ function MarketplaceOrderDetailWithSidebarsContentScrollPage() {
           <Fact label="Total amount" strong>₦{formatCurrency(userOrder.totalPrice)}</Fact>
         )}
       </Panel>
+
+      <OrderRouteMap order={userOrder} />
 
       <RaiseDisputeDialog open={disputeDialogOpen} onClose={() => setDisputeDialogOpen(false)} orderId={orderId} orderType="PRODUCT" />
 

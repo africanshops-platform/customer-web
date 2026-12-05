@@ -7,6 +7,7 @@ import SealedDetailDrawer from 'app/shared-components/sealed/SealedDetailDrawer'
 import PillSwitch from '../shared-directory/PillSwitch';
 import ActivitySidebar, { ACTIVITY } from './ActivitySidebar';
 import GetHelp from '../shared-help/GetHelp';
+import { PageSkeleton } from 'app/shared-components/loading';
 import RightRail from './RightRail';
 import '../shared-directory/directory.css';
 import './activity.css';
@@ -115,6 +116,7 @@ function ActivityPage({ kind, noun, cards, isLoading, isError, browse, sealedDet
 				</div>
 				<span aria-hidden>{ACTIVITY.find((a) => a.kind === kind)?.icon}</span>
 			</div>
+			{isLoading && <PageSkeleton title={`Loading your ${noun}s`} subtitle="One moment" />}
 			{isError && <div className="afd-empty">Your {noun}s could not be loaded just now. Please try again.</div>}
 			{!isLoading && !isError && !shown.length && (
 				<div className="afd-empty">

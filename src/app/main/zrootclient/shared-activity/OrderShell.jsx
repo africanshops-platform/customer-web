@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import FusePageSimpleWithMargin from '@fuse/core/FusePageSimple/FusePageSimpleWithMargin';
 import useThemeMediaQuery from '@fuse/hooks/useThemeMediaQuery';
 import { styled } from '@mui/material/styles';
+import { PageSkeleton } from 'app/shared-components/loading';
 import GetHelp from '../shared-help/GetHelp';
 import RightRail from './RightRail';
 import ActivitySidebar, { ACTIVITY } from './ActivitySidebar';
@@ -42,7 +43,7 @@ export function OrderHero({ icon, title, sub, state, tone = 'blue', amountLabel,
 						<li key={s.label} className={s.done ? 'd' : ''}>
 							<b>{s.done ? '✓' : i + 1}</b>
 							<span>{s.label}</span>
-							{s.note && <small>{s.note}</small>}
+							<small>{s.note || (s.done ? 'Done' : 'Waiting')}</small>
 						</li>
 					))}
 				</ol>
@@ -76,7 +77,7 @@ export function Fact({ label, children, strong, testId }) {
 
 /** Loading, failed and missing, the same for the four pages. */
 export function OrderState({ isLoading, isError, missing, noun }) {
-	if (isLoading) return <div className="agd-skeleton" aria-label={`Loading your ${noun}`}><i /><i /><i /></div>;
+	if (isLoading) return <PageSkeleton title={`Loading your ${noun}`} subtitle="One moment" />;
 	return (
 		<Panel>
 			<p>{isError ? `This ${noun} could not be loaded just now. Please try again.` : missing ? `We could not find that ${noun}.` : ''}</p>
