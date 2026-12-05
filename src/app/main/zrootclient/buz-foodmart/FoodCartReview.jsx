@@ -41,6 +41,7 @@ import { formatCurrency } from "../../vendors-shop/PosUtils";
 import { selectUser } from "../../../auth/user/store/userSlice";
 import InfoLamp from "src/app/shared-components/InfoLamp";
 import TermsAndConditionsPreview from "../buz-marketplace/shops/components/TermsAndConditionsPreview";
+import usePaymentOptions from 'src/app/shared-components/payment/usePaymentOptions';
 
 
 
@@ -73,9 +74,8 @@ const schema = z.object({
   district: z.string().optional(),
 });
 
-const payments = [
+const knownPayments = [
   { type: "Paystack", shortbio: "Fast, secure payment via Paystack", keycode: "PAYSTACK" },
-  { type: "Flutterwave", shortbio: "Seamless payment via Flutterwave", keycode: "FLUTTERWAVE" },
 ];
 
 /**
@@ -178,6 +178,12 @@ function FoodCartReview() {
   const isMobile = useThemeMediaQuery((theme) => theme.breakpoints.down("lg"));
   const { data: foodCart } = useGetMyFoodCart(user?.id);
   const [selectedPaymentOption, setSelectedPaymentOption] = useState("");
+  const payments = usePaymentOptions(knownPayments);
+  // A way to pay that has just been switched off must not stay selected.
+  const selectedStillOffered = !selectedPaymentOption || payments.some((p) => p.keycode === selectedPaymentOption);
+  useEffect(() => {
+    if (!selectedStillOffered) setSelectedPaymentOption("");
+  }, [selectedStillOffered]);
   const [addressModalOpen, setAddressModalOpen] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [paymentCloseDialogOpen, setPaymentCloseDialogOpen] = useState(false);
@@ -693,6 +699,9 @@ function FoodCartReview() {
                     />
 
                     <div className="p-4 sm:p-6 space-y-3">
+                      {payments.length === 0 && (
+                        <p className="text-sm font-semibold text-red-600">Payments are temporarily unavailable. Please try again later.</p>
+                      )}
                       {payments.map((payment) => (
                         <motion.div
                           key={payment.keycode}
