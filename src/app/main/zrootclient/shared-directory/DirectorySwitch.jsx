@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from 'react-query';
 import { searchMarketsApi, searchShopsApi } from 'app/configs/data/client/RepositoryClient';
@@ -8,12 +7,18 @@ import './directory.css';
 
 /**
  * The Items | Shops | Markets switch above a service's list (reg-109). `children` is the list itself; the other two
- * sides search the public directory by name. The side is kept in the address (?view=shops) so Back returns to it.
+ * sides search the public directory by name. The side and the typed name are kept in the address (?view=shops&find=mama), so reload and Back return to them.
  */
 function DirectorySwitch({ itemsLabel = 'Listings', markets = false, children }) {
 	const [params, setParams] = useSearchParams();
 	const view = params.get('view') || 'items';
-	const [words, setWords] = useState('');
+	const words = params.get('find') || '';
+	const setWords = (value) => {
+		const next = new URLSearchParams(params);
+		if (value) next.set('find', value);
+		else next.delete('find');
+		setParams(next, { replace: true });
+	};
 	const q = words.trim();
 	const shops = useQuery(['dir-shops', q], () => searchShopsApi({ q, limit: 24 }), { enabled: view === 'shops', keepPreviousData: true });
 	const found = useQuery(['dir-market-search', q], () => searchMarketsApi({ q, limit: 24 }), { enabled: view === 'markets', keepPreviousData: true });
@@ -29,7 +34,7 @@ function DirectorySwitch({ itemsLabel = 'Listings', markets = false, children })
 		const next = new URLSearchParams(params);
 		if (key === 'items') next.delete('view');
 		else next.set('view', key);
-		setWords('');
+		next.delete('find');
 		setParams(next);
 	};
 
