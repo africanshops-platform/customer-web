@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { styled } from "@mui/material/styles";
 import { useEffect, useState, useCallback, useMemo, memo } from "react";
 import useThemeMediaQuery from "@fuse/hooks/useThemeMediaQuery";
@@ -35,7 +36,9 @@ function ActiveFoodMartPage() {
   const [rightSidebarOpen, setRightSidebarOpen] = useState(!isMobile);
 
   // Filter inputs as the sidebar reports them; the API query is derived from these plus the page.
-  const [filterInputs, setFilterInputs] = useState({});
+  // A search typed on the home page arrives as ?q=
+  const [homeSearch] = useSearchParams();
+  const [filterInputs, setFilterInputs] = useState(() => (homeSearch.get("q") ? { keyword: homeSearch.get("q") } : {}));
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);

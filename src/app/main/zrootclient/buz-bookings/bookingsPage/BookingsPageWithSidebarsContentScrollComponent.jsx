@@ -52,6 +52,8 @@ function ActiveBookingsPage() {
   const [filters, setFilters] = useState({
     limit: initialItemsPerPage,
     offset: (initialPage - 1) * initialItemsPerPage,
+    // A search typed on the home page arrives as ?q=
+    ...(searchParams.get("q") ? { title: searchParams.get("q") } : {}),
   });
 
   // Pagination state management

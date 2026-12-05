@@ -49,7 +49,8 @@ function FilterList({ onFilterChange, initialFilters = {} }) {
   }, [onFilterChange]);
 
   // Filter state
-  const [keyword, setKeyword] = useState(initialFilters.keyword || "");
+  // Starts with a search typed on the home page (?q=), or the panel would wipe it when it first reports its filters.
+  const [keyword, setKeyword] = useState(initialFilters.keyword || new URLSearchParams(window.location.search).get("q") || "");
   const [propertyUseCase, setPropertyUseCase] = useState(initialFilters.propertyUseCase || "");
   const [country, setCountry] = useState(initialFilters.country || "");
   const [state, setState] = useState(initialFilters.state || "");
