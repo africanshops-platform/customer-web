@@ -14,7 +14,7 @@ describe('DirectorySwitch', () => {
 				</DirectorySwitch>
 			</MemoryRouter>
 		);
-		expect(screen.getByRole('tab', { name: /Shops/ })).toHaveAttribute('aria-selected', 'true');
+		expect(screen.getByRole('tab', { name: /Merchants/ })).toHaveAttribute('aria-selected', 'true');
 		expect(screen.getByLabelText('Find by name')).toHaveValue('mama');
 		expect(screen.queryByText('the list')).toBeNull();
 	});

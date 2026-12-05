@@ -39,6 +39,7 @@ function MarketPage() {
 	const navigate = useNavigate();
 	const [params, setParams] = useSearchParams();
 	const view = params.get('view') === 'shops' ? 'shops' : 'products';
+	const noun = view === 'shops' ? 'merchants' : 'products';
 	const q = params.get('q') || '';
 	const category = params.get('category') || '';
 	const min = params.get('min') || '';
@@ -89,7 +90,7 @@ function MarketPage() {
 			<button type="button" onClick={() => setLeftOpen(!leftOpen)}>☰ Markets</button>
 			<PillSwitch
 				options={[
-					{ key: 'shops', label: '🏬 Shops', count: shopTotal },
+					{ key: 'shops', label: '🏬 Merchants', count: shopTotal },
 					{ key: 'products', label: '🛍️ Products', count: goodsTotal }
 				]}
 				value={view}
@@ -136,11 +137,11 @@ function MarketPage() {
 				</div>
 			</div>
 			{info.isSuccess && !market && <div className="afd-empty">This market is not open on AfricanShops.</div>}
-			<input className="afm-search" value={q} onChange={(e) => set({ q: e.target.value })} placeholder={`🔎 Search ${view} in this market`} aria-label="Search in this market" />
+			<input className="afm-search" value={q} onChange={(e) => set({ q: e.target.value })} placeholder={`🔎 Search ${noun} in this market`} aria-label="Search in this market" />
 			{view === 'products' && <p className="afm-cart">🛒 One cart holds goods from one market, so everything you pick here can be checked out together.</p>}
-			{active.isLoading && <div className="afd-empty">Loading {view}…</div>}
-			{active.isError && <div className="afd-empty">The {view} could not be loaded just now. Please try again.</div>}
-			{active.isSuccess && !(view === 'shops' ? shopList : goods).length && <div className="afd-empty">No {view} found here{q ? ` for "${q}"` : ''}.</div>}
+			{active.isLoading && <div className="afd-empty">Loading {noun}…</div>}
+			{active.isError && <div className="afd-empty">The {noun} could not be loaded just now. Please try again.</div>}
+			{active.isSuccess && !(view === 'shops' ? shopList : goods).length && <div className="afd-empty">No {noun} found here{q ? ` for "${q}"` : ''}.</div>}
 			<div className="afd-grid">
 				{view === 'shops'
 					? shopList.map((shop) => <ShopTile key={shop.id} shop={shop} />)

@@ -23,7 +23,7 @@ export function imageOf(item) {
 export const SECTIONS = [
 	{
 		key: 'shops',
-		name: 'Shops',
+		name: 'Merchants',
 		icon: '🏬',
 		near: true,
 		directory: true,

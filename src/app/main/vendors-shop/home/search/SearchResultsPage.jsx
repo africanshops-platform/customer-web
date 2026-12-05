@@ -187,8 +187,8 @@ function SearchResultsPage() {
 				{shown.map(({ section, items, count, loading, failed }) => (
 					<section key={section.key}>
 						<header>
-							<h3>{section.icon} {section.key === 'shops' && s.market ? `Shops in ${chosenMarket?.name || 'the chosen market'}` : section.name} {!loading && <em>{count}</em>}</h3>
-							<span>{section.key === 'shops' && s.market ? 'All shops in this market' : section.near ? (s.point ? `Nearest first, within ${s.radius} km` : 'Anywhere') : 'By state and market, not distance'}</span>
+							<h3>{section.icon} {section.key === 'shops' && s.market ? `Merchants in ${chosenMarket?.name || 'the chosen market'}` : section.name} {!loading && <em>{count}</em>}</h3>
+							<span>{section.key === 'shops' && s.market ? 'All merchants in this market' : section.near ? (s.point ? `Nearest first, within ${s.radius} km` : 'Anywhere') : 'By state and market, not distance'}</span>
 							{section.all && <Link to={seeAll(section, s)}>See all in {section.name} →</Link>}
 							{section.key === 'shops' && s.market && (
 								<button type="button" className="afs-clear" onClick={() => set({ market: '' })}>Clear market ✕</button>

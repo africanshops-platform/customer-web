@@ -22,7 +22,7 @@ export const ShopTile = ({ shop }) => (
 		image={shop.image}
 		symbol="🏬"
 		title={shop.name}
-		sub={shop.about || shop.address || 'Visit this shop'}
+		sub={shop.about || shop.address || 'Visit this merchant'}
 		badge={shop.verified ? '✔ Verified' : ''}
 		note={shop.distanceKm != null ? `${shop.distanceKm} km${shop.locationFromMarket ? ' (its market)' : ''}` : ''}
 	/>

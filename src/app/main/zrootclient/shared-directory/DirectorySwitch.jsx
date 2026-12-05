@@ -27,7 +27,7 @@ function DirectorySwitch({ itemsLabel = 'Listings', markets = false, children })
 
 	const options = [
 		{ key: 'items', label: itemsLabel },
-		{ key: 'shops', label: '🏬 Shops', count: shops.data?.data?.total },
+		{ key: 'shops', label: '🏬 Merchants', count: shops.data?.data?.total },
 		...(markets ? [{ key: 'markets', label: '🏪 Markets', count: found.data?.data?.total }] : [])
 	];
 	const choose = (key) => {
@@ -47,7 +47,7 @@ function DirectorySwitch({ itemsLabel = 'Listings', markets = false, children })
 				children
 			) : (
 				<div className="afd-panel">
-					<input value={words} onChange={(e) => setWords(e.target.value)} placeholder={`🔎 Find a ${view === 'markets' ? 'market' : 'shop'} by name`} aria-label="Find by name" />
+					<input value={words} onChange={(e) => setWords(e.target.value)} placeholder={`🔎 Find a ${view === 'markets' ? 'market' : 'merchant'} by name`} aria-label="Find by name" />
 					{active.isLoading && <div className="afd-empty">Searching…</div>}
 					{active.isError && <div className="afd-empty">The search is unavailable just now. Please try again.</div>}
 					{active.isSuccess && !list.length && <div className="afd-empty">Nothing found{q ? ` for "${q}"` : ''}.</div>}
