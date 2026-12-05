@@ -2,7 +2,9 @@ import {
 	getAllBookingsPropertyApi,
 	getAllEstatessPropertyApi,
 	getAllFoodMarts,
-	getAllProducts
+	getAllProducts,
+	searchMarketsApi,
+	searchShopsApi
 } from 'app/configs/data/client/RepositoryClient';
 
 const naira = (n) => (Number(n) > 0 ? `₦${Number(n).toLocaleString('en-NG')}` : '');
@@ -19,6 +21,27 @@ export function imageOf(item) {
  * `near` services take lat/lng/radiusKm and answer nearest first; Marketplace is narrowed by state, local government and market.
  */
 export const SECTIONS = [
+	{
+		key: 'shops',
+		name: 'Shops',
+		icon: '🏬',
+		near: true,
+		directory: true,
+		fetch: searchShopsApi,
+		list: 'shops',
+		card: (x) => ({ title: x.name, sub: x.about || x.address, price: '', badge: x.verified ? '✔ Verified' : '', to: `/marketplace/store/${x.id}/view` })
+	},
+	{
+		key: 'markets',
+		name: 'Markets',
+		icon: '🏪',
+		near: true,
+		directory: true,
+		fetch: searchMarketsApi,
+		list: 'markets',
+		// no link: choosing a market shows its shops on this page
+		card: (x) => ({ title: x.name, sub: x.address, price: '', to: null })
+	},
 	{
 		key: 'food',
 		name: 'Food',
@@ -69,6 +92,14 @@ export const PAGE_SIZE = 8;
 
 /** The list query for one section. `s` is the search as read from the address. */
 export function queryFor(section, s) {
+	if (section.directory) {
+		const query = { limit: PAGE_SIZE };
+		// a chosen market lists all of its shops, whatever the words and distance
+		if (section.key === 'shops' && s.market) return { ...query, limit: 24, market: s.market };
+		if (s.q) query.q = s.q;
+		if (s.point) Object.assign(query, { lat: s.point.lat, lng: s.point.lng, radiusKm: s.radius });
+		return query;
+	}
 	const query = { limit: PAGE_SIZE, offset: 0 };
 	if (s.q) query[section.words] = s.q;
 	if (section.near && s.point) Object.assign(query, { lat: s.point.lat, lng: s.point.lng, radiusKm: s.radius });
@@ -78,6 +109,21 @@ export function queryFor(section, s) {
 		if (s.market) query.market = s.market;
 	}
 	return query;
+}
+
+/** Everything on the page that has real coordinates, for the map. Goods have none of their own. */
+export function pinsOf(rows) {
+	return rows.flatMap(({ section, items }) =>
+		items
+			.map((item) => {
+				const lat = parseFloat(item.latitude ?? item.lat);
+				const lng = parseFloat(item.longitude ?? item.lng);
+				if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return null;
+				const card = section.card(item);
+				return { key: `${section.key}-${item.id}`, lat, lng, icon: section.icon, title: card.title, sub: card.sub, to: card.to };
+			})
+			.filter(Boolean)
+	);
 }
 
 export function readSearch(params) {
