@@ -7,10 +7,12 @@ import GoodsPage from '../../buz-marketplace/shops/marketplaceOrderDetailPage/Ma
 
 const mockCancel = jest.fn();
 let mockFood;
+const mockCancelFood = jest.fn();
 jest.mock('app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo', () => ({
 	useGetAuthUserFoodOrdersAndItems: () => ({ data: { data: { rcs_order: mockFood } } }),
 	useGetMartMenu: () => ({}),
-	useReissueFoodDeliveryCode: () => ({})
+	useReissueFoodDeliveryCode: () => ({}),
+	useCancelMyFoodOrder: () => ({ mutate: mockCancelFood })
 }));
 jest.mock('../../buz-foodmart/components/FoodOrderTracker', () => () => null);
 jest.mock('../../buz-foodmart/components/DeliveryPartnerCard', () => () => null);
@@ -121,6 +123,25 @@ describe('Stay page', () => {
 });
 
 describe('Food order page', () => {
+	it('cancels only after the customer confirms, and not once sent out', () => {
+		mockFood = { id: 'f1', isPaid: true, orderType: 'PICKUP', totalPrice: 10000, foodOrderItems: [] };
+		const page = (
+			<MemoryRouter>
+				<FoodPage />
+			</MemoryRouter>
+		);
+		const { unmount } = render(page);
+		fireEvent.click(screen.getByRole('button', { name: 'Cancel order' }));
+		expect(screen.getByText(/transaction fee is not refunded/i)).toBeInTheDocument();
+		expect(mockCancelFood).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByRole('button', { name: 'Yes, cancel order' }));
+		expect(mockCancelFood.mock.calls[0][0]).toBe('f1');
+		unmount();
+		mockFood = { ...mockFood, isShipped: true };
+		render(page);
+		expect(screen.queryByRole('button', { name: 'Cancel order' })).toBeNull();
+	});
+
 	it('marks every item delivered when the order is delivered', () => {
 		mockFood = { id: 'f1', isPaid: true, isDelivered: true, orderType: 'PICKUP', totalPrice: 10000, foodOrderItems: [{ id: 'a', name: 'Parfait', price: 5000, quantity: 1 }, { id: 'b', name: 'Sharwama', price: 5000, quantity: 1 }] };
 		render(
