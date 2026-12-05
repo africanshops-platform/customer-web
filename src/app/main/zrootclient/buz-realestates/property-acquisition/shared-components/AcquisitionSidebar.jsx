@@ -91,16 +91,6 @@ function AcquisitionSidebar(props) {
                 </Typography>
               </div>
 
-              {/* Agency Fee */}
-              <div className="flex justify-between items-center">
-                <Typography variant="caption" className="text-gray-600">
-                  Agency Fee (5%)
-                </Typography>
-                <Typography variant="body2" className="font-semibold text-purple-700">
-                  {formatCurrency(offerDetails?.agencyFee)}
-                </Typography>
-              </div>
-
               {/* Legal Fee */}
               <div className="flex justify-between items-center">
                 <Typography variant="caption" className="text-gray-600">
