@@ -237,7 +237,6 @@ function AcquisitionContent(props) {
         userPhone: user?.data?.phoneNumber || user?.data?.phone || offerDetails?.buyerPhone || "",
 
         // Pricing information
-        agreedPrice: offerDetails?.propertyPrice || offerDetails?.offerAmount,
         depositAmount: parseFloat(depositAmount) || offerDetails?.totalCost,
         balanceAmount: 0, // Can be calculated on backend if needed
 
@@ -392,7 +391,6 @@ function AcquisitionContent(props) {
           user?.name || `${user?.data?.firstName || ""} ${user?.data?.lastName || ""}`.trim(),
         userEmail: user?.data?.email || user?.email,
         userPhone: user?.data?.phoneNumber || user?.data?.phone || offerDetails?.buyerPhone || "",
-        agreedPrice: offerDetails?.propertyPrice || offerDetails?.offerAmount,
         depositAmount: parseFloat(additionalPaymentAmount),
         balanceAmount: 0,
         userNotes: "Additional payment for installment",
