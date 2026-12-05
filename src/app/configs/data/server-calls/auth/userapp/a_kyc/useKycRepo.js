@@ -48,30 +48,28 @@ export const useGetWebAuthnRegOptions = () => useMutation(api.webauthnRegOptions
 export const useGetWebAuthnAuthOptions= () => useMutation(api.webauthnAuthOptions);
 export const useVerifyWebAuthnAuth    = () => useMutation(api.webauthnAuthVerify);
 
-// ─── Cloudinary document image upload ────────────────────────────────────────
-export async function uploadDocumentImage(file) {
-  const cloudName    = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
-
-  if (!cloudName || !uploadPreset) {
-    throw new Error(
-      'Cloudinary is not configured. Add VITE_CLOUDINARY_CLOUD_NAME and ' +
-      'VITE_CLOUDINARY_UPLOAD_PRESET to your .env file.'
-    );
-  }
-
-  const form = new FormData();
-  form.append('file', file);
-  form.append('upload_preset', uploadPreset);
-
-  const res = await fetch(
-    `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-    { method: 'POST', body: form }
-  );
-
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data?.error?.message || 'Document image upload failed. Please try again.');
-  }
-  return data.secure_url;
+// ─── Private document upload (reg-062) ───────────────────────────────────────
+// Documents go through the gateway into private storage. Never upload one from the browser to a third party.
+function readAsDataUri(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new window.FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Could not read the file. Please try another one.'));
+    reader.readAsDataURL(file);
+  });
 }
+
+async function uploadPrivate(route, file) {
+  const base64 = await readAsDataUri(file);
+  const res = await AuthApi().post(route, { base64 });
+  const data = res?.data;
+  if (!data?.url) throw new Error('Document upload failed. Please try again.');
+  return { url: data.url, publicId: data.publicId };
+}
+
+/** Identity check (biometric KYC). */
+export const uploadIdentityDocumentImage = (file) => uploadPrivate('/auth-user/kyc/document/upload-attachment', file);
+
+/** Wallet verification (fintech), kept separate from identity KYC. Returns the link to submit. */
+export const uploadDocumentImage = async (file) =>
+  (await uploadPrivate('/fintech-accounts/user/account/kyc/upload-attachment', file)).url;
