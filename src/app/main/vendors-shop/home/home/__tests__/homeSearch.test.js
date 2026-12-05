@@ -17,4 +17,9 @@ describe('home page search', () => {
 		expect(searchTarget(by('Stays'), 'reens suites', abuja)).toBe('/bookings/listings?q=reens%20suites&lat=9.07&lng=7.4&place=Abuja%2C%20Nigeria');
 		expect(searchTarget(by('Marketplace'), 'rice', abuja)).toBe('/marketplace/shop?q=rice');
 	});
+
+	it('searches everything first', () => {
+		expect(SEARCHES[0].name).toBe('All');
+		expect(searchTarget(SEARCHES[0], 'rice')).toBe('/search?q=rice');
+	});
 });

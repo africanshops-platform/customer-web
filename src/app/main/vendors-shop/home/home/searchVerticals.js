@@ -4,6 +4,7 @@
  * `hint: null`: its page takes no words yet.
  */
 export const SEARCHES = [
+	{ name: 'All', to: '/search', hint: 'Search everything: food, goods, stays, property', near: true },
 	{ name: 'Stays', to: '/bookings/listings', hint: 'Search stays by name', near: true },
 	{ name: 'Marketplace', to: '/marketplace/shop', hint: 'Rice, yam, phone charger...', near: false },
 	{ name: 'Food', to: '/foodmarts/listings', hint: 'Search restaurants and kitchens', near: true },
