@@ -8,7 +8,7 @@ import { Link } from "react-router-dom";
 const companyLinks = [
   { name: "About us", link: "/about" },
   { name: "Contact", link: "/contact" },
-  { name: "Whitepaper", link: "/documents/africanshops-whitepaper.pdf", file: true },
+  { name: "Whitepaper", link: "/whitepaper.html", file: true },
 ];
 
 const columns = [
