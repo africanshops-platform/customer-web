@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import DirectorySwitch from '../DirectorySwitch';
 
 jest.mock('app/configs/data/client/RepositoryClient', () => ({}));
-jest.mock('react-query', () => ({ useQuery: () => ({ data: undefined }) }));
+jest.mock('react-query', () => ({ useInfiniteQuery: () => ({ data: undefined }) }));
 
 describe('DirectorySwitch', () => {
 	it('opens on the side and name kept in the address, as after a reload', () => {

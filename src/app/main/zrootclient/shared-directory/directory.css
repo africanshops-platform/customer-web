@@ -22,3 +22,4 @@
 .afd-more{margin-top:12px;text-align:center;color:#697386;font-size:13px}
 .afd-root{display:flex;flex-direction:column;width:100%;min-width:0;align-self:stretch}
 .afd-bar{flex:none}
+.afd-load{background:#fff;color:#c2410c;border:2px solid #f97316;border-radius:30px;padding:8px 22px;font-weight:800;margin-bottom:6px}
