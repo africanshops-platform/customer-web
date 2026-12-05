@@ -491,6 +491,7 @@ function DemoContent(props) {
                         rows: [{ label: "Outcome", value: it.isCanceled ? "Cancelled" : it.isReturned ? "Returned" : "Delivered" }],
                       },
                     ],
+                    help: { type: "GOODS", id: it.orderId, items: [{ id: selectedSealed.id, name: it.name }] },
                     note: "A finished order: delivered and settled. This record is read-only.",
                   };
                 })()

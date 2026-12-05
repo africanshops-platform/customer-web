@@ -374,6 +374,7 @@ function MyBookingsPage() {
                     const kobo = (v) => (typeof v === "number" ? ngn(v / 100) : null);
                     return {
                       title: shopsById[selectedSealed.shopId]?.name || "Repair shop",
+                      help: { type: "REPAIR", id: selectedSealed.originalBookingId || selectedSealed.id },
                       subtitle: machinesById[selectedSealed.machineId]?.nickname || "Your machine",
                       headline: { label: "You paid", value: kobo(job.totalCostKobo) || "" },
                       timeline: [

@@ -1,3 +1,4 @@
+import GetHelp from "app/main/zrootclient/shared-help/GetHelp";
 import { Box, Chip, Divider, Drawer, IconButton, Typography } from "@mui/material";
 import { keyframes } from "@mui/system";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -137,6 +138,8 @@ export default function SealedDetailDrawer({ open, onClose, detail }) {
                 ))}
               </Box>
             )}
+
+            {detail.help && <GetHelp {...detail.help} />}
 
             {detail.note && (
               <Typography variant="caption" color="text.secondary" sx={{ px: 0.5, pb: 1 }}>

@@ -1,3 +1,4 @@
+import GetHelp from "app/main/zrootclient/shared-help/GetHelp";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -1041,6 +1042,8 @@ function DemoContent({ isLoading, isError, orderData, orderId }) {
             </Button>
           </DialogActions>
         </Dialog>
+
+        <GetHelp floating type="FOOD" id={orderData?.id || orderId} items={orderData?.foodOrderItems?.map((i) => ({ id: i.id, name: i.name }))} />
 
         {IN_APP_CHAT_ENABLED && <ChatWidget restaurantName={restaurantName} orderRef={reference} />}
 

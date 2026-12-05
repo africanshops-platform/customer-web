@@ -246,6 +246,7 @@ function DemoContent(props) {
                   const r = selectedSealed.sealedBookedReservation || {};
                   return {
                     title: r.paymentdatas?.bookingName || "Reservation",
+                    help: { type: "STAY", id: r.id },
                     subtitle: `${sd(r.startDate)} – ${sd(r.endDate)}`,
                     headline: { label: "You paid", value: r.totalPrice != null ? ngn(r.totalPrice) : "" },
                     timeline: [
