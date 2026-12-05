@@ -225,7 +225,8 @@ function AcquisitionContent(props) {
 
       // Prepare complete payload according to DTO with compressed base64 data
       const acquisitionData = {
-        offerId: offerId,
+        // A fixed-price purchase has no offer; the route then carries the property id
+        offerId: offerDetails?.direct ? undefined : offerId,
         // Property information propertyId
         propertyId: offerDetails?.propertyId || offerDetails?.property?._id,
 
@@ -384,7 +385,8 @@ function AcquisitionContent(props) {
 
       // Prepare payload for additional payment
       const additionalPaymentData = {
-        offerId: offerId,
+        // A fixed-price purchase has no offer; the route then carries the property id
+        offerId: offerDetails?.direct ? undefined : offerId,
         propertyId: offerDetails?.propertyId || offerDetails?.property?._id,
         userId: user?.data?._id || user?.uid,
         userName:

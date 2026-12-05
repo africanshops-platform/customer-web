@@ -1,4 +1,7 @@
 import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { getFixedPriceQuoteApi } from "app/configs/data/server-calls/auth/userapp/a_estates/usePropertyAcquisitionRepo";
 import {
   Button,
   Typography,
@@ -190,6 +193,36 @@ function PropertyInteractionCard({ propertyData, realtorInfo }) {
     });
   };
 
+  const navigate = useNavigate();
+  const isFixedPrice = propertyData?.priceMode === "FIXED";
+
+  // The figures come from the server; it also refuses if another buyer already holds the property
+  const handlePayFixedPrice = async () => {
+    if (!isAuthenticated) {
+      toast.info("Sign in to pay for this property.");
+      return;
+    }
+    try {
+      const quote = (await getFixedPriceQuoteApi(propertyData.id))?.data;
+      navigate(`/realestate/property-acquisition/${propertyData.id}`, {
+        state: {
+          offerDetails: {
+            direct: true,
+            propertyId: quote.propertyId,
+            buyerName: user?.data?.name || user?.name,
+            propertyPrice: quote.agreedPrice,
+            offerAmount: quote.agreedPrice,
+            legalFee: quote.legalFee,
+            legalFeeRate: quote.legalFeeRate,
+            totalCost: quote.totalDue,
+          },
+        },
+      });
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not load the amount to pay. Please try again.");
+    }
+  };
+
   const handleChatNow = () => {
     // TODO: Implement chat functionality
     console.log("Open Chat with realtor:", realtorInfo?.id);
@@ -264,7 +297,30 @@ function PropertyInteractionCard({ propertyData, realtorInfo }) {
               Schedule Inspection
             </Button>
 
-            {/* Make an Offer */}
+            {/* Fixed price: no offers; inspect, then pay the listed price */}
+            {isFixedPrice ? (
+              <>
+                <div className="rounded-lg bg-green-50 border border-green-200 p-3 text-center">
+                  <p className="text-sm font-bold text-green-800">Fixed price</p>
+                  <p className="text-xs text-green-800">The seller does not take offers. Inspect before you pay.</p>
+                </div>
+                {propertyData?.propertyUseCase === "SALE" &&
+                  (propertyData?.isReserved ? (
+                    <p className="text-sm font-semibold text-center text-gray-600">Reserved for another buyer</p>
+                  ) : (
+                    <Button
+                      fullWidth
+                      variant="contained"
+                      color="primary"
+                      onClick={handlePayFixedPrice}
+                      sx={{ textTransform: "none", fontWeight: 700, py: 1.75, borderRadius: "8px" }}
+                    >
+                      Pay for this property
+                    </Button>
+                  ))}
+              </>
+            ) : (
+              /* Make an Offer */
             <Button
               fullWidth
               variant="outlined"
@@ -289,6 +345,7 @@ function PropertyInteractionCard({ propertyData, realtorInfo }) {
               <i className="fas fa-tag text-base" />
               Make an Offer
             </Button>
+            )}
 
             {/* Chat with Agent */}
             {IN_APP_CHAT_ENABLED && (

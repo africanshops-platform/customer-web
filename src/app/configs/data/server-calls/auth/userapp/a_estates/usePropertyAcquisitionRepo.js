@@ -63,6 +63,13 @@ export const getAcquisitionQuoteApi = async (offerId) => {
 };
 
 /**
+ * The same figures for a fixed-price property, which needs no offer.
+ */
+export const getFixedPriceQuoteApi = async (propertyId) => {
+	return AuthApi().get(`/real-estate/acquisitions/quote`, { params: { propertyId } });
+};
+
+/**
  * Get Acquisition Status
  */
 export const getAcquisitionStatusApi = async (offerId, propertyId) => {
