@@ -55,7 +55,8 @@ function FoodMartFilterList({ onFilterChange, initialFilters = {} }) {
     onFilterChangeRef.current = onFilterChange;
   }, [onFilterChange]);
 
-  const [keyword, setKeyword] = useState(initialFilters.keyword || "");
+  // Starts with a search typed on the home page (?q=), or the panel would wipe it when it first reports its filters.
+  const [keyword, setKeyword] = useState(initialFilters.keyword || new URLSearchParams(window.location.search).get("q") || "");
   const [title, setTitle] = useState(initialFilters.title || "");
   const [address, setAddress] = useState(initialFilters.address || "");
   const [category, setCategory] = useState(initialFilters.category || "");

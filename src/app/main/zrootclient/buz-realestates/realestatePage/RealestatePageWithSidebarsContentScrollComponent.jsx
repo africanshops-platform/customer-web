@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { styled } from "@mui/material/styles";
 import FusePageSimple from "@fuse/core/FusePageSimple";
 import { useEffect, useRef, useState, useCallback, useMemo, memo } from "react";
@@ -36,7 +37,12 @@ function ActiveRealEstatePage() {
   const [rightSidebarOpen, setRightSidebarOpen] = useState(!isMobile);
 
   // Filter state management
-  const [filters, setFilters] = useState({});
+  // A search typed on the home page arrives as ?q=
+  const [homeSearch] = useSearchParams();
+  const [filters, setFilters] = useState(() => {
+    const text = homeSearch.get("q");
+    return text ? { title: text, limit: 20, offset: 0 } : {};
+  });
 
   // Pagination state management
   const [currentPage, setCurrentPage] = useState(1);
