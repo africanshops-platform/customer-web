@@ -5,6 +5,7 @@ import FusePageSimpleWithMargin from '@fuse/core/FusePageSimple/FusePageSimpleWi
 import useThemeMediaQuery from '@fuse/hooks/useThemeMediaQuery';
 import { styled } from '@mui/material/styles';
 import { createSupportTicket, mySupportTickets, replySupportTicket, supportTicket } from 'app/configs/data/client/RepositoryAuthClient';
+import ActivitySidebar from '../shared-activity/ActivitySidebar';
 import { STATUS, ticketBody, TOPICS, TYPE_NAMES } from './help';
 import './help.css';
 
@@ -17,13 +18,6 @@ const Root = styled(FusePageSimpleWithMargin)(({ theme }) => ({
 	}
 }));
 
-const ACTIVITY = [
-	{ icon: '🛍️', label: 'Goods', to: '/marketplace/user/orders' },
-	{ icon: '🍲', label: 'Food', to: '/foodmarts/user/food-orders' },
-	{ icon: '🏨', label: 'Stays', to: '/bookings/my-reservations' },
-	{ icon: '🔧', label: 'Repair jobs', to: '/engineering/my-bookings' }
-];
-
 const said = (error, fallback) => {
 	const m = error?.response?.data?.message;
 	return (Array.isArray(m) ? m[0] : m) || fallback;
@@ -31,7 +25,7 @@ const said = (error, fallback) => {
 
 function Pill({ status }) {
 	const s = STATUS[status] || STATUS.OPEN;
-	return <span className={`afh-pill ${s.tone}`}>{s.label}</span>;
+	return <span className={`agh-pill ${s.tone}`}>{s.label}</span>;
 }
 
 function NewRequest() {
@@ -59,7 +53,7 @@ function NewRequest() {
 
 	return (
 		<>
-			<div className="afh-hero">
+			<div className="agh-hero">
 				<span aria-hidden>🛟</span>
 				<div>
 					<h1>{state?.label ? `Help with ${state.label}` : type ? `Help with your ${TYPE_NAMES[type]}` : 'How can we help?'}</h1>
@@ -67,7 +61,7 @@ function NewRequest() {
 				</div>
 			</div>
 			<h3>What is wrong?</h3>
-			<div className="afh-topics">
+			<div className="agh-topics">
 				{TOPICS.map((t) => (
 					<button type="button" key={t.key} className={topic === t.key ? 'on' : ''} aria-pressed={topic === t.key} onClick={() => pick(t.key)}>
 						<span aria-hidden>{t.icon}</span>
@@ -76,7 +70,7 @@ function NewRequest() {
 				))}
 			</div>
 			{items.length > 0 && (
-				<div className="afh-card">
+				<div className="agh-card">
 					<b>Which items? (optional)</b>
 					{items.map((item) => (
 						<label key={item.id}>
@@ -91,8 +85,8 @@ function NewRequest() {
 				</div>
 			)}
 			<textarea value={body} maxLength={2000} onChange={(e) => setBody(e.target.value)} placeholder="Describe what happened" aria-label="Describe what happened" />
-			{send.isError && <p role="alert" className="afh-error">{said(send.error, 'Your request was not sent. Please try again.')}</p>}
-			<button type="button" className="afh-send" disabled={!topic || !body.trim() || send.isLoading} onClick={() => send.mutate()}>
+			{send.isError && <p role="alert" className="agh-error">{said(send.error, 'Your request was not sent. Please try again.')}</p>}
+			<button type="button" className="agh-send" disabled={!topic || !body.trim() || send.isLoading} onClick={() => send.mutate()}>
 				{send.isLoading ? 'Sending…' : 'Send request'}
 			</button>
 		</>
@@ -111,12 +105,12 @@ function Thread({ ticketId }) {
 		}
 	});
 	const t = ticket.data?.data;
-	if (ticket.isLoading) return <div className="afh-card">Opening your request…</div>;
-	if (!t) return <div className="afh-card">We could not open this request.</div>;
+	if (ticket.isLoading) return <div className="agh-card">Opening your request…</div>;
+	if (!t) return <div className="agh-card">We could not open this request.</div>;
 
 	return (
 		<>
-			<div className="afh-hero">
+			<div className="agh-hero">
 				<span aria-hidden>💬</span>
 				<div>
 					<h1>{t.subject}</h1>
@@ -126,19 +120,19 @@ function Thread({ ticketId }) {
 				</div>
 			</div>
 			{(t.messages || []).map((m) => (
-				<div key={m.id} className={m.senderType === 'ADMIN' ? 'afh-msg' : 'afh-msg me'}>
+				<div key={m.id} className={m.senderType === 'ADMIN' ? 'agh-msg' : 'agh-msg me'}>
 					{m.body}
 					<small>
 						{m.senderType === 'ADMIN' ? 'AfricanShops support' : 'You'} · {new Date(m.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
 					</small>
 				</div>
 			))}
-			{send.isError && <p role="alert" className="afh-error">{said(send.error, 'Your reply was not sent. Please try again.')}</p>}
+			{send.isError && <p role="alert" className="agh-error">{said(send.error, 'Your reply was not sent. Please try again.')}</p>}
 			{t.status === 'CLOSED' ? (
-				<div className="afh-card">This request is closed. Start a new one if you still need help.</div>
+				<div className="agh-card">This request is closed. Start a new one if you still need help.</div>
 			) : (
 				<form
-					className="afh-reply"
+					className="agh-reply"
 					onSubmit={(e) => {
 						e.preventDefault();
 						if (reply.trim() && !send.isLoading) send.mutate();
@@ -171,36 +165,27 @@ function HelpPage() {
 	return (
 		<Root
 			header={
-				<div className="afh-head">
+				<div className="agh-head">
 					<button type="button" onClick={() => setLeftOpen(!leftOpen)}>☰ My activity</button>
 					<b>Get help</b>
 					<button type="button" onClick={() => setRightOpen(!rightOpen)}>My requests</button>
 				</div>
 			}
-			content={<div className="afh">{isNew ? <NewRequest key={params.get('id') || 'general'} /> : <Thread key={ticketId} ticketId={ticketId} />}</div>}
+			content={<div className="agh">{isNew ? <NewRequest key={params.get('id') || 'general'} /> : <Thread key={ticketId} ticketId={ticketId} />}</div>}
 			leftSidebarOpen={leftOpen}
 			leftSidebarOnClose={() => setLeftOpen(false)}
-			leftSidebarContent={
-				<nav className="afh-side">
-					<h3>My activity</h3>
-					{ACTIVITY.map((a) => (
-						<Link key={a.to} to={a.to}>
-							{a.icon} {a.label}
-						</Link>
-					))}
-				</nav>
-			}
+			leftSidebarContent={<ActivitySidebar />}
 			rightSidebarOpen={rightOpen}
 			rightSidebarOnClose={() => setRightOpen(false)}
 			rightSidebarContent={
-				<div className="afh-side">
+				<div className="agh-side">
 					<h3>My help requests</h3>
-					<Link to="/help/new" className="afh-new">+ New request</Link>
+					<Link to="/help/new" className="agh-new">+ New request</Link>
 					{mine.isLoading && <p>Loading…</p>}
 					{mine.isError && <p>Your requests could not be loaded.</p>}
 					{mine.isSuccess && !list.length && <p>Nothing yet.</p>}
 					{list.map((t) => (
-						<Link key={t.id} to={`/help/${t.id}`} className={t.id === ticketId ? 'afh-ticket on' : 'afh-ticket'}>
+						<Link key={t.id} to={`/help/${t.id}`} className={t.id === ticketId ? 'agh-ticket on' : 'agh-ticket'}>
 							<b>{t.subject}</b>
 							<small>{t.relatedLabel || new Date(t.createdAt).toLocaleDateString('en-GB')}</small>
 							<Pill status={t.status} />

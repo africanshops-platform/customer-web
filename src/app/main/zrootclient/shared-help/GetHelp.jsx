@@ -6,7 +6,7 @@ import './help.css';
 function GetHelp({ type, id, items = [], label, floating = false }) {
 	if (!id) return null;
 	return (
-		<Link to={helpUrl(type, id)} state={{ items, label }} className={floating ? 'afh-get afh-float' : 'afh-get'}>
+		<Link to={helpUrl(type, id)} state={{ items, label }} className={floating ? 'agh-get agh-float' : 'agh-get'}>
 			🛟 Get help
 		</Link>
 	);
