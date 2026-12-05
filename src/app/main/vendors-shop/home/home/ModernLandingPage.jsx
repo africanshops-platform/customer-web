@@ -233,7 +233,7 @@ function ModernLandingPage() {
 						<p>Investors and partners are invited to join our journey</p>
 						<div className="afh-acts">
 							<Link className="afh-btn fill" to="/contact">🤝 Partner With Us</Link>
-							<button type="button" className="afh-btn" disabled>⬇ Whitepaper: coming soon</button>
+							<a className="afh-btn" href="/documents/africanshops-whitepaper.pdf" target="_blank" rel="noopener">⬇ Whitepaper</a>
 						</div>
 					</div>
 				</div>

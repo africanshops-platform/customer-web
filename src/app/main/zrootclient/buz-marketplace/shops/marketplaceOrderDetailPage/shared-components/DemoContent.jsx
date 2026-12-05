@@ -27,7 +27,7 @@ import { canCancelItem, complaintWindow, droppedLabel, isWarehouseRouted, wareho
  */
 function DemoContent(props) {
   const { isLoading, isError, userOrder, orderId } = props;
-  // What the card was actually charged (order total + the payment gateway fee the customer paid), null when the payment record has no usable amount.
+  // What the card was actually charged (order total + the transaction fee the customer paid), null when the payment record has no usable amount.
   const paid = paymentSummary(userOrder?.totalPrice, userOrder?.paymentResult);
   const cancelOrderItem = useCancleOrderItem();
   const requestRefund = useRequestRefundOnOrderItem();
@@ -703,7 +703,7 @@ function DemoContent(props) {
                   </span>
                 </div>
               )}
-              {/* What the card was actually charged: the order total plus the payment gateway fee the customer paid on top (null when unknown). */}
+              {/* What the card was actually charged: the order total plus the transaction fee the customer paid on top (null when unknown). */}
               {paid && paid.gatewayFeeNaira > 0 ? (
                 <>
                   <div className="flex justify-between text-sm">
@@ -711,7 +711,7 @@ function DemoContent(props) {
                     <span className="font-semibold text-gray-900">₦{formatCurrency(userOrder?.totalPrice)}</span>
                   </div>
                   <div className="flex justify-between text-sm" data-testid="order-gateway-fee">
-                    <span className="text-gray-600">Payment gateway fee:</span>
+                    <span className="text-gray-600">Transaction fee:</span>
                     <span className="font-semibold text-gray-900">₦{formatCurrency(paid.gatewayFeeNaira)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
