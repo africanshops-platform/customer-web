@@ -46,3 +46,14 @@
 .aac-safe{display:flex;gap:10px;align-items:flex-start;margin-top:6px;border-radius:16px;padding:12px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:13px}
 .aac-safe>span{font-size:24px}
 @media(prefers-reduced-motion:reduce){.aac-banner:after,.aac-tile,.afa-order,.afa-hero{animation:none}}
+.aac-split{display:flex;flex-direction:column;gap:12px;width:100%;height:calc(100vh - 68px);min-height:560px;color:#161b26}
+.aac-half{flex:1 1 0;min-height:0;overflow-y:auto}
+.aac-leads{margin:0 12px 12px;border-radius:20px;padding:14px;background:linear-gradient(160deg,#0b2d52 0%,#1d4f86 60%,#f97316 140%);color:#fff;box-shadow:0 12px 28px #0b2d5233}
+.aac-leads h3{font-weight:800;margin-bottom:10px}
+.aac-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.aac-lead{display:block;min-width:0;background:#fff;border-radius:14px;overflow:hidden;color:#161b26!important;text-decoration:none!important;transition:transform .2s,box-shadow .2s}
+.aac-lead:hover{transform:translateY(-4px) scale(1.03);box-shadow:0 12px 24px #0006}
+.aac-lead i{display:block;height:84px;background:linear-gradient(135deg,#fff1e6,#fed7aa) center/cover}
+.aac-lead span{display:block;padding:6px 8px 0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aac-lead b{display:block;padding:0 8px 8px;font-size:13px;color:#c2410c}
+.aac-more{display:block;margin-top:10px;text-align:center;font-weight:800;color:#fde047!important}

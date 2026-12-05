@@ -1,81 +1,134 @@
-import { styled } from "@mui/material/styles";
-import { useEffect, useState } from "react";
-import useThemeMediaQuery from "@fuse/hooks/useThemeMediaQuery";
-import DemoHeader from "./shared-components/DemoHeader";
-import DemoContent from "./shared-components/DemoContent";
-import DemoSidebar from "./shared-components/DemoSidebar";
-import DemoSidebarRight from "./shared-components/DemoSidebarRight";
-import FusePageSimpleWithMargin from "@fuse/core/FusePageSimple/FusePageSimpleWithMargin";
+import { useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { formatCurrency } from 'src/app/main/vendors-shop/PosUtils';
+import {
+  useGetAuthUserFoodOrdersAndItems,
+  useGetMartMenu,
+  useReissueFoodDeliveryCode
+} from 'app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo';
+import { IN_APP_CHAT_ENABLED } from 'src/app/shared-components/chat/chatAvailability';
+import RaiseDisputeDialog from 'src/app/main/zrootclient/buz-disputes/RaiseDisputeDialog';
+import FoodOrderTracker from '../components/FoodOrderTracker';
+import DeliveryPartnerCard from '../components/DeliveryPartnerCard';
+import { DeliveryCodePanel } from '../../buz-marketplace/components/DeliveryCodeCard';
+import OrderShell, { Fact, OrderHero, OrderState, Panel } from '../../shared-activity/OrderShell';
+import FoodRouteMap from './shared-components/DemoSidebarRight';
+import ChatWidget from './ChatWidget';
 
-import { useParams } from "react-router";
-import { useGetAuthUserFoodOrdersAndItems } from "app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo";
+const FOOD_STEPS = [
+  { key: "ordered",    label: "Order Received" },
+  { key: "preparing",  label: "Kitchen Preparing" },
+  { key: "on_the_way", label: "On the Way" },
+  { key: "delivered",  label: "Delivered" },
+];
 
-const Root = styled(FusePageSimpleWithMargin)(({ theme }) => ({
-  "& .FusePageSimple-header": {
-    backgroundColor: theme.palette.background.paper,
-    borderBottomWidth: 1,
-    borderStyle: "solid",
-    borderColor: theme.palette.divider,
-  },
-  "& .FusePageSimple-toolbar": {},
-  "& .FusePageSimple-content": {},
-  "& .FusePageSimple-sidebarHeader": {},
-  "& .FusePageSimple-sidebarContent": {},
-}));
+function resolveActiveStep(orderData) {
+  if (!orderData?.isPaid) return -1;
+  if (orderData?.isDelivered) return 3;
+  if (orderData?.isShipped)   return 2;
+  if (orderData?.isPacked)    return 1;
+  return 0;
+}
 
-/**
- * The SimpleWithSidebarsContentScroll page.
- */
+function stateOf(order) {
+  const s = order.status?.toLowerCase();
+  if (order.kitchenStage === 'DECLINED' || order.isCancelled) return ['Declined', 'grey'];
+  if (order.kitchenStage === 'AWAITING_ACCEPTANCE') return ['Awaiting chef', 'amber'];
+  if (order.kitchenStage === 'GONE_TO_MARKET') return ['At the market', 'blue'];
+  if (order.kitchenStage === 'IN_PREPARATION') return ['Cooking', 'amber'];
+  if (s === 'cancelled' || s === 'refunded') return ['Cancelled', 'grey'];
+  if (order.isDelivered || s === 'delivered' || s === 'completed') return ['Delivered', 'green'];
+  if (order.isShipped) return ['On the way', 'blue'];
+  if (order.isPacked) return ['Packed', 'amber'];
+  return order.isPaid ? ['Confirmed', 'amber'] : ['Unpaid', 'grey'];
+}
+
+/** One food order. */
 function FoodmartOrderDetailWithSidebarsContentScrollPage() {
-  const isMobile = useThemeMediaQuery((theme) => theme.breakpoints.down("lg"));
-  const [leftSidebarOpen, setLeftSidebarOpen] = useState(!isMobile);
-  const [rightSidebarOpen, setRightSidebarOpen] = useState(!isMobile);
-  useEffect(() => {
-    setLeftSidebarOpen(!isMobile);
-    setRightSidebarOpen(!isMobile);
-  }, [isMobile]);
+  const { foodOrderId } = useParams();
+  const { data, isLoading, isError } = useGetAuthUserFoodOrdersAndItems(foodOrderId);
+  const order = data?.data?.rcs_order;
+  // The order only carries the restaurant's id, so its name is looked up (cached).
+  const { data: martRes } = useGetMartMenu(typeof order?.foodMart === 'string' ? order.foodMart : '');
+  const [disputeOpen, setDisputeOpen] = useState(false);
 
-  const routeParams = useParams();
-  const { foodOrderId } = routeParams;
+  if (isLoading || isError || !order) {
+    return (
+      <OrderShell kind="food" noun="food order" help={{ type: 'FOOD', id: foodOrderId }}>
+        <OrderState noun="food order" isLoading={isLoading} isError={isError} missing />
+      </OrderShell>
+    );
+  }
 
-  const {
-    data: orderData,
-    isLoading: isLoading,
-    isError: isError,
-  } = useGetAuthUserFoodOrdersAndItems(foodOrderId);
+  const [state, tone] = stateOf(order);
+  const activeStep = resolveActiveStep(order);
+  const restaurantName = order.foodMart?.title || martRes?.data?.foodMart?.title || order.rcsVendor?.title || 'Restaurant';
+  const reference = order.paymentResult?.reference || order.id?.slice(0, 12);
+  const total = order.grandTotal ?? order.totalPrice ?? 0;
+  const cancelled = ['cancelled', 'refunded'].includes(order.status?.toLowerCase());
+  const items = order.foodOrderItems || [];
 
   return (
-    <Root
-      header={
-        <DemoHeader
-          leftSidebarToggle={() => {
-            setLeftSidebarOpen(!leftSidebarOpen);
-          }}
-          rightSidebarToggle={() => {
-            setRightSidebarOpen(!rightSidebarOpen);
-          }}
-        />
-      }
-      content={
-        <DemoContent
-          orderData={orderData?.data?.rcs_order}
-          orderId={foodOrderId}
-          isLoading={isLoading}
-          isError={isError}
-        />
-      }
-      leftSidebarOpen={leftSidebarOpen}
-      leftSidebarOnClose={() => {
-        setLeftSidebarOpen(false);
-      }}
-      leftSidebarContent={<DemoSidebar />}
-      rightSidebarOpen={rightSidebarOpen}
-      rightSidebarOnClose={() => {
-        setRightSidebarOpen(false);
-      }}
-      rightSidebarContent={<DemoSidebarRight orderData={orderData?.data?.rcs_order} />}
-      scroll="content"
-    />
+    <OrderShell
+      kind="food"
+      noun="food order"
+      help={{ type: 'FOOD', id: order.id || foodOrderId, items: items.map((i) => ({ id: i.id, name: i.name })) }}
+      aside={<div className="agd-map"><FoodRouteMap orderData={order} /></div>}
+    >
+      <OrderHero
+        icon="🍲"
+        title={restaurantName}
+        sub={[order.createdAt && `Placed ${new Date(order.createdAt).toLocaleDateString('en-GB', { dateStyle: 'long' })}`, reference && `Ref #${reference}`].filter(Boolean).join(' · ')}
+        state={state}
+        tone={tone}
+        amountLabel="Total"
+        amount={`₦${formatCurrency(total)}`}
+        steps={order.isPaid && !order.kitchenStage && !cancelled ? FOOD_STEPS.map((s, i) => ({ label: s.label, done: i <= activeStep })) : null}
+      />
+
+      {/* Delivery code: only for paid delivery orders; a lost code is replaced, never re-shown */}
+      {order.isPaid && (order.orderType ?? 'DELIVERY') === 'DELIVERY' && !order.isWalkIn && (
+        <DeliveryCodePanel order={order} orderId={order.id || foodOrderId} useReissue={useReissueFoodDeliveryCode} who="the restaurant's rider" />
+      )}
+
+      <DeliveryPartnerCard order={order} />
+
+      {order.isPaid && order.kitchenStage && <FoodOrderTracker order={order} />}
+
+      {items.map((item) => (
+        <Panel key={item._id || item.id}>
+          <div className="agd-item">
+            <div className="agd-pic" style={item.image ? { backgroundImage: `url("${item.image}")` } : undefined}>{item.image ? '' : '🍲'}</div>
+            <div className="what">
+              <h4>{item.name}</h4>
+              <small>{item.quantity} × ₦{formatCurrency(item.price)}</small>
+              {item.orderId?.isDelivered && <span className="agh-pill green">✓ Fulfilled</span>}
+              {!item.orderId?.isDelivered && !item.isCanceled && <span className="agh-pill amber">{item.orderId?.isShipped ? 'On the way' : 'Processing'}</span>}
+              {item.isCanceled && <span className="agh-pill grey">Cancelled</span>}
+            </div>
+            <strong>₦{formatCurrency(item.price * item.quantity)}</strong>
+          </div>
+        </Panel>
+      ))}
+
+      {/* Order-level flag, which is what the backend checks for a problem report. */}
+      {order.isDelivered && (
+        <Panel icon="⚠️" title="Problem with what arrived?" tone="warm">
+          <div className="agd-acts">
+            <button type="button" className="agd-btn danger" onClick={() => setDisputeOpen(true)}>Report an issue</button>
+          </div>
+        </Panel>
+      )}
+
+      <Panel icon="💳" title="Payment">
+        <Fact label="Payment method">{order.paymentResult?.paymentMethod}</Fact>
+        <Fact label="Payment">{order.isPaid ? '✓ Paid' : 'Pending'}</Fact>
+        <Fact label="Total" strong>₦{formatCurrency(total)}</Fact>
+      </Panel>
+
+      <RaiseDisputeDialog open={disputeOpen} onClose={() => setDisputeOpen(false)} orderId={foodOrderId} orderType="FOOD" />
+      {IN_APP_CHAT_ENABLED && <ChatWidget restaurantName={restaurantName} orderRef={reference} />}
+    </OrderShell>
   );
 }
 

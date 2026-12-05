@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import ActivityPage from '../ActivityPage';
 
 jest.mock('app/configs/data/client/RepositoryAuthClient', () => ({}));
+jest.mock('app/configs/data/client/RepositoryClient', () => ({}));
 jest.mock('react-query', () => ({ useQuery: () => ({ data: undefined }) }));
 jest.mock('app/store/hooks', () => ({ useAppSelector: () => ({ name: 'Ada Obi' }) }));
 jest.mock('src/app/auth/user/store/userSlice', () => ({ selectUser: () => null }));
