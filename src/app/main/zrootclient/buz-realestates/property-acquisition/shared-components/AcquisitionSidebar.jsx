@@ -94,7 +94,7 @@ function AcquisitionSidebar(props) {
               {/* Legal Fee */}
               <div className="flex justify-between items-center">
                 <Typography variant="caption" className="text-gray-600">
-                  Legal Fee (2%)
+                  Legal Fee ({+(offerDetails?.legalFeeRate * 100).toFixed(2)}%)
                 </Typography>
                 <Typography variant="body2" className="font-semibold text-indigo-700">
                   {formatCurrency(offerDetails?.legalFee)}
