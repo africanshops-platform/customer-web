@@ -1,4 +1,4 @@
-import { AiFillFacebook, AiFillInstagram, AiFillYoutube, AiOutlineTwitter } from "react-icons/ai";
+import { AiFillFacebook, AiFillInstagram, AiFillLinkedin } from "react-icons/ai";
 import { Typography, Divider } from "@mui/material";
 import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
 import { Link } from "react-router-dom";
@@ -48,7 +48,7 @@ function FooterAfricanshops() {
             {/* Social Media Icons */}
             <div className="flex items-center space-x-4">
               <a
-                href="https://facebook.com"
+                href="https://www.facebook.com/profile.php?id=61562925941311"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-orange-600 transition-all duration-300 transform hover:scale-110"
@@ -57,31 +57,22 @@ function FooterAfricanshops() {
                 <AiFillFacebook size={20} />
               </a>
               <a
-                href="https://twitter.com"
+                href="https://www.linkedin.com/company/africanshops-platform/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-orange-600 transition-all duration-300 transform hover:scale-110"
-                aria-label="Twitter"
+                aria-label="LinkedIn"
               >
-                <AiOutlineTwitter size={20} />
+                <AiFillLinkedin size={20} />
               </a>
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/africanshops.media/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-orange-600 transition-all duration-300 transform hover:scale-110"
                 aria-label="Instagram"
               >
                 <AiFillInstagram size={20} />
-              </a>
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-orange-600 transition-all duration-300 transform hover:scale-110"
-                aria-label="YouTube"
-              >
-                <AiFillYoutube size={20} />
               </a>
             </div>
           </div>
