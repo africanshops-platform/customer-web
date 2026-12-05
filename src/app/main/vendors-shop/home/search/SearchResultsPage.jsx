@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQueries, useQuery } from 'react-query';
+import FusePageSimpleWithMargin from '@fuse/core/FusePageSimple/FusePageSimpleWithMargin';
+import useThemeMediaQuery from '@fuse/hooks/useThemeMediaQuery';
+import { styled } from '@mui/material/styles';
 import {
 	getBOperationalCountries,
 	getLgasByStateId,
@@ -8,8 +11,19 @@ import {
 	getStateByCountryId
 } from 'app/configs/data/client/RepositoryClient';
 import { RADIUS_OPTIONS_KM, searchPlaces } from 'src/app/main/zrootclient/shared-near/nearby';
-import { imageOf, queryFor, readSearch, SECTIONS, seeAll } from './searchSections';
+import { imageOf, pinsOf, queryFor, readSearch, SECTIONS, seeAll } from './searchSections';
+import SearchMap from './SearchMap';
 import './SearchResultsPage.css';
+
+/** Same three areas as the service pages: filters left, results in the centre, map right. */
+const Root = styled(FusePageSimpleWithMargin)(({ theme }) => ({
+	'& .FusePageSimple-header': {
+		backgroundColor: theme.palette.background.paper,
+		borderBottomWidth: 1,
+		borderStyle: 'solid',
+		borderColor: theme.palette.divider
+	}
+}));
 
 const listIn = (data, key) => data?.data?.[key] || [];
 const idOf = (x) => x.id || x._id;
@@ -41,18 +55,23 @@ function MarketFilter({ s, set }) {
 	);
 }
 
-function Card({ item, section }) {
+function Card({ item, section, onPick }) {
 	const card = section.card(item);
 	const image = imageOf(item);
+	const Wrap = card.to ? Link : 'button';
+	const wrapProps = card.to ? { to: card.to } : { type: 'button', onClick: () => onPick(item) };
 	return (
-		<Link className="afs-card" to={card.to}>
+		<Wrap className="afs-card" {...wrapProps}>
 			<div className="afs-ph" style={image ? { backgroundImage: `url("${image}")` } : undefined}>{image ? '' : section.icon}</div>
 			<div className="afs-b">
 				<h4>{card.title}</h4>
 				<p>{card.sub}</p>
 				<b>{card.price}</b>
+				{card.badge && <u>{card.badge}</u>}
+				{item.distanceKm != null && <small>{item.distanceKm} km</small>}
+				{!card.to && <small className="go">See its shops →</small>}
 			</div>
-		</Link>
+		</Wrap>
 	);
 }
 
@@ -62,6 +81,13 @@ function SearchResultsPage() {
 	const [words, setWords] = useState(s.q);
 	const [where, setWhere] = useState(s.place);
 	const [note, setNote] = useState('');
+	const isMobile = useThemeMediaQuery((theme) => theme.breakpoints.down('lg'));
+	const [leftOpen, setLeftOpen] = useState(!isMobile);
+	const [rightOpen, setRightOpen] = useState(!isMobile);
+	useEffect(() => {
+		setLeftOpen(!isMobile);
+		setRightOpen(!isMobile);
+	}, [isMobile]);
 
 	useEffect(() => {
 		setWords(s.q);
@@ -109,37 +135,52 @@ function SearchResultsPage() {
 	});
 	const busy = rows.some((r) => r.loading);
 	const total = rows.reduce((n, r) => n + r.count, 0);
+	const chosenMarket = listIn(results[SECTIONS.findIndex((x) => x.key === 'markets')].data, 'markets').find((m) => m.id === s.market);
 	const shown = rows.filter((r) => s.tab === 'all' || r.section.key === s.tab);
 	const wider = RADIUS_OPTIONS_KM.find((km) => km > s.radius);
 
-	return (
-		<div className="afs">
-			<div className="afs-top">
-				<form className="afs-bar" onSubmit={submit}>
-					<input value={words} onChange={(e) => setWords(e.target.value)} placeholder="What are you looking for?" aria-label="Search words" />
-					<input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="📍 Town or area" aria-label="Search place" />
-					<button type="submit">Search</button>
-				</form>
-				{note && <p role="alert" className="afs-note">{note}</p>}
-				{s.point && (
+	const header = (
+		<div className="afs-head">
+			<button type="button" className="afs-toggle" onClick={() => setLeftOpen(!leftOpen)}>☰ Filters</button>
+			<div className="afs-tabs">
+				<button type="button" className={s.tab === 'all' ? 'on' : ''} onClick={() => set({ tab: '' })}>All <em>{busy ? '…' : total}</em></button>
+				{rows.map((r) => (
+					<button type="button" key={r.section.key} className={s.tab === r.section.key ? 'on' : ''} onClick={() => set({ tab: r.section.key })}>
+						{r.section.icon} {r.section.name} <em>{r.loading ? '…' : r.count}</em>
+					</button>
+				))}
+			</div>
+			<button type="button" className="afs-toggle" onClick={() => setRightOpen(!rightOpen)}>🗺 Map</button>
+		</div>
+	);
+
+	const filters = (
+		<div className="afs-side">
+			<h3>Search</h3>
+			<form onSubmit={submit}>
+				<input value={words} onChange={(e) => setWords(e.target.value)} placeholder="What are you looking for?" aria-label="Search words" />
+				<input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="📍 Town or area" aria-label="Search place" />
+				<button type="submit" className="afs-go">Search</button>
+			</form>
+			{note && <p role="alert" className="afs-note">{note}</p>}
+			{s.point && (
+				<>
+					<h4>Within</h4>
 					<div className="afs-chips">
-						<b>Within</b>
 						{RADIUS_OPTIONS_KM.map((km) => (
 							<button type="button" key={km} className={km === s.radius ? 'on' : ''} onClick={() => set({ radius: String(km) })}>{km} km</button>
 						))}
 						<button type="button" onClick={() => set({ lat: '', lng: '', place: '' })}>Anywhere</button>
 					</div>
-				)}
-				<div className="afs-tabs">
-					<button type="button" className={s.tab === 'all' ? 'on' : ''} onClick={() => set({ tab: '' })}>All <em>{busy ? '…' : total}</em></button>
-					{rows.map((r) => (
-						<button type="button" key={r.section.key} className={s.tab === r.section.key ? 'on' : ''} onClick={() => set({ tab: r.section.key })}>
-							{r.section.icon} {r.section.name} <em>{r.loading ? '…' : r.count}</em>
-						</button>
-					))}
-				</div>
-			</div>
-			<main>
+				</>
+			)}
+			<h4>Marketplace and markets</h4>
+			<MarketFilter s={s} set={set} />
+		</div>
+	);
+
+	const content = (
+		<div className="afs">
 				<p>
 					{busy ? 'Searching' : `${total} results`}
 					{s.q && <> for <b>"{s.q}"</b></>}
@@ -148,12 +189,14 @@ function SearchResultsPage() {
 				{shown.map(({ section, items, count, loading, failed }) => (
 					<section key={section.key}>
 						<header>
-							<h3>{section.icon} {section.name} {!loading && <em>{count}</em>}</h3>
-							<span>{section.near ? (s.point ? `Nearest first, within ${s.radius} km` : 'Anywhere') : 'By state and market, not distance'}</span>
-							<Link to={seeAll(section, s)}>See all in {section.name} →</Link>
+							<h3>{section.icon} {section.key === 'shops' && s.market ? `Shops in ${chosenMarket?.name || 'the chosen market'}` : section.name} {!loading && <em>{count}</em>}</h3>
+							<span>{section.key === 'shops' && s.market ? 'All shops in this market' : section.near ? (s.point ? `Nearest first, within ${s.radius} km` : 'Anywhere') : 'By state and market, not distance'}</span>
+							{section.all && <Link to={seeAll(section, s)}>See all in {section.name} →</Link>}
+							{section.key === 'shops' && s.market && (
+								<button type="button" className="afs-clear" onClick={() => set({ market: '' })}>Clear market ✕</button>
+							)}
 						</header>
-						{section.key === 'market' && <MarketFilter s={s} set={set} />}
-						{loading && <div className="afs-empty">Searching {section.name}…</div>}
+												{loading && <div className="afs-empty">Searching {section.name}…</div>}
 						{failed && <div className="afs-empty">{section.name} could not be searched just now. Please try again.</div>}
 						{!loading && !failed && !items.length && (
 							<div className="afs-empty">
@@ -162,7 +205,9 @@ function SearchResultsPage() {
 							</div>
 						)}
 						<div className="afs-grid">
-							{items.map((item) => <Card key={idOf(item)} item={item} section={section} />)}
+							{items.map((item) => (
+								<Card key={idOf(item)} item={item} section={section} onPick={(m) => set({ market: idOf(m), tab: '' })} />
+							))}
 						</div>
 					</section>
 				))}
@@ -171,8 +216,21 @@ function SearchResultsPage() {
 						🔧 <b>Engineering:</b> repair shops are searched by type of work. <Link to="/engineering/find-shops">Find repair shops →</Link>
 					</div>
 				)}
-			</main>
 		</div>
+	);
+
+	return (
+		<Root
+			header={header}
+			content={content}
+			leftSidebarOpen={leftOpen}
+			leftSidebarOnClose={() => setLeftOpen(false)}
+			leftSidebarContent={filters}
+			rightSidebarOpen={rightOpen}
+			rightSidebarOnClose={() => setRightOpen(false)}
+			rightSidebarContent={<SearchMap pins={pinsOf(shown)} point={s.point} radiusKm={s.radius} />}
+			scroll="content"
+		/>
 	);
 }
 

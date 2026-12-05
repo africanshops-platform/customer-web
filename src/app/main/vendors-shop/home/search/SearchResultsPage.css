@@ -1,33 +1,37 @@
-.afs{width:100%;background:#f6f7f9;color:#161b26;min-height:100vh}
-.afs a{text-decoration:none!important}
-.afs-top{background:#0b2d52;color:#fff;padding:18px 16px 0}
-.afs-bar,.afs-chips,.afs-tabs,.afs main,.afs-note{max-width:1100px;margin:auto}
-.afs-bar{display:flex;flex-wrap:wrap;gap:6px;background:#fff;border-radius:14px;padding:6px}
-.afs-bar input{flex:1;min-width:180px;border:0;padding:11px;font-size:16px;color:#161b26}
-.afs-bar button{background:#f97316;color:#fff;border-radius:10px;padding:10px 28px;font-weight:700}
-.afs-note{color:#fde047;padding-top:8px}
-.afs-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:12px;font-size:13px}
-.afs-chips button{border:1px solid #ffffff55;border-radius:20px;padding:4px 12px;color:#fff}
-.afs-chips button.on{background:#f97316;border-color:#f97316}
-.afs-tabs{display:flex;overflow:auto;white-space:nowrap;padding-top:8px}
-.afs-tabs button{color:#fff;padding:11px 14px;border-bottom:3px solid transparent;font-weight:600}
-.afs-tabs button.on{border-color:#f97316}
-.afs-tabs em{font-style:normal;background:#ffffff26;border-radius:10px;padding:0 7px;font-size:12px}
-.afs main{padding:20px 16px 60px}
+.afs{width:100%;padding:16px;color:#161b26}
+.afs a,.afs-map a{text-decoration:none!important}
+.afs-head{display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:0 8px}
+.afs-tabs{display:flex;flex:1;min-width:0;overflow:auto;white-space:nowrap}
+.afs-tabs button{padding:14px 10px;border-bottom:3px solid transparent;font-weight:600}
+.afs-tabs button.on{border-color:#f97316;color:#c2410c}
+.afs-tabs em{font-style:normal;background:#8883;border-radius:10px;padding:0 7px;font-size:12px}
+.afs-toggle{font-weight:700;white-space:nowrap;padding:6px 8px}
+.afs-side{width:100%;padding:16px}
+.afs-side h3{font-size:16px;font-weight:700;margin-bottom:10px}
+.afs-side h4{font-size:13px;font-weight:700;margin:18px 0 8px}
+.afs-side input,.afs-side select{width:100%;border:1px solid #d5dae3;border-radius:8px;padding:10px;margin-bottom:8px;background:#fff;color:#161b26}
+.afs-go{width:100%;background:#f97316;color:#fff;border-radius:10px;padding:10px;font-weight:700}
+.afs-note{color:#b91c1c;margin-top:8px}
+.afs-chips{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.afs-chips button{border:1px solid #d5dae3;border-radius:20px;padding:4px 10px}
+.afs-chips button.on{background:#f97316;border-color:#f97316;color:#fff}
 .afs section{margin-top:26px}
 .afs section header{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.afs h3{font-size:19px;font-weight:700}
+.afs section h3{font-size:18px;font-weight:700}
 .afs h3 em{font-style:normal;color:#f97316}
 .afs header span{font-size:12px;background:#e8edf5;border-radius:12px;padding:3px 10px}
 .afs header a{margin-left:auto;color:#c2410c!important;font-weight:700}
-.afs-market{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.afs-market select{border:1px solid #d5dae3;border-radius:8px;padding:8px;background:#fff;color:#161b26;max-width:100%}
-.afs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:12px}
-.afs-card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px #0b2d5214;color:#161b26!important}
+.afs-clear{color:#c2410c;font-weight:700;margin-left:auto}
+.afs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:12px}
+.afs-card{display:block;width:100%;text-align:left;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px #0b2d5214;color:#161b26!important}
 .afs-ph{height:130px;display:flex;align-items:center;justify-content:center;font-size:48px;background:#fff1e6 center/cover}
 .afs-b{padding:12px}
 .afs-b h4{font-weight:700}
 .afs-b p{font-size:13px;color:#697386;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.afs-b u{text-decoration:none;font-size:11px;color:#15803d;background:#dcfce7;border-radius:8px;padding:1px 6px}
+.afs-b small{display:block;color:#697386}
+.afs-b small.go{color:#c2410c;font-weight:700}
 .afs-empty{margin-top:12px;background:#fff;border:2px dashed #d5dae3;border-radius:14px;padding:16px}
 .afs-empty button{margin-left:10px;color:#c2410c;font-weight:700}
 .afs-empty a{color:#c2410c!important;font-weight:700}
+.afs-map{width:100%;height:calc(100vh - 150px);min-height:360px;border-radius:12px;overflow:hidden;z-index:0}

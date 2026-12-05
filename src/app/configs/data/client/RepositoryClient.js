@@ -291,6 +291,10 @@ export const getMyFoodCartpi = () => {
 /** =====================================================================================================
  * BOOKINGS ROUTES LISTED BELOW STARTS
  ===================================================================================================== */
+/** Public shop and market search (reg-109). */
+export const searchShopsApi = (params = {}) => Api().get('/directory/shops', { params });
+export const searchMarketsApi = (params = {}) => Api().get('/directory/markets', { params });
+
 export const getAllBookingsPropertyApi = (filters = {}) => {
 	const queryString = serializeQuery(filters);
 	const url = queryString ? `/bookings/get-listings?${queryString}` : `/bookings/get-listings`;
