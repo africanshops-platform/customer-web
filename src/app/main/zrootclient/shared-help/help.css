@@ -1,36 +1,36 @@
-.afh-get{display:inline-flex;align-items:center;gap:6px;border:2px solid #f97316;color:#c2410c!important;background:#fff;border-radius:30px;padding:8px 20px;font-weight:800;text-decoration:none!important}
-.afh-float{position:fixed;right:24px;bottom:24px;z-index:1200;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff!important;border:0;box-shadow:0 10px 26px #ea580c66}
-.afh-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
-.afh-head button{font-weight:700;color:#c2410c}
-.afh{width:100%;padding:16px;color:#161b26}
-.afh h3{font-weight:800;margin:16px 0 8px}
-.afh-hero{display:flex;gap:16px;align-items:center;background:linear-gradient(120deg,#0b2d52,#1d4f86 55%,#f97316);color:#fff;border-radius:18px;padding:20px;animation:afh-in .35s ease both}
-.afh-hero>span{font-size:44px}
-.afh-hero h1{font-size:22px;font-weight:800}
-@keyframes afh-in{from{opacity:0;transform:translateY(10px)}}
-.afh-topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.afh-topics button{display:flex;flex-direction:column;gap:6px;align-items:center;background:#fff;border:2px solid transparent;border-radius:14px;padding:14px;font-weight:700;box-shadow:0 4px 14px #0b2d5212;transition:transform .2s}
-.afh-topics button span{font-size:28px}
-.afh-topics button:hover{transform:translateY(-3px)}
-.afh-topics button.on{border-color:#f97316;background:#fff7ed}
-.afh-card{margin-top:14px;background:#fff;border-radius:14px;padding:14px;box-shadow:0 4px 14px #0b2d5212}
-.afh-card label{display:flex;gap:8px;align-items:center;margin-top:8px}
-.afh textarea{width:100%;min-height:130px;margin-top:14px;border:1px solid #d5dae3;border-radius:14px;padding:12px;background:#fff;color:#161b26}
-.afh-send,.afh-reply button{margin-top:12px;background:#f97316;color:#fff;border-radius:30px;padding:10px 26px;font-weight:800}
-.afh-send:disabled,.afh-reply button:disabled{opacity:.5}
-.afh-error{margin-top:12px;color:#b91c1c;font-weight:700}
-.afh-msg{margin-top:12px;max-width:80%;background:#fff;border-radius:16px 16px 16px 4px;padding:12px;box-shadow:0 3px 10px #0b2d5212;white-space:pre-wrap;overflow-wrap:anywhere}
-.afh-msg.me{margin-left:auto;background:#fff1e6;border-radius:16px 16px 4px 16px}
-.afh-msg small{display:block;color:#697386;font-size:12px;margin-top:4px}
-.afh-reply{display:flex;gap:8px;align-items:center;margin-top:14px}
-.afh-reply input{flex:1;border:1px solid #d5dae3;border-radius:30px;padding:10px 16px;background:#fff;color:#161b26}
-.afh-reply button{margin:0}
-.afh-side{display:flex;flex-direction:column;gap:6px;padding:16px;width:100%}
-.afh-side h3{font-weight:800}
-.afh-side a{color:#161b26!important;text-decoration:none!important;padding:9px;border-radius:10px}
-.afh-side a:hover,.afh-side a.on{background:#fff1e6}
-.afh-side a.afh-new{background:#f97316;color:#fff!important;text-align:center;font-weight:800;border-radius:30px}
-.afh-ticket{display:block;border-bottom:1px solid #eee}
-.afh-ticket small{display:block;color:#697386}
-.afh-pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
-.afh-pill.blue{background:#dbeafe;color:#1d4ed8}.afh-pill.amber{background:#fef3c7;color:#b45309}.afh-pill.green{background:#dcfce7;color:#15803d}.afh-pill.grey{background:#e5e7eb;color:#374151}
+.agh-get{display:inline-flex;align-items:center;gap:6px;border:2px solid #f97316;color:#c2410c!important;background:#fff;border-radius:30px;padding:8px 20px;font-weight:800;text-decoration:none!important}
+.agh-float{position:fixed;right:24px;bottom:24px;z-index:1200;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff!important;border:0;box-shadow:0 10px 26px #ea580c66}
+.agh-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+.agh-head button{font-weight:700;color:#c2410c}
+.agh{width:100%;padding:16px;color:#161b26}
+.agh h3{font-weight:800;margin:16px 0 8px}
+.agh-hero{display:flex;gap:16px;align-items:center;background:linear-gradient(120deg,#0b2d52,#1d4f86 55%,#f97316);color:#fff;border-radius:18px;padding:20px;animation:agh-in .35s ease both}
+.agh-hero>span{font-size:44px}
+.agh-hero h1{font-size:22px;font-weight:800}
+@keyframes agh-in{from{opacity:0;transform:translateY(10px)}}
+.agh-topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.agh-topics button{display:flex;flex-direction:column;gap:6px;align-items:center;background:#fff;border:2px solid transparent;border-radius:14px;padding:14px;font-weight:700;box-shadow:0 4px 14px #0b2d5212;transition:transform .2s}
+.agh-topics button span{font-size:28px}
+.agh-topics button:hover{transform:translateY(-3px)}
+.agh-topics button.on{border-color:#f97316;background:#fff7ed}
+.agh-card{margin-top:14px;background:#fff;border-radius:14px;padding:14px;box-shadow:0 4px 14px #0b2d5212}
+.agh-card label{display:flex;gap:8px;align-items:center;margin-top:8px}
+.agh textarea{width:100%;min-height:130px;margin-top:14px;border:1px solid #d5dae3;border-radius:14px;padding:12px;background:#fff;color:#161b26}
+.agh-send,.agh-reply button{margin-top:12px;background:#f97316;color:#fff;border-radius:30px;padding:10px 26px;font-weight:800}
+.agh-send:disabled,.agh-reply button:disabled{opacity:.5}
+.agh-error{margin-top:12px;color:#b91c1c;font-weight:700}
+.agh-msg{margin-top:12px;max-width:80%;background:#fff;border-radius:16px 16px 16px 4px;padding:12px;box-shadow:0 3px 10px #0b2d5212;white-space:pre-wrap;overflow-wrap:anywhere}
+.agh-msg.me{margin-left:auto;background:#fff1e6;border-radius:16px 16px 4px 16px}
+.agh-msg small{display:block;color:#697386;font-size:12px;margin-top:4px}
+.agh-reply{display:flex;gap:8px;align-items:center;margin-top:14px}
+.agh-reply input{flex:1;border:1px solid #d5dae3;border-radius:30px;padding:10px 16px;background:#fff;color:#161b26}
+.agh-reply button{margin:0}
+.agh-side{display:flex;flex-direction:column;gap:6px;padding:16px;width:100%}
+.agh-side h3{font-weight:800}
+.agh-side a{color:#161b26!important;text-decoration:none!important;padding:9px;border-radius:10px}
+.agh-side a:hover,.agh-side a.on{background:#fff1e6}
+.agh-side a.agh-new{background:#f97316;color:#fff!important;text-align:center;font-weight:800;border-radius:30px}
+.agh-ticket{display:block;border-bottom:1px solid #eee}
+.agh-ticket small{display:block;color:#697386}
+.agh-pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
+.agh-pill.blue{background:#dbeafe;color:#1d4ed8}.agh-pill.amber{background:#fef3c7;color:#b45309}.agh-pill.green{background:#dcfce7;color:#15803d}.agh-pill.grey{background:#e5e7eb;color:#374151}

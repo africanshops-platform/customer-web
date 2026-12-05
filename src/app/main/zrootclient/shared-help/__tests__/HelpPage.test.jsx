@@ -11,6 +11,8 @@ jest.mock('@fuse/core/FusePageSimple/FusePageSimpleWithMargin', () => (props) =>
 		{props.rightSidebarContent}
 	</div>
 ));
+jest.mock('app/store/hooks', () => ({ useAppSelector: () => ({ name: 'Ada Obi' }) }));
+jest.mock('src/app/auth/user/store/userSlice', () => ({ selectUser: () => null }));
 jest.mock('@mui/material/styles', () => ({ styled: (C) => () => C }));
 
 const tickets = {
