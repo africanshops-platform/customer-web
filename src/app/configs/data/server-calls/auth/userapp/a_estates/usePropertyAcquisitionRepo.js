@@ -201,3 +201,15 @@ export function useMyPurchase(propertyId) {
 		staleTime: 10000
 	});
 }
+
+/** Another payment on an open purchase (the next installment): the receipt goes up and finance staff confirm it. */
+export function useSendPayment() {
+	const queryClient = useQueryClient();
+	return useMutation(({ acquisitionId, paymentProof }) => AuthApi().put(`/real-estate/acquisitions/${acquisitionId}/payment-proof`, paymentProof), {
+		onSuccess: () => {
+			queryClient.invalidateQueries('__acquisitionStatus');
+			toast.success('Payment sent. We will confirm it shortly.');
+		},
+		onError: (error) => toast.error(error?.response?.data?.message || 'Could not send the payment')
+	});
+}
