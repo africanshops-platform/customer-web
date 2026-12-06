@@ -7,7 +7,7 @@ const InspectionSchedulesPage = lazy(
 const EstateOffersPage = lazy(() => import("./real-estate-offers/EstateOffersPage"));
 
 const PropertyAcquisitionPage = lazy(
-  () => import("./property-acquisition/PropertyAcquisitionPage"),
+  () => import("./estates/purchase/PurchaseRoom"),
 );
 
 /**
@@ -49,7 +49,7 @@ const userRealEstatePagesConfig = {
 
     {
       path: "realestate/property-acquisition/:offerId",
-      element: <PropertyAcquisitionPage />, // Property Payment & Documentation Portal
+      element: <PropertyAcquisitionPage />, // The Purchase room (drawing screen 11)
     },
   ],
 };

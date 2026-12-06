@@ -184,3 +184,20 @@ export function useGetAcquisitionStatus(offerId, propertyId) {
 export function useGetFixedPriceQuote(propertyId, enabled = true) {
 	return useQuery(['__fixed_price_quote', propertyId], () => getFixedPriceQuoteApi(propertyId), { enabled: Boolean(propertyId) && enabled, retry: false, staleTime: 20000 });
 }
+
+/** The Purchase room's figures: price, fee, total, transfer reference, company account and the home, for the buyer's accepted offer or a fixed-price home. */
+export function useAcquisitionQuote(offerId, propertyId) {
+	return useQuery(
+		['__acquisition_quote', offerId, propertyId],
+		() => AuthApi().get('/real-estate/acquisitions/quote', { params: { offerId, propertyId } }),
+		{ enabled: Boolean(offerId || propertyId), retry: false }
+	);
+}
+
+/** The buyer's purchase of this home, if one is open (any stage but cancelled or rejected). */
+export function useMyPurchase(propertyId) {
+	return useQuery(['__acquisitionStatus', 'mine', propertyId], () => getAcquisitionStatusApi(undefined, propertyId), {
+		enabled: Boolean(propertyId),
+		staleTime: 10000
+	});
+}

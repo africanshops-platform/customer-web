@@ -46,21 +46,8 @@ export default function PricePanel({ listing, company, onChat }) {
 	// the server states the figures and refuses if another buyer already holds the home
 	const pay = async () => {
 		try {
-			const q = (await getFixedPriceQuoteApi(listing.id))?.data;
-			navigate(`/realestate/property-acquisition/${listing.id}`, {
-				state: {
-					offerDetails: {
-						direct: true,
-						propertyId: q.propertyId,
-						buyerName: user?.name,
-						propertyPrice: q.agreedPrice,
-						offerAmount: q.agreedPrice,
-						legalFee: q.legalFee,
-						legalFeeRate: q.legalFeeRate,
-						totalCost: q.totalDue
-					}
-				}
-			});
+			await getFixedPriceQuoteApi(listing.id); // refused here if another buyer already holds the home
+			navigate(`/realestate/property-acquisition/${listing.id}?direct=1`);
 		} catch (e) {
 			toast.error(e?.response?.data?.message || 'Could not load the amount to pay. Please try again.');
 		}
@@ -79,7 +66,7 @@ export default function PricePanel({ listing, company, onChat }) {
 			</button>
 			{fixed ? (
 				<button type="button" onClick={gated(pay)} style={action(false)}>
-					🏦 Pay for this home
+					🏦 Buy this home
 				</button>
 			) : (
 				<button type="button" onClick={gated(() => setPanel('offer'))} style={action(false)}>
@@ -97,7 +84,7 @@ export default function PricePanel({ listing, company, onChat }) {
 						<span>{naira(quote.agreedPrice)}</span>
 					</div>
 					<div className="flex justify-between">
-						<span>Legal fee ({Math.round(quote.legalFeeRate * 100)}%)</span>
+						<span>Transaction fee</span>
 						<span>{naira(quote.legalFee)}</span>
 					</div>
 					<div className="flex justify-between font-extrabold mt-4">
