@@ -36,8 +36,9 @@ import FoodMartSingleMenuWithContentScrollPage from "../main/zrootclient/buz-foo
 import SingleProductWithContentScrollPage from "../main/zrootclient/buz-marketplace/shops/singleProductPage/SingleProductWithContentScrollPage";
 import MarketplaceProductsByCatWithContentScrollPage from "../main/zrootclient/buz-marketplace/shops/marketplaceProductsByCat/MarketplaceProductsByCatWithContentScrollPage";
 import StorePage, { StoreRedirect } from "../main/zrootclient/buz-marketplace/shops/storePage/StorePage";
-import RealestatePageWithSidebarsContentScrollComponent from "../main/zrootclient/buz-realestates/realestatePage/RealestatePageWithSidebarsContentScrollComponent";
-import RealestateSinglePageWithSidebarsContentScroll from "../main/zrootclient/buz-realestates/realestateSinglePage/RealestateSinglePageWithSidebarsContentScroll";
+import DiscoverPage from "../main/zrootclient/buz-realestates/estates/DiscoverPage";
+import HomesBrowse from "../main/zrootclient/buz-realestates/estates/browse/HomesBrowse";
+import HomePage from "../main/zrootclient/buz-realestates/estates/home/HomePage";
 import EstatesPage from "../main/zrootclient/buz-realestates/estates/EstatesPage";
 import EstatePage from "../main/zrootclient/buz-realestates/estates/EstatePage";
 import userRealEstatePagesConfig from "../main/zrootclient/buz-realestates/realEstatePagesConfig";
@@ -421,6 +422,21 @@ const routes = [
    * ##############################################################
    */
   {
+    path: "/realestate",
+    settings: {
+      layout: {
+        config: {
+          navbar: { display: false },
+          toolbar: { display: true },
+          footer: { display: false },
+          leftSidePanel: { display: false },
+          rightSidePanel: { display: false },
+        },
+      },
+    },
+    element: <DiscoverPage />,
+  },
+  {
     path: "/realestate/listings",
     settings: {
       layout: {
@@ -433,7 +449,7 @@ const routes = [
         },
       },
     },
-    element: <RealestatePageWithSidebarsContentScrollComponent />,
+    element: <HomesBrowse />,
   },
   {
     path: "/realestate/listings/:slug/view",
@@ -448,7 +464,7 @@ const routes = [
         },
       },
     },
-    element: <RealestateSinglePageWithSidebarsContentScroll />,
+    element: <HomePage />,
   },
   // launch-75: estates are public, like the listings; the server only ever sends approved estates and whitelisted fields
   {

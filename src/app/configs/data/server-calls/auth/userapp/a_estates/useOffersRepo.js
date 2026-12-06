@@ -1,5 +1,6 @@
 import {
 	createPropertyOfferApi,
+	acceptCounterOfferApi,
 	getMyOffersApi,
 	updateOfferBidApi,
 	withdrawOfferApi,
@@ -110,6 +111,19 @@ export function useUpdateOfferBid() {
 				toast.error(error?.message || 'Failed to update offer');
 			}
 		}
+	});
+}
+
+/** The buyer accepts the seller's counter: the offer becomes accepted at the countered price. */
+export function useAcceptCounterOffer() {
+	const queryClient = useQueryClient();
+
+	return useMutation((offerId) => acceptCounterOfferApi(offerId), {
+		onSuccess: (response) => {
+			queryClient.invalidateQueries('__myOffers');
+			toast.success(response?.data?.message || 'Counter offer accepted');
+		},
+		onError: (error) => toast.error(error?.response?.data?.message || 'Could not accept the counter offer')
 	});
 }
 

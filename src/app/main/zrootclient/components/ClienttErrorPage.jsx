@@ -1,18 +1,22 @@
 import Typography from "@mui/material/Typography";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 
 /**
- * The error 500 page.
+ * The error 500 page. Optional `onBack` / `onRetry` add the two buttons; without them it looks as it always did.
+ * A raw server message ("Internal server error") is shown as a friendly sentence instead.
  */
-function ClienttErrorPage({ message }) {
+function ClienttErrorPage({ message, onBack, onRetry }) {
+  const text = !message || /internal server error/i.test(message)
+    ? "We could not reach what you asked for just now. Nothing was lost; please try again in a moment."
+    : message;
   return (
     <div className="flex flex-1 flex-col items-center justify-center p-16">
       <div className="w-full max-w-3xl text-center">
         <motion.div
           initial={{ opacity: 0, scale: 0.6 }}
-          animate={{ opacity: 1, scale: 1, transition: { delay: 0.1 } }}
+          animate={{ opacity: 1, scale: 1, y: [0, -8, 0], transition: { delay: 0.1, y: { duration: 4, repeat: Infinity, ease: "easeInOut" } } }}
         >
           <Box
             component="svg"
@@ -22,7 +26,14 @@ function ClienttErrorPage({ message }) {
             fill="none"
             preserveAspectRatio="xMidYMax slice"
             xmlns="http://www.w3.org/2000/svg"
-            sx={{ color: "secondary.main" }}
+            sx={{
+              color: "secondary.main",
+              // the spark at the unplugged end of the cable
+              "& .spark": { animation: "spark 1.4s ease-in-out infinite", transformOrigin: "center", transformBox: "fill-box" },
+              "& .spark-2": { animationDelay: "0.35s" },
+              "& .spark-3": { animationDelay: "0.7s" },
+              "@keyframes spark": { "0%, 100%": { opacity: 0, transform: "scale(0.6)" }, "50%": { opacity: 1, transform: "scale(1.15)" } },
+            }}
           >
             <g clipPath="url(#clip0)">
               <path
@@ -234,6 +245,11 @@ function ClienttErrorPage({ message }) {
                 className="text-gray-50"
                 fill="currentColor"
               />
+              <g stroke="#FBBF24" strokeWidth="5" strokeLinecap="round">
+                <path className="spark" d="M418 470L404 452" />
+                <path className="spark spark-2" d="M436 480L458 470" />
+                <path className="spark spark-3" d="M424 498L440 514" />
+              </g>
             </g>
             <defs>
               <clipPath id="clip0">
@@ -265,9 +281,28 @@ function ClienttErrorPage({ message }) {
             className="mt-8 text-center text-lg font-medium tracking-tight md:text-xl"
           >
             {/* Server Error 500. Our staff has been notified, thank you for your understanding. */}
-            {message}
+            {text}
           </Typography>
         </motion.div>
+
+        {(onBack || onRetry) && (
+          <motion.div
+            className="mt-32 flex flex-wrap items-center justify-center gap-12"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0, transition: { delay: 0.35 } }}
+          >
+            {onRetry && (
+              <Button variant="contained" color="secondary" onClick={onRetry} data-testid="error-retry">
+                Try again
+              </Button>
+            )}
+            {onBack && (
+              <Button variant="outlined" color="secondary" onClick={onBack} data-testid="error-back">
+                ‹ Back
+              </Button>
+            )}
+          </motion.div>
+        )}
 
         {/* <Link
 					className="mt-48 block font-normal"

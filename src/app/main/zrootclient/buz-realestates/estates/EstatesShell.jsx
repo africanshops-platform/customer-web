@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { styled } from '@mui/material/styles';
 import FusePageSimpleWithMargin from '@fuse/core/FusePageSimple/FusePageSimpleWithMargin';
 import useThemeMediaQuery from '@fuse/hooks/useThemeMediaQuery';
-import DemoHeader from '../realestatePage/shared-components/DemoHeader';
+import DemoHeader from './EstatesHeader';
 
+/** The map column keeps a fixed width (it was 30% of the page, so it grew on wide screens); the content column takes the rest. */
 const Root = styled(FusePageSimpleWithMargin)(({ theme }) => ({
+	[theme.breakpoints.up('lg')]: { '& .FusePageSimple-rightSidebar': { width: 480 } },
 	'& .FusePageSimple-header': {
 		backgroundColor: theme.palette.background.paper,
 		borderBottomWidth: 1,

@@ -1,9 +1,12 @@
+import EmptyState from 'app/shared-components/empty/EmptyState';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Slider } from '@mui/material';
-import { useGetEstates } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
+import { useGetEstates, useListingMerchants } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
 import { PageSkeleton } from 'src/app/shared-components/loading';
+import useUrlFilters from './useUrlFilters';
 import DirectorySwitch from '../../shared-directory/DirectorySwitch';
+import MerchantsPanel from './browse/MerchantsPanel';
 import NearMeBar from '../../shared-near/NearMeBar';
 import useNearMe from '../../shared-near/useNearMe';
 import EstatesShell from './EstatesShell';
@@ -45,19 +48,19 @@ export function EstateCard({ estate, index, onHover }) {
 		>
 			<div className="absolute inset-0" style={{ background: 'linear-gradient(180deg,rgba(15,42,74,0) 30%,rgba(15,42,74,.92) 100%)' }} />
 			<div className="relative flex flex-col justify-end h-full p-16" style={{ minHeight: 320 }}>
-				<div className="flex gap-8 mb-8">
-					<span className="rounded-full px-10 py-2 text-12 font-bold" style={{ background: STAGE_COLOUR[estate.stage] || '#f97316', color: '#fff' }}>
+				<div className="flex flex-wrap gap-6 mb-8">
+					<span className="rounded-full px-10 py-4 text-12 font-bold whitespace-nowrap leading-none" style={{ background: STAGE_COLOUR[estate.stage] || '#f97316', color: '#fff' }}>
 						{STAGE_LABEL[estate.stage] || estate.stage}
 					</span>
-					<span className="rounded-full px-10 py-2 text-12 font-bold" style={{ background: '#fff', color: '#0f2a4a' }}>
+					<span className="rounded-full px-10 py-4 text-12 font-bold whitespace-nowrap leading-none" style={{ background: '#fff', color: '#0f2a4a' }}>
 						✔ Title checked
 					</span>
 				</div>
-				<div className="flex items-center gap-8">
-					<span className="inline-flex items-center justify-center rounded-full font-bold" style={{ width: 22, height: 22, background: '#fff', color: '#0f2a4a', fontSize: 12 }}>
+				<div className="flex items-start gap-8">
+					<span className="inline-flex items-center justify-center rounded-full font-bold" style={{ flex: '0 0 22px', width: 22, height: 22, marginTop: 4, background: '#fff', color: '#0f2a4a', fontSize: 12 }}>
 						{index + 1}
 					</span>
-					<span className="text-24 font-extrabold leading-tight">{estate.name}</span>
+					<span className="text-24 font-extrabold leading-tight min-w-0" style={{ overflowWrap: 'anywhere' }}>{estate.name}</span>
 				</div>
 				<div className="text-14 mt-4" style={{ opacity: 0.92 }}>
 					📍 {estate.locationLabel}
@@ -74,12 +77,18 @@ export function EstateCard({ estate, index, onHover }) {
 
 /** launch-75: All estates, built to screen 4 of the approved drawing (customer-estates-v2): filters, near-me bar, stage pills, photo cards, map. */
 export default function EstatesPage() {
-	const [stage, setStage] = useState('');
-	const [q, setQ] = useState('');
-	const [state, setState] = useState('');
-	const [price, setPrice] = useState(null);
+	// the filters live in the address (?stage=PRESALE&q=palm&state=Lagos&price=30000000-90000000), so a reload keeps them
+	const [urlFilters, setUrlFilters] = useUrlFilters(['stage', 'q', 'state', 'price']);
+	const { stage, q, state } = urlFilters;
+	const setStage = (v) => setUrlFilters({ stage: v });
+	const setQ = (v) => setUrlFilters({ q: v });
+	const setState = (v) => setUrlFilters({ state: v });
+	const priceParts = urlFilters.price.split('-').map(Number);
+	const price = priceParts.length === 2 && priceParts.every(Number.isFinite) ? priceParts : null;
+	const setPrice = (v) => setUrlFilters({ price: v ? `${Math.round(v[0])}-${Math.round(v[1])}` : '' });
 	const [hoverId, setHoverId] = useState(null);
 	const nm = useNearMe(undefined, { autoStart: false });
+	const merchantsQ = useListingMerchants(nm.nearParams || {}); // the Shops tab shows real estate companies only
 	const { data, isLoading, isError } = useGetEstates({ limit: 50 });
 	const all = useMemo(() => data?.data?.estates || [], [data]);
 
@@ -105,10 +114,7 @@ export default function EstatesPage() {
 	const shown = all.filter((e) => matches(e));
 	const countFor = (s) => all.filter((e) => matches(e, true) && (!s || e.stage === s)).length;
 	const reset = () => {
-		setStage('');
-		setQ('');
-		setState('');
-		setPrice(null);
+		setUrlFilters({ stage: '', q: '', state: '', price: '' });
 		nm.clear();
 	};
 
@@ -196,7 +202,8 @@ export default function EstatesPage() {
 					onClear={nm.clear}
 				/>
 			</div>
-			<DirectorySwitch itemsLabel="Estates">
+			{/* eslint-disable-next-line react/no-unstable-nested-components */}
+			<DirectorySwitch itemsLabel="Estates" shopsCount={merchantsQ.data?.data?.total} shopsPanel={({ words, setWords }) => <MerchantsPanel words={words} onFind={setWords} nearParams={nm.nearParams} />}>
 				<div className="flex flex-wrap gap-8 my-12">
 					{STAGES.map((s) => (
 						<button
@@ -213,9 +220,8 @@ export default function EstatesPage() {
 				{isLoading && <PageSkeleton title="Loading estates" body="cards" />}
 				{isError && <p style={{ color: '#b91c1c' }}>Could not load estates. Try again in a moment.</p>}
 				{!isLoading && !isError && shown.length === 0 && (
-					<div className="rounded-2xl bg-white p-32 text-center" data-testid="no-estates">
-						<div className="text-20 font-bold">No estates match</div>
-						<p style={{ color: '#64748b' }}>Estates appear here once a company has released one and our team has checked its title. Try clearing a filter.</p>
+					<div className="rounded-2xl bg-white" data-testid="no-estates">
+						<EmptyState variant="search" title="No estates match" text="Estates appear here once a company has released one and our team has checked its title. Try clearing a filter." />
 					</div>
 				)}
 				<div className="grid gap-16 grid-cols-1 md:grid-cols-2">

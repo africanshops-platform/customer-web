@@ -23,3 +23,8 @@
 .afd-root{display:flex;flex-direction:column;width:100%;min-width:0;align-self:stretch}
 .afd-bar{flex:none}
 .afd-load{background:#fff;color:#c2410c;border:2px solid #f97316;border-radius:30px;padding:8px 22px;font-weight:800;margin-bottom:6px}
+
+/* a service's top area (filters, near-me, switch, sort) stays at the top of the scrolling content on desktop, so filters are always in reach */
+@media (min-width:1024px){
+.afd-sticky{position:sticky;top:0;z-index:20;background:#f1f5f9;margin:-24px -24px 0;padding:24px 24px 4px;box-shadow:0 8px 10px -9px rgba(15,42,74,.3)}
+}

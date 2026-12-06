@@ -68,7 +68,7 @@ function LanHubSwitcher() {
           <ListItemText primary={`Hotesl & Suites`} />
         </MenuItem>
 
-        <MenuItem component={NavLinkAdapter} to="/realestate/listings">
+        <MenuItem component={NavLinkAdapter} to="/realestate">
           <ListItemIcon className="min-w-40">
             <FuseSvgIcon>heroicons-outline:briefcase</FuseSvgIcon>
           </ListItemIcon>

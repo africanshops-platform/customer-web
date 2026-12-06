@@ -1,3 +1,6 @@
+import EmptyState from 'app/shared-components/empty/EmptyState';
+import FollowEstate from './FollowEstate';
+import SaveHeart from './SaveHeart';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Slider } from '@mui/material';
@@ -5,6 +8,7 @@ import { useGetEstate } from 'app/configs/data/server-calls/auth/userapp/a_estat
 import { PageSkeleton } from 'src/app/shared-components/loading';
 import EstatesShell from './EstatesShell';
 import EstatesMap from './EstatesMap';
+import InterestPanel from './InterestPanel';
 import { STAGE_LABEL, availability, naira } from './estateLabels';
 import { estatePoint } from './geo';
 
@@ -57,12 +61,7 @@ export default function EstatePage() {
 	if (isLoading) return <PageSkeleton title="Loading this estate" body="cards" />;
 	if (isError || !estate) {
 		return (
-			<div className="p-32" data-testid="estate-missing">
-				<div className="text-20 font-bold">This estate is not available</div>
-				<Link to="/realestate/estates" style={{ color: '#ea580c', textDecoration: 'none' }}>
-					‹ All estates
-				</Link>
-			</div>
+			<EmptyState testId="estate-missing" variant="missing" title="This estate is not available" text="It may have been taken down, or the link is not right. Browse the estates that are open now." actionLabel="See all estates" to="/realestate/estates" />
 		);
 	}
 	const photos = Array.isArray(estate.images) ? estate.images : [];
@@ -127,7 +126,7 @@ export default function EstatePage() {
 	];
 
 	return (
-		<EstatesShell left={left} right={<EstatesMap items={mapItems} activeId={hoverId} />}>
+		<EstatesShell left={left} right={<EstatesMap items={mapItems} activeId={hoverId} footer={<InterestPanel estate={estate} />} />}>
 			<Link to="/realestate/estates" className="text-14 font-semibold" style={{ color: '#ea580c', textDecoration: 'none' }}>
 				‹ All estates
 			</Link>
@@ -152,6 +151,9 @@ export default function EstatePage() {
 					<div className="text-15 mt-4" style={{ opacity: 0.95 }}>
 						{estate.locationLabel}
 						{estate.deliveryDate ? ` · delivery ${new Date(estate.deliveryDate).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}` : ''}
+					</div>
+					<div className="mt-12">
+						<FollowEstate estateId={estate.id} />
 					</div>
 					<div className="flex flex-wrap gap-8 mt-16">
 						<Tile value={estate.availableCount} caption="available" />
@@ -185,8 +187,8 @@ export default function EstatePage() {
 						))}
 					</div>
 					{shown.length === 0 && (
-						<div className="rounded-2xl bg-white p-24" style={{ color: '#64748b' }}>
-							No homes are listed right now.
+						<div className="rounded-2xl bg-white">
+							<EmptyState compact variant="search" title="No homes listed right now" text="Follow this estate and we will tell you when a home is added." />
 						</div>
 					)}
 					{shown.map((h, i) => {
@@ -214,16 +216,21 @@ export default function EstatePage() {
 											{typeName(h.unitTypeId) || h.title}
 										</span>
 									</div>
-									<div className="text-13 mt-2" style={{ color: '#64748b' }}>
-										{h.title}
-									</div>
+									{!h.title.includes(typeName(h.unitTypeId) || '') && (
+										<div className="text-13 mt-2" style={{ color: '#64748b' }}>
+											{h.title}
+										</div>
+									)}
 									<div className="text-13 mt-8" style={{ color: '#475569' }}>
-										{[h.roomCount != null && `🛏 ${h.roomCount}`, h.sizeSqm && `📐 ${h.sizeSqm} m²`].filter(Boolean).join('   ')}
+										{[h.roomCount != null && `🛏 ${h.roomCount}`, h.sqmArea && `📐 ${h.sqmArea} m²`].filter(Boolean).join('   ')}
 									</div>
 								</div>
 								<div className="flex flex-col items-end justify-between" style={{ minWidth: 150 }}>
-									<div className="text-20 font-extrabold" style={{ color: '#c2410c' }}>
-										{naira(h.price)}
+									<div className="flex items-center gap-8">
+										<div className="text-20 font-extrabold" style={{ color: '#c2410c' }}>
+											{naira(h.price)}
+										</div>
+										<SaveHeart propertyId={h.id} size={32} />
 									</div>
 									<Link
 										to={`/realestate/listings/${h.slug}/view`}
