@@ -4,7 +4,9 @@ import FusePageSimpleWithMargin from '@fuse/core/FusePageSimple/FusePageSimpleWi
 import useThemeMediaQuery from '@fuse/hooks/useThemeMediaQuery';
 import DemoHeader from '../realestatePage/shared-components/DemoHeader';
 
+/** The map column keeps a fixed width (it was 30% of the page, so it grew on wide screens); the content column takes the rest. */
 const Root = styled(FusePageSimpleWithMargin)(({ theme }) => ({
+	[theme.breakpoints.up('lg')]: { '& .FusePageSimple-rightSidebar': { width: 480 } },
 	'& .FusePageSimple-header': {
 		backgroundColor: theme.palette.background.paper,
 		borderBottomWidth: 1,
