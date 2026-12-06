@@ -1,3 +1,4 @@
+import SaveHeart from './SaveHeart';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Slider } from '@mui/material';
@@ -225,8 +226,11 @@ export default function EstatePage() {
 									</div>
 								</div>
 								<div className="flex flex-col items-end justify-between" style={{ minWidth: 150 }}>
-									<div className="text-20 font-extrabold" style={{ color: '#c2410c' }}>
-										{naira(h.price)}
+									<div className="flex items-center gap-8">
+										<div className="text-20 font-extrabold" style={{ color: '#c2410c' }}>
+											{naira(h.price)}
+										</div>
+										<SaveHeart propertyId={h.id} size={32} />
 									</div>
 									<Link
 										to={`/realestate/listings/${h.slug}/view`}

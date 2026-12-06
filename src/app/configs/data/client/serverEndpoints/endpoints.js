@@ -113,6 +113,8 @@ export const API_ENDPOINTS = {
 	UPDATE_OFFER_BID: '/realestate-offers/update',
 	WITHDRAW_OFFER: '/realestate-offers/withdraw',
 	ACCEPT_COUNTER_OFFER: '/realestate-offers/accept-counter',
+	PROPERTY_FAVORITES: '/property-favorites',
+	PROPERTY_ALERTS: '/property-alerts',
 	UPLOAD_OFFER_ATTACHMENT: '/realestate-offers/upload-attachment'
 	/** ****
 	 * ########################REALESTATE OFFERS APP SERVER_URLs ENDs Here===========

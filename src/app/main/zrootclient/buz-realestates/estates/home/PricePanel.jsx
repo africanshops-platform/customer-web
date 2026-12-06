@@ -1,3 +1,4 @@
+import SaveHeart from '../SaveHeart';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -55,8 +56,11 @@ export default function PricePanel({ listing, company, onChat }) {
 
 	return (
 		<div className="mt-12 rounded-xl bg-white p-14 shadow-md" data-testid="price-panel" style={{ flex: 'none' }}>
-			<div className="text-28 font-extrabold" style={{ color: '#0f2a4a' }}>
-				{naira(listing.price)}
+			<div className="flex items-center justify-between">
+				<div className="text-28 font-extrabold" style={{ color: '#0f2a4a' }}>
+					{naira(listing.price)}
+				</div>
+				<SaveHeart propertyId={listing.id} />
 			</div>
 			<div className="text-13 font-bold" data-testid="price-mode" style={{ color: fixed ? '#0f766e' : '#c2410c' }}>
 				{fixed ? 'Fixed price' : 'Price negotiable'}

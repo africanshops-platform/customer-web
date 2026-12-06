@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 const ITEMS = [
 	['Viewings', '/realestate/my-inspection-schedules'],
 	['Offers', '/realestate/my-offers'],
+	['Saved homes', '/realestate/saved-homes'],
 	['Purchase', null]
 ];
 

@@ -714,6 +714,15 @@ export const updateOfferBidApi = (offerId, formData) => {
 	return AuthApi().put(`${API_ENDPOINTS.UPDATE_OFFER_BID}/${offerId}`, formData);
 };
 
+/** *Saved homes (favorites) and alerts (saved searches, followed estates) */
+export const getMyFavoritesApi = () => AuthApi().get(API_ENDPOINTS.PROPERTY_FAVORITES);
+export const addFavoriteApi = (propertyId) => AuthApi().post(`${API_ENDPOINTS.PROPERTY_FAVORITES}/${propertyId}`);
+export const removeFavoriteApi = (propertyId) => AuthApi().delete(`${API_ENDPOINTS.PROPERTY_FAVORITES}/${propertyId}`);
+export const getMyAlertsApi = () => AuthApi().get(API_ENDPOINTS.PROPERTY_ALERTS);
+export const createAlertApi = (body) => AuthApi().post(API_ENDPOINTS.PROPERTY_ALERTS, body);
+export const markAlertSeenApi = (alertId) => AuthApi().put(`${API_ENDPOINTS.PROPERTY_ALERTS}/${alertId}/seen`);
+export const deleteAlertApi = (alertId) => AuthApi().delete(`${API_ENDPOINTS.PROPERTY_ALERTS}/${alertId}`);
+
 /** *Accept the seller's counter offer */
 export const acceptCounterOfferApi = (offerId) => {
 	return AuthApi().put(`${API_ENDPOINTS.ACCEPT_COUNTER_OFFER}/${offerId}`);
