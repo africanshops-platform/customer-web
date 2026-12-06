@@ -7,7 +7,7 @@ import EmptyState from 'app/shared-components/empty/EmptyState';
 import NearMeBar from '../../shared-near/NearMeBar';
 import useNearMe from '../../shared-near/useNearMe';
 import EstatesShell from './EstatesShell';
-import EstatesMap from './EstatesMap';
+import EstatesMap, { homeMapItem } from './EstatesMap';
 import { EstateCard } from './EstatesPage';
 import { HomeCard } from './browse/HomesBrowse';
 import { HOME_TYPES } from './browse/FindAHome';
@@ -114,8 +114,8 @@ export default function DiscoverPage() {
 	const [hoverId, setHoverId] = useState(null);
 
 	const items = [
-		...estates.map((e) => ({ id: e.id, name: e.name, ...(estatePoint(e) || {}) })),
-		...homes.map((h) => ({ id: h.id, name: h.title, lat: Number(h.latitude), lng: Number(h.longitude) }))
+		...estates.map((e) => ({ id: e.id, name: e.name, image: e.images?.[0]?.url, to: `/realestate/estates/${e.slug}`, ...(estatePoint(e) || {}) })),
+		...homes.map(homeMapItem)
 	];
 	const right = <EstatesMap loading={estatesQ.isLoading || homesQ.isLoading} items={items} activeId={hoverId} near={nm.near} radiusKm={nm.radiusKm} userPoint={nm.gps.position} footer="Areas only for standalone homes." />;
 	const cover = estates[0]?.images?.[0]?.url;

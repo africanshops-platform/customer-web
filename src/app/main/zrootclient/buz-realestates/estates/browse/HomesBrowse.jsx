@@ -16,7 +16,7 @@ import useNearMe from '../../../shared-near/useNearMe';
 import InfiniteList, { PAGE_SIZE } from 'app/shared-components/infinite/InfiniteList';
 import FindAHome, { EMPTY_FORM, HOME_TYPES, MAX_PRICE } from './FindAHome';
 import EstatesShell from '../EstatesShell';
-import EstatesMap from '../EstatesMap';
+import EstatesMap, { homeMapItem } from '../EstatesMap';
 import SaveHeart from '../SaveHeart';
 import { naira } from '../estateLabels';
 
@@ -146,7 +146,7 @@ function ActiveBrowse() {
 		return () => clearTimeout(t);
 	}, [form, shopId]);
 
-	const items = homes.map((h) => ({ id: h.id, lat: Number(h.latitude), lng: Number(h.longitude), name: h.title }));
+	const items = homes.map(homeMapItem);
 	const left = <FindAHome form={form} setForm={setForm} onRegionCenter={nm.applyRegion} matches={isLoading ? undefined : total} />;
 	const right = <EstatesMap loading={isLoading} items={items} activeId={hoverId} near={nm.near} radiusKm={nm.radiusKm} userPoint={nm.gps.position} footer="Areas only for standalone homes." />;
 
@@ -164,8 +164,8 @@ function ActiveBrowse() {
 			</>
 		);
 
-	return (
-		<EstatesShell left={left} right={right}>
+	const stickyTop = (
+		<>
 			<Link to="/realestate/estates" data-testid="estates-link" className="flex items-center justify-between rounded-xl px-16 py-10 mb-12" style={{ background: '#fff7ed', color: '#c2410c', fontWeight: 600, textDecoration: 'none' }}>
 				<span>🏘️ Estates and presales, with the title checked before they go public</span>
 				<span>See all estates →</span>
@@ -179,7 +179,10 @@ function ActiveBrowse() {
 			<div className="rounded-2xl mb-12" style={{ background: '#fff7ed', border: '1px solid #fed7aa' }}>
 				<NearMeBar near={nm.near} radiusKm={nm.radiusKm} status={nm.gps.status} total={total} isLoading={isLoading} onUseMyLocation={nm.useMyLocation} onPickPlace={nm.pickPlace} onRadius={nm.changeRadius} onClear={nm.clear} />
 			</div>
-			<DirectorySwitch itemsLabel="Listings" shopsCount={merchantsQ.data?.data?.total} shopsPanel={({ words, setWords }) => <MerchantsPanel words={words} onFind={setWords} nearParams={nm.nearParams} />}>
+		</>
+	);
+	const toolbarRow = (
+		<>
 				<div className="flex flex-wrap items-center justify-between gap-8 my-12">
 					<div className="text-20 font-extrabold" data-testid="homes-count">{isLoading ? 'Finding homes' : `${total} ${total === 1 ? 'home' : 'homes'}${nm.near ? ' near you' : ''}`}</div>
 					<div className="flex items-center gap-8">
@@ -195,6 +198,12 @@ function ActiveBrowse() {
 					</div>
 				</div>
 				<FilterChips form={form} setForm={setForm} />
+		</>
+	);
+
+	return (
+		<EstatesShell left={left} right={right}>
+			<DirectorySwitch itemsLabel="Listings" stickyTop={stickyTop} toolbar={toolbarRow} shopsCount={merchantsQ.data?.data?.total} shopsPanel={({ words, setWords }) => <MerchantsPanel words={words} onFind={setWords} nearParams={nm.nearParams} />}>
 				{body}
 			</DirectorySwitch>
 		</EstatesShell>

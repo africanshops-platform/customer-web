@@ -6,14 +6,47 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { MapTiles, pinIcon } from '../../shared-near/defaultMap';
 import { NearbyOverlays } from '../../shared-near/NearbyMapLayers';
+import { priceChip } from '../../shared-near/nearby';
+import NavLinkAdapter from '@fuse/core/NavLinkAdapter';
 
-function numberedPin(n, active) {
-	const bg = active ? '#f97316' : '#0f2a4a';
+/** The platform's map marker (the old listings map): an orange price chip, numbered so it matches the card beside the map; the card under the pointer turns blue. */
+function numberedPin(n, active, price) {
+	const bg = active ? '#1d4ed8' : '#f97316';
+	const label = price ? priceChip(price) : '';
 	return L.divIcon({
 		className: '',
-		html: `<div style="transform:translate(-50%,-50%);width:${active ? 36 : 30}px;height:${active ? 36 : 30}px;border-radius:50%;background:${bg};color:#fff;font:700 13px sans-serif;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45)">${n}</div>`,
+		html: `<div style="display:inline-flex;align-items:center;gap:5px;transform:translate(-50%,-100%);background:${bg};color:#fff;font:700 ${active ? 13 : 12}px sans-serif;padding:3px 9px 3px 4px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);white-space:nowrap"><span style="background:#fff;color:${bg};border-radius:50%;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:11px">${Number(n)}</span>${label ? `<span>${escapeHtml(label)}</span>` : ''}</div>`,
 		iconSize: [0, 0]
 	});
+}
+
+const escapeHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/** A listing as a map item: the pin, and the popup that opens it (photo, title, price, link), as on the old listings map. */
+export const homeMapItem = (h) => ({
+	id: h.id,
+	lat: Number(h.latitude),
+	lng: Number(h.longitude),
+	name: h.title,
+	price: h.price,
+	image: h.listingImages?.[0]?.url,
+	sub: [h.roomCount ? `🛏 ${h.roomCount}` : '', h.bathroomCount ? `🛁 ${h.bathroomCount}` : ''].filter(Boolean).join(' · '),
+	to: h.slug ? `/realestate/listings/${h.slug}/view` : undefined
+});
+
+/** The popup of a pin: photo, name, line, price and a link to open it. */
+function PinPopup({ item }) {
+	return (
+		<Popup maxWidth={300} className="custom-popup">
+			<div className="flex flex-col gap-6" style={{ minWidth: 220 }}>
+				{item.image && <img src={item.image} alt="" style={{ width: '100%', height: 110, objectFit: 'cover', borderRadius: 10 }} />}
+				<div className="font-extrabold text-15" style={{ color: '#111827', lineHeight: 1.25 }}>{item.name}</div>
+				{item.sub && <div className="text-13" style={{ color: '#6b7280' }}>{item.sub}</div>}
+				{item.price ? <div className="font-extrabold text-18" style={{ color: '#ea580c' }}>₦{Number(item.price).toLocaleString('en-NG')}</div> : null}
+				{item.to && <NavLinkAdapter to={item.to} className="font-bold text-14" style={{ color: '#ea580c' }}>View details →</NavLinkAdapter>}
+			</div>
+		</Popup>
+	);
 }
 
 function Fit({ points, maxZoom }) {
@@ -71,7 +104,9 @@ export default function EstatesMap({ items, activeId, near, radiusKm, userPoint,
 							</Popup>
 						</Marker>
 					) : (
-						<Marker key={it.id} position={[it.lat, it.lng]} icon={numberedPin(it.n, activeId === it.id)} zIndexOffset={activeId === it.id ? 1000 : 0} />
+						<Marker key={it.id} position={[it.lat, it.lng]} icon={numberedPin(it.n, activeId === it.id, it.price)} zIndexOffset={activeId === it.id ? 1000 : 0}>
+							{(it.to || it.price) && <PinPopup item={it} />}
+						</Marker>
 					))}
 				</MapContainer>
 			</div>

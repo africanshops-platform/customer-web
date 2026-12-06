@@ -7,11 +7,12 @@ import { MarketTile, ShopTile } from './Cards';
 import './directory.css';
 
 /**
+ * `stickyTop` (a node above the switch) and `toolbar` (a node under it, listings side only) make the whole top area stay put while the list scrolls (desktop).
  * `shopsPanel({ words, setWords })` lets a service draw its own Merchants side (real estate shows only companies with homes); `shopsCount` is its badge.
  * The Items | Shops | Markets switch above a service's list (reg-109). `children` is the list itself; the other two
  * sides search the public directory by name. The side and the typed name are kept in the address (?view=shops&find=mama), so reload and Back return to them.
  */
-function DirectorySwitch({ itemsLabel = 'Listings', markets = false, shopsPanel = null, shopsCount, children }) {
+function DirectorySwitch({ itemsLabel = 'Listings', markets = false, shopsPanel = null, shopsCount, stickyTop = null, toolbar = null, children }) {
 	const [params, setParams] = useSearchParams();
 	const view = params.get('view') || 'items';
 	const words = params.get('find') || '';
@@ -42,8 +43,12 @@ function DirectorySwitch({ itemsLabel = 'Listings', markets = false, shopsPanel 
 
 	return (
 		<div className="afd-root">
-			<div className="afd-bar">
-				<PillSwitch options={options} value={view} onChange={choose} />
+			<div className={stickyTop || toolbar ? 'afd-sticky' : undefined} data-testid={stickyTop || toolbar ? 'sticky-top' : undefined}>
+				{stickyTop}
+				<div className="afd-bar">
+					<PillSwitch options={options} value={view} onChange={choose} />
+				</div>
+				{view === 'items' && toolbar}
 			</div>
 			{view === 'items' ? (
 				children
