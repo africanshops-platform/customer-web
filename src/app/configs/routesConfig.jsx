@@ -37,7 +37,7 @@ import SingleProductWithContentScrollPage from "../main/zrootclient/buz-marketpl
 import MarketplaceProductsByCatWithContentScrollPage from "../main/zrootclient/buz-marketplace/shops/marketplaceProductsByCat/MarketplaceProductsByCatWithContentScrollPage";
 import StorePage, { StoreRedirect } from "../main/zrootclient/buz-marketplace/shops/storePage/StorePage";
 import RealestatePageWithSidebarsContentScrollComponent from "../main/zrootclient/buz-realestates/realestatePage/RealestatePageWithSidebarsContentScrollComponent";
-import RealestateSinglePageWithSidebarsContentScroll from "../main/zrootclient/buz-realestates/realestateSinglePage/RealestateSinglePageWithSidebarsContentScroll";
+import HomePage from "../main/zrootclient/buz-realestates/estates/home/HomePage";
 import EstatesPage from "../main/zrootclient/buz-realestates/estates/EstatesPage";
 import EstatePage from "../main/zrootclient/buz-realestates/estates/EstatePage";
 import userRealEstatePagesConfig from "../main/zrootclient/buz-realestates/realEstatePagesConfig";
@@ -448,7 +448,7 @@ const routes = [
         },
       },
     },
-    element: <RealestateSinglePageWithSidebarsContentScroll />,
+    element: <HomePage />,
   },
   // launch-75: estates are public, like the listings; the server only ever sends approved estates and whitelisted fields
   {

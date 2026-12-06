@@ -24,6 +24,13 @@ export default function InterestPanel({ estate }) {
 	const already = (mine.data?.data?.interests || []).some((i) => i.estate?.slug === estate.slug);
 	const done = already || register.isSuccess;
 
+	/** What stops the registration, or '' when it can go ahead. */
+	const problem = () => {
+		if (!consent) return 'Tick the box so the company may contact you.';
+		if (!phone && !user?.email) return 'Add a phone number so the company can reach you.';
+		return '';
+	};
+
 	const submit = () => {
 		setError('');
 		if (guest) {
@@ -31,13 +38,20 @@ export default function InterestPanel({ estate }) {
 			navigate('/sign-in');
 			return;
 		}
-		if (!consent) return setError('Tick the box so the company may contact you.');
-		if (!phone && !user?.email) return setError('Add a phone number so the company can reach you.');
+		const blocked = problem();
+		if (blocked) {
+			setError(blocked);
+			return;
+		}
 		register.mutate(
 			{ name: user?.name || 'Interested buyer', phone: phone || undefined, email: user?.email || undefined, unitTypeId: unitTypeId || undefined, consent: true },
 			{ onError: (e) => setError(e?.response?.data?.message || 'Could not register your interest. Try again.') }
 		);
 	};
+
+	let buttonLabel = 'I am interested';
+	if (guest) buttonLabel = 'Sign in to register interest';
+	else if (register.isLoading) buttonLabel = 'Sending...';
 
 	return (
 		<div className="mt-12 rounded-xl bg-white p-14 shadow-md" data-testid="estate-interest" style={{ flex: 'none' }}>
@@ -60,10 +74,10 @@ export default function InterestPanel({ estate }) {
 						))}
 					</select>
 					{!guest && <input aria-label="Phone" placeholder="Your phone number" value={phone} onChange={(e) => setPhone(e.target.value)} style={field} />}
-					<label className="flex items-start gap-8 text-13 mt-10" style={{ color: '#334155' }}>
-						<input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 3 }} />
-						<span>Share my phone and email with {estate.shopName || 'the developer'}</span>
-					</label>
+					<div className="flex items-start gap-8 text-13 mt-10" style={{ color: '#334155' }}>
+						<input id="estate-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: 3 }} />
+						<label htmlFor="estate-consent">Share my phone and email with {estate.shopName || 'the developer'}</label>
+					</div>
 					{error && (
 						<div className="text-13 mt-8" role="alert" style={{ color: '#b91c1c' }}>
 							{error}
@@ -76,7 +90,7 @@ export default function InterestPanel({ estate }) {
 						className="w-full mt-12 py-10 rounded-full text-15 font-bold text-white"
 						style={{ background: 'linear-gradient(135deg,#fb923c,#ea580c)', opacity: register.isLoading ? 0.7 : 1 }}
 					>
-						{guest ? 'Sign in to register interest' : register.isLoading ? 'Sending...' : 'I am interested'}
+						{buttonLabel}
 					</button>
 				</>
 			)}

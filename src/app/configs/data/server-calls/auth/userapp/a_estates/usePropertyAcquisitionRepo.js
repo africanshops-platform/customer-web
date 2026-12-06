@@ -179,3 +179,8 @@ export function useGetAcquisitionStatus(offerId, propertyId) {
 		}
 	});
 }
+
+/** What a buyer pays for a fixed-price home (price, legal fee, total). Only for signed-in buyers: the server states the figures. */
+export function useGetFixedPriceQuote(propertyId, enabled = true) {
+	return useQuery(['__fixed_price_quote', propertyId], () => getFixedPriceQuoteApi(propertyId), { enabled: Boolean(propertyId) && enabled, retry: false, staleTime: 20000 });
+}
