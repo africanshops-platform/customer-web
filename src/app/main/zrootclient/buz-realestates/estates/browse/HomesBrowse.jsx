@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useInfiniteEstateProperties } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatePropertiesRepo';
 import useGetUserAppSetting from 'app/configs/data/server-calls/auth/userapp/a_userapp_settings/useAppSettingDomain';
@@ -11,7 +11,7 @@ import DirectorySwitch from '../../../shared-directory/DirectorySwitch';
 import NearMeBar from '../../../shared-near/NearMeBar';
 import useNearMe from '../../../shared-near/useNearMe';
 import InfiniteList, { PAGE_SIZE } from 'app/shared-components/infinite/InfiniteList';
-import DemoSidebar from '../../realestatePage/shared-components/DemoSidebar';
+import FindAHome, { EMPTY_FORM, MAX_PRICE } from './FindAHome';
 import EstatesShell from '../EstatesShell';
 import EstatesMap from '../EstatesMap';
 import SaveHeart from '../SaveHeart';
@@ -72,42 +72,68 @@ function AlertButton({ filters }) {
 	);
 }
 
+/** The filters in use as chips (drawing 2), each with an ✕ that removes just that one. */
+function FilterChips({ form, setForm }) {
+	const chips = [];
+	const clear = (patch) => setForm((f) => ({ ...f, ...patch }));
+	if (form.keyword) chips.push(['kw', `“${form.keyword}”`, { keyword: '' }]);
+	if (form.propertyUseCase) chips.push(['use', form.propertyUseCase === 'RENT' ? 'For rent' : 'For sale', { propertyUseCase: '' }]);
+	if (form.priceRange[0] > 0 || form.priceRange[1] < MAX_PRICE) chips.push(['price', `${naira(form.priceRange[0])} to ${form.priceRange[1] >= MAX_PRICE ? 'any' : naira(form.priceRange[1])}`, { priceRange: [0, MAX_PRICE] }]);
+	if (form.roomCount) chips.push(['rooms', `${form.roomCount}+ rooms`, { roomCount: '' }]);
+	if (form.sittingroomCount) chips.push(['sit', `${form.sittingroomCount}+ sitting rooms`, { sittingroomCount: '' }]);
+	if (form.propertyType) chips.push(['type', form.propertyType === 'LAND' ? 'Land' : 'Building', { propertyType: '' }]);
+	if (form.inEstate) chips.push(['estate', 'In an estate', { inEstate: false }]);
+	if (form.state || form.country) chips.push(['loc', 'Chosen area', { country: '', state: '', lga: '', district: '' }]);
+	if (!chips.length) return null;
+	return (
+		<div className="flex flex-wrap gap-8 mb-12" data-testid="filter-chips">
+			{chips.map(([key, text, patch]) => (
+				<button key={key} type="button" onClick={() => clear(patch)} aria-label={`Remove ${text}`} className="rounded-full px-12 py-6 text-13 font-bold" style={{ background: '#0f2a4a', color: '#fff' }}>
+					{text} ✕
+				</button>
+			))}
+		</div>
+	);
+}
+
 function ActiveBrowse() {
 	const [homeSearch] = useSearchParams();
 	// ?shop= opens the list on one company's homes (from "More from this company" on a home); ?company= is only its name for the banner
 	const shopId = homeSearch.get('shop');
 	const companyName = homeSearch.get('company');
+	const [form, setForm] = useState(() => ({ ...EMPTY_FORM, keyword: homeSearch.get('q') || '' }));
 	const [filters, setFilters] = useState(() => ({ ...(homeSearch.get('q') ? { title: homeSearch.get('q') } : {}), ...(shopId ? { shop: shopId } : {}) }));
 	const [hoverId, setHoverId] = useState(null);
-	const goFirst = useRef(() => {});
-	const nm = useNearMe(useCallback(() => goFirst.current(), []));
-	goFirst.current = () => {};
+	const nm = useNearMe();
 
 	const query = useMemo(() => ({ ...filters, ...(nm.nearParams || {}) }), [filters, nm.nearParams]);
 	const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteEstateProperties(query, PAGE_SIZE);
 	const homes = useMemo(() => (data?.pages || []).flatMap((p) => p?.data?.propertyListings || []), [data]);
 	const total = data?.pages?.[0]?.data?.pagination?.total || 0;
 
-	// the left filter hands back a form state; only fields the listings route reads are sent
-	const onFilterChange = useCallback(
-		(f) => {
+	// the form becomes the query (the keyword waits half a second); only fields the listings route reads are sent
+	useEffect(() => {
+		const f = form;
+		const t = setTimeout(() => {
 			const next = shopId ? { shop: shopId } : {};
 			if (f.keyword) next.title = f.keyword;
 			if (f.propertyUseCase) next.propertyUseCase = f.propertyUseCase;
 			if (f.country) next.propertyCountry = f.country;
 			if (f.state) next.propertyState = f.state;
 			if (f.lga) next.propertyLga = f.lga;
-			if (Array.isArray(f.priceRange)) [next.minPrice, next.maxPrice] = f.priceRange;
+			if (f.priceRange[0] > 0) next.minPrice = f.priceRange[0];
+			if (f.priceRange[1] < MAX_PRICE) next.maxPrice = f.priceRange[1];
 			if (f.roomCount) next.roomCount = f.roomCount;
 			if (f.sittingroomCount) next.sittingroomCount = f.sittingroomCount;
-			nm.applyRegion(f.regionCenter);
+			if (f.propertyType) next.propertyType = f.propertyType;
+			if (f.inEstate) next.inEstate = true;
 			setFilters(next);
-		},
-		[nm.applyRegion]
-	);
+		}, f.keyword ? 500 : 0);
+		return () => clearTimeout(t);
+	}, [form, shopId]);
 
 	const items = homes.map((h) => ({ id: h.id, lat: Number(h.latitude), lng: Number(h.longitude), name: h.title }));
-	const left = <DemoSidebar onFilterChange={onFilterChange} />;
+	const left = <FindAHome form={form} setForm={setForm} onRegionCenter={nm.applyRegion} matches={isLoading ? undefined : total} />;
 	const right = <EstatesMap items={items} activeId={hoverId} near={nm.near} radiusKm={nm.radiusKm} userPoint={nm.gps.position} footer="Areas only for standalone homes." />;
 
 	let body;
@@ -144,6 +170,7 @@ function ActiveBrowse() {
 					<div className="text-20 font-extrabold" data-testid="homes-count">{isLoading ? 'Finding homes' : `${total} ${total === 1 ? 'home' : 'homes'}${nm.near ? ' near you' : ''}`}</div>
 					<AlertButton filters={filters} />
 				</div>
+				<FilterChips form={form} setForm={setForm} />
 				{body}
 			</DirectorySwitch>
 		</EstatesShell>
