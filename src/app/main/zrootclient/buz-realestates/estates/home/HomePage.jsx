@@ -8,16 +8,11 @@ import useGetUserAppSetting from 'app/configs/data/server-calls/auth/userapp/a_u
 import ServiceStatusLandingPage from '../../../aapp-settings-from-admin/ServiceStatusLandingPage';
 import ImageGalleryView from './ImageGalleryView';
 import EnquiryChat from './EnquiryChat';
+import SellerPanel from './SellerPanel';
 import EstatesShell from '../EstatesShell';
 import EstatesMap from '../EstatesMap';
 import PricePanel from './PricePanel';
 
-const SECTIONS = [
-	['photos', 'Photos'],
-	['facts', 'Key facts'],
-	['about', 'About'],
-	['how', 'How buying works']
-];
 const JOURNEY = {
 	negotiable: ['Viewing', 'Offer', 'Accepted', 'Documents', 'Payment', 'Yours'],
 	fixed: ['Inspect', 'Documents', 'Payment', 'We confirm', 'Yours']
@@ -63,16 +58,7 @@ function HomeContent() {
 	const lng = parseFloat(listing.longitude);
 	const items = Number.isFinite(lat) && Number.isFinite(lng) ? [{ id: listing.id, name: listing.title, lat, lng }] : [];
 
-	const left = (
-		<div data-testid="home-nav">
-			<div className="text-22 font-extrabold mb-8">On this home</div>
-			{SECTIONS.map(([id, label]) => (
-				<a key={id} href={`#${id}`} className="block rounded-xl px-12 py-10 mb-4 text-15 font-semibold" style={{ color: '#0f2a4a', textDecoration: 'none', background: '#fff' }}>
-					{label}
-				</a>
-			))}
-		</div>
-	);
+	const left = <SellerPanel listing={listing} company={company} onChat={() => setChatOpen(true)} />;
 
 	return (
 		<EstatesShell
@@ -134,29 +120,6 @@ function HomeContent() {
 				<Fact value={listing.sittingroomCount} caption="sitting rooms" />
 				<Fact value={listing.sqmArea} caption="m²" />
 			</div>
-
-			{(listing.estate || (listing.shop && company)) && (
-				<div id="where" className="mt-24 rounded-2xl p-16" style={{ background: '#fff', border: '1px solid #e2e8f0' }} data-testid="home-links">
-					{listing.estate && (
-						<Link to={`/realestate/estates/${listing.estate.slug}`} data-testid="estate-link" className="flex items-center justify-between py-8" style={{ textDecoration: 'none', color: '#0f2a4a' }}>
-							<span>
-								<span className="text-13" style={{ color: '#64748b' }}>This home is part of</span>
-								<span className="block text-17 font-extrabold">🏘️ {listing.estate.name}</span>
-							</span>
-							<span className="text-14 font-bold" style={{ color: '#c2410c' }}>See all homes in this estate →</span>
-						</Link>
-					)}
-					{listing.shop && company && (
-						<Link to={`/realestate/listings?shop=${listing.shop}&company=${encodeURIComponent(company.shopname)}`} data-testid="company-link" className="flex items-center justify-between py-8" style={{ textDecoration: 'none', color: '#0f2a4a', borderTop: listing.estate ? '1px solid #f1f5f9' : 'none' }}>
-							<span>
-								<span className="text-13" style={{ color: '#64748b' }}>Sold by</span>
-								<span className="block text-17 font-extrabold">{company.shopname}</span>
-							</span>
-							<span className="text-14 font-bold" style={{ color: '#c2410c' }}>More from this company →</span>
-						</Link>
-					)}
-				</div>
-			)}
 
 			<div id="about" className="mt-24">
 				<div className="text-20 font-extrabold mb-8">About this home</div>
