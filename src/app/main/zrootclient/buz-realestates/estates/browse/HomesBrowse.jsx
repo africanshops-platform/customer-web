@@ -8,6 +8,7 @@ import { PageSkeleton } from 'src/app/shared-components/loading';
 import ClienttErrorPage from '../../../components/ClienttErrorPage';
 import ServiceStatusLandingPage from '../../../aapp-settings-from-admin/ServiceStatusLandingPage';
 import MerchantsPanel from './MerchantsPanel';
+import EstatesLoadingShell from '../EstatesLoadingShell';
 import { useListingMerchants } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
 import DirectorySwitch from '../../../shared-directory/DirectorySwitch';
 import NearMeBar from '../../../shared-near/NearMeBar';
@@ -147,7 +148,7 @@ function ActiveBrowse() {
 
 	const items = homes.map((h) => ({ id: h.id, lat: Number(h.latitude), lng: Number(h.longitude), name: h.title }));
 	const left = <FindAHome form={form} setForm={setForm} onRegionCenter={nm.applyRegion} matches={isLoading ? undefined : total} />;
-	const right = <EstatesMap items={items} activeId={hoverId} near={nm.near} radiusKm={nm.radiusKm} userPoint={nm.gps.position} footer="Areas only for standalone homes." />;
+	const right = <EstatesMap loading={isLoading} items={items} activeId={hoverId} near={nm.near} radiusKm={nm.radiusKm} userPoint={nm.gps.position} footer="Areas only for standalone homes." />;
 
 	let body;
 	if (isLoading) body = <PageSkeleton title="Loading homes" body="cards" />;
@@ -204,5 +205,7 @@ function ActiveBrowse() {
 export default function HomesBrowse() {
 	const { data, isLoading, isError } = useGetUserAppSetting();
 	const status = data?.data?.payload?.realEstateServiceStatus;
-	return <ServiceStatusLandingPage serviceStatus={status} ActiveComponent={ActiveBrowse} isLoading={isLoading} isError={isError} serviceName="Real Estate" />;
+	// while the service settings load, show the real layout with the platform loaders, not the wrapper's plain spinner
+	if (isLoading) return <EstatesLoadingShell title="Loading homes" />;
+	return <ServiceStatusLandingPage serviceStatus={status} ActiveComponent={ActiveBrowse} isLoading={false} isError={isError} serviceName="Real Estate" />;
 }

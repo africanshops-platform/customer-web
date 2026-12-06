@@ -117,7 +117,7 @@ export default function DiscoverPage() {
 		...estates.map((e) => ({ id: e.id, name: e.name, ...(estatePoint(e) || {}) })),
 		...homes.map((h) => ({ id: h.id, name: h.title, lat: Number(h.latitude), lng: Number(h.longitude) }))
 	];
-	const right = <EstatesMap items={items} activeId={hoverId} near={nm.near} radiusKm={nm.radiusKm} userPoint={nm.gps.position} footer="Areas only for standalone homes." />;
+	const right = <EstatesMap loading={estatesQ.isLoading || homesQ.isLoading} items={items} activeId={hoverId} near={nm.near} radiusKm={nm.radiusKm} userPoint={nm.gps.position} footer="Areas only for standalone homes." />;
 	const cover = estates[0]?.images?.[0]?.url;
 
 	let body;
