@@ -5,6 +5,8 @@ const ITEMS = [
 	['Offers', '/realestate/my-offers'],
 	['Purchases', '/realestate/my-purchases'],
 	['Saved homes', '/realestate/saved-homes'],
+	['Messages', '/realestate/messages'],
+	['Plan a payment', '/realestate/plan-a-payment'],
 	['Purchase', null]
 ];
 

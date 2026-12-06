@@ -6,6 +6,8 @@ const InspectionSchedulesPage = lazy(
 const EstateOffersPage = lazy(() => import("./estates/journey/MyOffers"));
 const PurchasesPage = lazy(() => import("./estates/journey/MyPurchases"));
 const SavedHomesPage = lazy(() => import("./estates/journey/SavedHomes"));
+const MessagesPage = lazy(() => import("./estates/journey/Messages"));
+const PlanPaymentPage = lazy(() => import("./estates/journey/PlanPayment"));
 
 const PropertyAcquisitionPage = lazy(
   () => import("./estates/purchase/PurchaseRoom"),
@@ -56,6 +58,16 @@ const userRealEstatePagesConfig = {
     {
       path: "realestate/saved-homes",
       element: <SavedHomesPage />, // Saved homes and alerts (drawing screen 12)
+    },
+
+    {
+      path: "realestate/messages",
+      element: <MessagesPage />, // Every company conversation (drawing screen 14)
+    },
+
+    {
+      path: "realestate/plan-a-payment",
+      element: <PlanPaymentPage />, // Installment plans for a home (drawing screen 13)
     },
 
     {

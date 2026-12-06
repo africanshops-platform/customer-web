@@ -884,5 +884,7 @@ export const registerEstateInterestApi = (slug, data) => AuthApi().post(`/real-e
 export const getMyEstateInterestsApi = () => AuthApi().get('/real-estate/estates/interest/mine');
 
 /** launch-75: the buyer's chat with the company that listed a home. The buyer id comes from the token. */
+export const getMyConversationsApi = () => AuthApi().get('/real-estate/enquiries/mine');
+export const getPlansApi = (propertyId) => AuthApi().get('/real-estate/acquisitions/plans', { params: { propertyId } });
 export const getMyEnquiryApi = (propertyId) => AuthApi().get(`/real-estate/enquiries/property/${propertyId}`);
 export const sendEnquiryApi = ({ propertyId, ...body }) => AuthApi().post(`/real-estate/enquiries/property/${propertyId}`, body);

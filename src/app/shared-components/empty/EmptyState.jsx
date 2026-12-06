@@ -69,12 +69,22 @@ const SCENES = {
 			<circle cx="150" cy="148" r="10" fill={ORANGE} />
 			<circle cx="190" cy="52" r="10" fill={ORANGE} />
 		</>
+	),
+	// two speech bubbles: no conversations
+	chat: (
+		<>
+			<path d="M92 56 h106 a12 12 0 0 1 12 12 v44 a12 12 0 0 1 -12 12 h-62 l-24 20 v-20 h-20 a12 12 0 0 1 -12 -12 V68 a12 12 0 0 1 12 -12z" fill="#fff" stroke={NAVY} strokeWidth="4" strokeLinejoin="round" />
+			<path d="M222 96 h26 a10 10 0 0 1 10 10 v34 a10 10 0 0 1 -10 10 h-12 v16 l-20 -16 h-34 a10 10 0 0 1 -10 -10" fill={ORANGE} />
+			<circle cx="116" cy="90" r="5" fill={NAVY} />
+			<circle cx="145" cy="90" r="5" fill={NAVY} />
+			<circle cx="174" cy="90" r="5" fill={NAVY} />
+		</>
 	)
 };
 
 /**
  * The page for "nothing here" and "not found": a small drawing, one honest sentence and the next step.
- * `variant` picks the drawing (missing, search, viewing, offer, purchase, heart, bell). `to` or `onClick` gives the button; `compact` is for inside a card.
+ * `variant` picks the drawing (missing, search, viewing, offer, purchase, heart, bell, chat). `to` or `onClick` gives the button; `compact` is for inside a card.
  */
 export default function EmptyState({ variant = 'search', title, text, actionLabel, to, onClick, compact = false, testId }) {
 	const size = compact ? 160 : 260;

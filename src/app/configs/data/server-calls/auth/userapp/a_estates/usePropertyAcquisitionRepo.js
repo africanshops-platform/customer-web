@@ -185,6 +185,11 @@ export function useGetFixedPriceQuote(propertyId, enabled = true) {
 	return useQuery(['__fixed_price_quote', propertyId], () => getFixedPriceQuoteApi(propertyId), { enabled: Boolean(propertyId) && enabled, retry: false, staleTime: 20000 });
 }
 
+/** Plan a payment: every installment plan for a home at its listed price, worked out on the server. */
+export function usePaymentPlans(propertyId) {
+	return useQuery(['__payment_plans', propertyId], () => AuthApi().get('/real-estate/acquisitions/plans', { params: { propertyId } }), { enabled: Boolean(propertyId), retry: false, staleTime: 60000 });
+}
+
 /** The Purchase room's figures: price, fee, total, transfer reference, company account and the home, for the buyer's accepted offer or a fixed-price home. */
 export function useAcquisitionQuote(offerId, propertyId) {
 	return useQuery(

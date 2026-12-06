@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from 'react-query';
-import { getMyEnquiryApi, sendEnquiryApi } from 'app/configs/data/client/RepositoryAuthClient';
+import { getMyConversationsApi, getMyEnquiryApi, sendEnquiryApi } from 'app/configs/data/client/RepositoryAuthClient';
+
+/** launch-75: every conversation the buyer has (the Messages screen), newest first. Refreshes so a company's reply shows up. */
+export function useMyConversations() {
+	return useQuery(['__home_conversations'], getMyConversationsApi, { refetchInterval: 20000, staleTime: 10000 });
+}
 
 const key = (propertyId) => ['__home_enquiry', propertyId];
 
@@ -11,5 +16,9 @@ export function useMyEnquiry(propertyId, enabled, open) {
 /** launch-75: write to the company that listed the home. */
 export function useSendEnquiry(propertyId) {
 	const qc = useQueryClient();
-	return useMutation((data) => sendEnquiryApi({ propertyId, ...data }), { onSuccess: () => qc.invalidateQueries(key(propertyId)) });
+	return useMutation((data) => sendEnquiryApi({ propertyId, ...data }), { onSuccess: () => {
+			qc.invalidateQueries(key(propertyId));
+			qc.invalidateQueries(['__home_conversations']);
+		}
+	});
 }

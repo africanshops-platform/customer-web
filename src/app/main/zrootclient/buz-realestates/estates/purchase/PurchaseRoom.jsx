@@ -399,6 +399,13 @@ export default function PurchaseRoom() {
 	const purchase = purchaseQuery.data?.data?.acquisition;
 	const [docsReady, setDocsReady] = useState(false);
 	const [plan, setPlan] = useState(null);
+	// Plan a payment sends the buyer here with ?plan=<deposit %>-<months>; pick it once the plans have arrived
+	const planWanted = search.get('plan');
+	useEffect(() => {
+		const [pct, months] = String(planWanted || '').split('-').map(Number);
+		const found = (quoteQuery.data?.data?.plans || []).find((p) => Math.round(p.downRate * 100) === pct && p.months === months);
+		if (found) setPlan((cur) => cur || found);
+	}, [planWanted, quoteQuery.data]);
 	const payNow = plan ? plan.deposit : quote?.totalDue;
 
 
