@@ -3,6 +3,7 @@ import {
 	getMyInspectionSchedulesApi,
 	getMyInspectionSchedulesOnCalendarApi,
 	cancelInspectionScheduleApi,
+	getViewingAvailabilityApi,
 	rescheduleInspectionApi
 } from 'app/configs/data/client/RepositoryAuthClient';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
@@ -21,6 +22,7 @@ export function useCreateInspectionSchedule() {
 		onSuccess: (response) => {
 			// Invalidate and refetch inspection schedules
 			queryClient.invalidateQueries('__myInspectionSchedules');
+			queryClient.invalidateQueries('__viewingAvailability');
 			queryClient.invalidateQueries('__myInspectionSchedulesCalendar');
 
 			if (response?.data?.success) {
@@ -181,4 +183,9 @@ export function useRescheduleInspection() {
 			}
 		}
 	});
+}
+
+/** The time slots already held on a home for one day, so the buyer is only offered what is free. */
+export function useViewingAvailability(propertyId, date) {
+	return useQuery(['__viewingAvailability', propertyId, date], () => getViewingAvailabilityApi(propertyId, date), { enabled: Boolean(propertyId && date), staleTime: 10000 });
 }

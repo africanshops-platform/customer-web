@@ -119,7 +119,7 @@ function HomeContent() {
 
 			<div className="mt-16">
 				<span className="rounded-full px-12 py-2 text-12 font-bold" style={{ background: '#dcfce7', color: '#15803d' }}>
-					For sale
+					{listing.propertyUseCase === 'RENT' ? 'For rent' : 'For sale'}
 				</span>
 				<h1 className="text-32 font-extrabold mt-8" data-testid="home-title">
 					{listing.title}

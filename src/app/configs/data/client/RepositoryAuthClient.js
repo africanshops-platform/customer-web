@@ -654,6 +654,9 @@ export const createInspectionScheduleApi = (formData) => {
 	return AuthApi().post(`${API_ENDPOINTS.CREATE_INSPECTION_SCHEDULE}`, formData);
 };
 
+/** *Time slots already held on a home for one day (YYYY-MM-DD) */
+export const getViewingAvailabilityApi = (propertyId, date) => AuthApi().get(`/inspection-schedules/availability/${propertyId}`, { params: { date } });
+
 /** *View My Inspection Schedules */
 export const getMyInspectionSchedulesApi = () => {
 	return AuthApi().get(`${API_ENDPOINTS.GET_MY_INSPECTION_SCHEDULES}`);
