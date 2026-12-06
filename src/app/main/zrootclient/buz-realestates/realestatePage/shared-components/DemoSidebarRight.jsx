@@ -9,7 +9,7 @@ import MapLoadingPlaceholder from "./MapLoadingPlaceholder";
  * so both verticals share the same left-filter/center-list/right-map layout.
  */
 function DemoSidebarRight(props) {
-  const { propertyListings, near, radiusKm, userPoint } = props;
+  const { propertyListings, near, radiusKm, userPoint, activeId } = props;
 
   // With near-me on, "no results" is a real answer (the map still shows the search point and radius), not a load state.
   const isLoading = !propertyListings || (propertyListings.length === 0 && !near);
@@ -47,7 +47,7 @@ function DemoSidebarRight(props) {
 
       {/* Map Container */}
       <div className="flex-1 rounded-2xl overflow-hidden shadow-2xl">
-        <ImprovedRealEstateMap items={propertyListings} near={near} radiusKm={radiusKm} userPoint={userPoint} />
+        <ImprovedRealEstateMap items={propertyListings} near={near} radiusKm={radiusKm} userPoint={userPoint} activeId={activeId} />
       </div>
 
       {/* Info Footer */}
@@ -59,7 +59,7 @@ function DemoSidebarRight(props) {
             textAlign: "center",
           }}
         >
-          Click on markers to view property details
+          Point at a home to see where it is. Click a price to open it.
         </Typography>
       </div>
     </div>

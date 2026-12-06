@@ -1,5 +1,5 @@
 import { distanceLabel } from "src/app/main/zrootclient/shared-near/nearby";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Typography, IconButton, Button, Chip } from "@mui/material";
 import { FavoriteBorder, Favorite, NavigateBefore, NavigateNext } from "@mui/icons-material";
 import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
@@ -26,7 +26,7 @@ function locationLabel(lga, state, country) {
  * estatelistproperties model, no bookings-specific placeholders like
  * "duration"/"host" that don't exist on this schema).
  */
-function BookingCard({
+function BookingCardBase({
   id,
   slug,
   images = [],
@@ -42,7 +42,13 @@ function BookingCard({
   propertyStateName,
   propertyLgaName,
   distanceKm,
+  priceMode,
+  sqmArea,
+  propertyType,
+  createdAt,
+  onHover,
 }) {
+  const isNew = createdAt && Date.now() - new Date(createdAt).getTime() < 7 * 24 * 3600 * 1000;
   const location = locationLabel(propertyLgaName, propertyStateName, propertyCountryName);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -100,7 +106,11 @@ function BookingCard({
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 max-w-sm">
+    <div
+      className="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-2xl hover:-translate-y-2 transition duration-300"
+      onMouseEnter={() => onHover?.(id)}
+      onMouseLeave={() => onHover?.(null)}
+    >
       {/* Image Slider Section */}
       <div className="relative group">
         <div className="relative h-160 overflow-hidden">
@@ -116,17 +126,30 @@ function BookingCard({
             </div>
           )}
 
-          {/* Listing type badge */}
-          <Chip
-            label={propertyUseCase === "SALE" ? "For Sale" : "For Rent"}
-            size="small"
-            className="absolute top-3 left-3"
-            sx={{
-              backgroundColor: propertyUseCase === "SALE" ? "#2563eb" : "#ea580c",
-              color: "white",
-              fontWeight: 700,
-            }}
-          />
+          {/* Tags */}
+          <div className="absolute top-3 left-3 flex flex-wrap gap-6">
+            <Chip
+              label={propertyUseCase === "SALE" ? "For sale" : "For rent"}
+              size="small"
+              sx={{ backgroundColor: propertyUseCase === "SALE" ? "#2563eb" : "#ea580c", color: "white", fontWeight: 700 }}
+            />
+            {isNew && <Chip label="New" size="small" sx={{ backgroundColor: "#16a34a", color: "white", fontWeight: 700 }} />}
+            <Chip
+              label={priceMode === "FIXED" ? "Fixed price" : "Price negotiable"}
+              size="small"
+              data-testid="price-mode-tag"
+              sx={{ backgroundColor: "rgba(255,255,255,.92)", color: priceMode === "FIXED" ? "#166534" : "#374151", fontWeight: 700 }}
+            />
+          </div>
+
+          {/* Price on the photo */}
+          <div
+            className="absolute left-0 right-0 bottom-0 px-12 pt-24 pb-8"
+            style={{ background: "linear-gradient(0deg, rgba(0,0,0,.7), rgba(0,0,0,0))" }}
+          >
+            <span className="text-white font-extrabold text-20">₦{formatCurrency(price)}</span>
+            <span className="text-white/90 text-13 ml-4">{priceSuffix(propertyUseCase, leaseTerm)}</span>
+          </div>
 
           {/* Favorite Button */}
           <IconButton
@@ -184,17 +207,6 @@ function BookingCard({
 
       {/* Content Section */}
       <div className="p-10">
-        {/* Room summary */}
-        <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
-          {roomCount ? <span>🛏️ {roomCount} {roomCount === 1 ? "Bedroom" : "Bedrooms"}</span> : null}
-          {roomCount && sittingroomCount ? <span>•</span> : null}
-          {sittingroomCount ? (
-            <span>
-              🛋️ {sittingroomCount} Sitting {sittingroomCount === 1 ? "Room" : "Rooms"}
-            </span>
-          ) : null}
-        </div>
-
         {/* Title */}
         <Typography
           variant="h6"
@@ -218,26 +230,16 @@ function BookingCard({
           </span>
         )}
 
-        {/* Price and Rating Row */}
-        <div className="flex justify-between mb-4">
-          {/* Price */}
-          <div className="flex items-baseline gap-1">
-            <Typography variant="h6" className="font-bold text-[13px] text-gray-900">
-              NGN {formatCurrency(price)}
-            </Typography>
-            <Typography variant="body2" className="text-gray-600">
-              {priceSuffix(propertyUseCase, leaseTerm)}
-            </Typography>
-          </div>
-
-          {/* Rating — only shown once a listing actually has reviews */}
+        {/* Stats */}
+        <div className="flex flex-wrap items-center gap-x-16 gap-y-4 text-13 text-gray-700 mb-8">
+          {roomCount ? <span>🛏 {roomCount} {roomCount === 1 ? "bedroom" : "bedrooms"}</span> : null}
+          {sittingroomCount ? <span>🛋 {sittingroomCount} sitting {sittingroomCount === 1 ? "room" : "rooms"}</span> : null}
+          {sqmArea ? <span>📏 {sqmArea} m²</span> : null}
+          {propertyType === "LAND" ? <span>🌱 Land</span> : null}
           {reviewCount > 0 && (
-            <div className="flex items-center gap-2">
-              <div className="flex text-xs">{renderStars()}</div>
-              <Typography variant="body2" className="text-gray-600 text-sm">
-                ({reviewCount.toString().padStart(2, "0")})
-              </Typography>
-            </div>
+            <span className="flex items-center gap-4">
+              <span className="flex text-xs">{renderStars()}</span>({reviewCount})
+            </span>
           )}
         </div>
 
@@ -249,11 +251,12 @@ function BookingCard({
           fullWidth
           className="bg-orange-600 hover:bg-orange-800 text-white font-medium py-1.5 rounded-lg transition-colors duration-200"
         >
-          View Details
+          {priceMode === "FIXED" && propertyUseCase === "SALE" ? "View and pay" : "View home"}
         </Button>
       </div>
     </div>
   );
 }
 
+const BookingCard = memo(BookingCardBase);
 export default BookingCard;

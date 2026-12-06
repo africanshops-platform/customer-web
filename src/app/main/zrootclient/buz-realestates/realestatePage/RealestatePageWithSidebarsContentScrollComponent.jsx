@@ -46,6 +46,7 @@ function ActiveRealEstatePage() {
   });
 
   // Pagination state management
+  const [hoverId, setHoverId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(8);
 
@@ -219,6 +220,8 @@ function ActiveRealEstatePage() {
           itemsPerPage={itemsPerPage}
           onPageChange={handlePageChange}
           onItemsPerPageChange={handleItemsPerPageChange}
+          onHover={setHoverId}
+          nearOn={Boolean(nm.near)}
         />
         </DirectorySwitch>
       </div>
@@ -239,6 +242,7 @@ function ActiveRealEstatePage() {
       itemsPerPage,
       handlePageChange,
       handleItemsPerPageChange,
+      nm.near,
     ],
   );
 
@@ -251,8 +255,8 @@ function ActiveRealEstatePage() {
   // Memoize right sidebar content — property-location map, visible to
   // guests and logged-in users alike (mirrors bookings, no auth gate).
   const rightSidebarContentComponent = useMemo(
-    () => <DemoSidebarRight propertyListings={propertyListings} near={nm.near} radiusKm={nm.radiusKm} userPoint={nm.gps.position} />,
-    [propertyListings, nm.near, nm.radiusKm, nm.gps.position],
+    () => <DemoSidebarRight propertyListings={propertyListings} near={nm.near} radiusKm={nm.radiusKm} userPoint={nm.gps.position} activeId={hoverId} />,
+    [propertyListings, nm.near, nm.radiusKm, nm.gps.position, hoverId],
   );
 
   return (
