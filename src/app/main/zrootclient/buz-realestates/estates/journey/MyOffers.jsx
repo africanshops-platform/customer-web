@@ -8,6 +8,7 @@ import { naira } from '../estateLabels';
 import { ActionButton, fieldStyle } from '../home/SidePanel';
 import ClienttErrorPage from '../../../components/ClienttErrorPage';
 import JourneyNav from './JourneyNav';
+import StepPills from './StepPills';
 
 const STEPS = ['Sent', 'Seller reply', 'Accepted', 'Purchase'];
 /** Where an offer stands on the four steps, and which filter it belongs to (drawing 10: Needs me, Waiting, Done). */
@@ -21,24 +22,6 @@ const STAND = {
 };
 const FILTERS = [['all', 'All'], ['needs', 'Needs me'], ['waiting', 'Waiting'], ['done', 'Done']];
 const card = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 16, marginBottom: 12 };
-
-function Steps({ step, dead }) {
-	return (
-		<div className="flex items-center gap-8 mt-12" data-testid="offer-steps">
-			{STEPS.map((s, i) => (
-				<div key={s} className="flex items-center gap-8">
-					<span
-						className="text-12 font-bold rounded-full px-10 py-4"
-						style={{ background: !dead && i <= step ? '#0f2a4a' : '#e2e8f0', color: !dead && i <= step ? '#fff' : '#64748b' }}
-					>
-						{s}
-					</span>
-					{i < STEPS.length - 1 && <span style={{ color: '#cbd5e1' }}>›</span>}
-				</div>
-			))}
-		</div>
-	);
-}
 
 /** "The seller replied": a counter offer can be answered right here, without opening anything. */
 function CounterBanner({ offer }) {
@@ -120,7 +103,7 @@ function OfferCard({ offer, n }) {
 					</div>
 				</div>
 			</div>
-			<Steps step={stand.step} dead={stand.group === 'done'} />
+			<StepPills steps={STEPS} step={stand.step} dead={stand.group === 'done'} />
 			<div className="flex flex-wrap gap-8 mt-12">
 				{agreed && (
 					<Link to={`/realestate/property-acquisition/${offer.id}`} className="rounded-full px-16 py-8 text-14 font-bold" style={{ background: 'linear-gradient(135deg,#fb923c,#ea580c)', color: '#fff', textDecoration: 'none' }}>

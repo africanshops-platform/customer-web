@@ -1,7 +1,6 @@
 import { lazy } from "react";
-// import EstateOffersPage from "./real-estate-offers/EstateOffersPage";
 const InspectionSchedulesPage = lazy(
-  () => import("./real-estate-inspection-schedules/InspectionSchedulesPage"),
+  () => import("./estates/journey/MyViewings"),
 );
 
 const EstateOffersPage = lazy(() => import("./estates/journey/MyOffers"));

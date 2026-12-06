@@ -8,13 +8,13 @@ const FIRST_HOUR = 9;
 const LAST_HOUR = 16; // the last viewing starts at 4 PM
 const hour12 = (h) => `${h % 12 === 0 ? 12 : h % 12}:00 ${h < 12 ? 'AM' : 'PM'}`;
 /** One-hour viewing slots, labelled the way the company's calendar stores them, e.g. "10:00 AM - 11:00 AM". */
-const SLOTS = Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, i) => {
+export const SLOTS = Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, i) => {
 	const h = FIRST_HOUR + i;
 	return { hour: h, start: hour12(h), value: `${hour12(h)} - ${hour12(h + 1)}` };
 });
 
 /** Today and the next thirteen days as { iso, label } (local dates, so a Lagos evening is never "tomorrow" in UTC). */
-function nextDays() {
+export function nextDays() {
 	return Array.from({ length: 14 }, (_, i) => {
 		const d = new Date();
 		d.setDate(d.getDate() + i);
@@ -23,9 +23,9 @@ function nextDays() {
 	});
 }
 
-const ACTIVE = ['PENDING', 'CONFIRMED'];
-const dayOf = (v) => String(v).slice(0, 10); // the stored date is midnight UTC, so its first ten characters are the day
-const pretty = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const ACTIVE = ['PENDING', 'CONFIRMED', 'RESCHEDULED'];
+export const dayOf = (v) => String(v).slice(0, 10); // the stored date is midnight UTC, so its first ten characters are the day
+export const pretty = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
 /** Drawing screen 8, left panel: pick a day, pick a free hour, leave a phone number, request the viewing. */
 export default function ViewingPanel({ open, onClose, listing, fixedPrice }) {
