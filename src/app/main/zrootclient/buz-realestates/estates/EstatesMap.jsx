@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from 'react';
-import { MapContainer, Marker, useMap } from 'react-leaflet';
+import { MapContainer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MapTiles } from '../../shared-near/defaultMap';
+import { MapTiles, pinIcon } from '../../shared-near/defaultMap';
 import { NearbyOverlays } from '../../shared-near/NearbyMapLayers';
 
 function numberedPin(n, active) {
@@ -14,11 +14,11 @@ function numberedPin(n, active) {
 	});
 }
 
-function Fit({ points }) {
+function Fit({ points, maxZoom }) {
 	const map = useMap();
 	useEffect(() => {
-		if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [50, 50], maxZoom: 14 });
-	}, [points, map]);
+		if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [50, 50], maxZoom });
+	}, [points, map, maxZoom]);
 	return null;
 }
 
@@ -26,7 +26,7 @@ function Fit({ points }) {
  * launch-75: the map of the approved drawings: numbered pins that match the numbers on the cards beside it, and an
  * "On this screen" list under it. items: [{ id, lat, lng, name }] in card order.
  */
-export default function EstatesMap({ items, activeId, near, radiusKm, userPoint, title = 'On this screen', footer }) {
+export default function EstatesMap({ items, activeId, near, radiusKm, userPoint, title = 'On this screen', footer, detail }) {
 	const placed = useMemo(
 		() => items.map((it, i) => ({ ...it, n: i + 1 })).filter((it) => Number.isFinite(it.lat) && Number.isFinite(it.lng)),
 		[items]
@@ -37,19 +37,29 @@ export default function EstatesMap({ items, activeId, near, radiusKm, userPoint,
 		return p;
 	}, [placed, near]);
 
+	let minHeight = 240;
+	if (detail) minHeight = 320;
+	else if (footer) minHeight = 200;
+
 	return (
 		<div className="flex flex-col p-12" style={{ background: '#f3f4f6', height: 'calc(100vh - 72px)', overflowY: 'auto' }} data-testid="estates-map">
-			<div className="flex-1 rounded-2xl overflow-hidden shadow-lg" style={{ minHeight: footer ? 200 : 240 }}>
+			<div className="flex-1 rounded-2xl overflow-hidden shadow-lg" style={{ minHeight }}>
 				<MapContainer center={[9.0765, 7.3986]} zoom={6} scrollWheelZoom className="w-full h-full">
 					<MapTiles />
-					<Fit points={points} />
+					<Fit points={points} maxZoom={detail ? 16 : 14} />
 					<NearbyOverlays near={near} radiusKm={radiusKm} userPoint={userPoint} />
-					{placed.map((it) => (
+					{placed.map((it) => detail ? (
+						<Marker key={it.id} position={[it.lat, it.lng]} icon={pinIcon('🏠')}>
+							<Popup>
+								<div className="font-bold">{it.name}</div>
+							</Popup>
+						</Marker>
+					) : (
 						<Marker key={it.id} position={[it.lat, it.lng]} icon={numberedPin(it.n, activeId === it.id)} zIndexOffset={activeId === it.id ? 1000 : 0} />
 					))}
 				</MapContainer>
 			</div>
-			<div className="mt-12 rounded-xl bg-white p-12 shadow-md" style={{ maxHeight: 150, overflowY: 'auto' }}>
+			{!detail && <div className="mt-12 rounded-xl bg-white p-12 shadow-md" style={{ maxHeight: 150, overflowY: 'auto' }}>
 				<div className="font-bold text-15 mb-4">{title}</div>
 				{items.length === 0 && <div className="text-13" style={{ color: '#64748b' }}>Nothing to show yet.</div>}
 				{items.map((it, i) => (
@@ -60,7 +70,7 @@ export default function EstatesMap({ items, activeId, near, radiusKm, userPoint,
 						<span className="truncate">{it.name}</span>
 					</div>
 				))}
-			</div>
+			</div>}
 			{footer}
 		</div>
 	);

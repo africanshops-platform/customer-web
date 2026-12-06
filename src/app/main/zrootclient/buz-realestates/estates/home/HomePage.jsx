@@ -65,7 +65,7 @@ function HomeContent() {
 	const fixed = listing.priceMode === 'FIXED';
 	const lat = parseFloat(listing.latitude);
 	const lng = parseFloat(listing.longitude);
-	const items = Number.isFinite(lat) && Number.isFinite(lng) ? [{ id: listing.id, name: `This home: ${listing.title} (area)`, lat, lng }] : [];
+	const items = Number.isFinite(lat) && Number.isFinite(lng) ? [{ id: listing.id, name: listing.title, lat, lng }] : [];
 
 	const left = (
 		<div data-testid="home-nav">
@@ -84,12 +84,15 @@ function HomeContent() {
 			right={
 				<EstatesMap
 					items={items}
+					detail
 					title="On this screen"
 					footer={
 						<>
-							<div className="text-12 mt-8" style={{ color: '#64748b' }}>
+							{items.length === 0 && (
+<div className="text-12 mt-8" style={{ color: '#64748b' }}>
 								Areas only for standalone homes.
 							</div>
+)}
 							<PricePanel listing={listing} company={company} onChat={() => setChatOpen(true)} />
 							<div style={{ height: 56 }} aria-hidden />
 						</>
@@ -125,7 +128,7 @@ function HomeContent() {
 					{listing.title}
 				</h1>
 				<div className="text-15" style={{ color: '#64748b' }}>
-					📍 {area(listing) || 'Area shown on the map'} · area only
+					📍 {area(listing) || 'Area shown on the map'}{items.length === 0 && ' · area only'}
 				</div>
 			</div>
 
