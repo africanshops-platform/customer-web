@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { selectUser } from 'src/app/auth/user/store/userSlice';
 import { useCreateInspectionSchedule, useGetMyInspectionSchedules, useViewingAvailability } from 'app/configs/data/server-calls/auth/userapp/a_estates/useInspectionScheduleRepo';
-import SidePanel, { chipStyle, fieldStyle, primaryButton } from './SidePanel';
+import SidePanel, { ActionButton, chipStyle, fieldStyle } from './SidePanel';
 
 const FIRST_HOUR = 9;
 const LAST_HOUR = 16; // the last viewing starts at 4 PM
@@ -97,9 +97,9 @@ export default function ViewingPanel({ open, onClose, listing, fixedPrice }) {
 			)}
 			<input aria-label="Contact phone" placeholder="Contact phone" value={phone} onChange={(e) => setPhone(e.target.value)} style={fieldStyle} />
 			<textarea aria-label="Notes" placeholder="Anything the agent should know? (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} style={fieldStyle} />
-			<button type="button" disabled={!ready || create.isLoading} onClick={submit} style={{ ...primaryButton(!ready || create.isLoading) }}>
-				{create.isLoading ? 'Sending...' : 'Request this viewing'}
-			</button>
+			<ActionButton pending={create.isLoading} disabled={!ready} onClick={submit}>
+				Request this viewing
+			</ActionButton>
 		</SidePanel>
 	);
 }

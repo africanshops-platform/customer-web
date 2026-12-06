@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { setSessionRedirectUrl } from '@fuse/core/FuseAuthorization/sessionRedirectUrl';
 import { selectUser, selectIsUserGuest } from 'src/app/auth/user/store/userSlice';
 import { useMyEstateInterests, useRegisterEstateInterest } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
+import { ActionButton } from './home/SidePanel';
 
 const field = { width: '100%', border: '1px solid #e2e8f0', borderRadius: 12, padding: '10px 12px', fontSize: 14, background: '#fff', marginTop: 8 };
 
@@ -51,7 +52,6 @@ export default function InterestPanel({ estate }) {
 
 	let buttonLabel = 'I am interested';
 	if (guest) buttonLabel = 'Sign in to register interest';
-	else if (register.isLoading) buttonLabel = 'Sending...';
 
 	return (
 		<div className="mt-12 rounded-xl bg-white p-14 shadow-md" data-testid="estate-interest" style={{ flex: 'none' }}>
@@ -83,15 +83,9 @@ export default function InterestPanel({ estate }) {
 							{error}
 						</div>
 					)}
-					<button
-						type="button"
-						onClick={submit}
-						disabled={register.isLoading}
-						className="w-full mt-12 py-10 rounded-full text-15 font-bold text-white"
-						style={{ background: 'linear-gradient(135deg,#fb923c,#ea580c)', opacity: register.isLoading ? 0.7 : 1 }}
-					>
+					<ActionButton pending={register.isLoading} onClick={submit}>
 						{buttonLabel}
-					</button>
+					</ActionButton>
 				</>
 			)}
 		</div>

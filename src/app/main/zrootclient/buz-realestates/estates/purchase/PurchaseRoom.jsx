@@ -4,10 +4,11 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { selectUser } from 'src/app/auth/user/store/userSlice';
 import Resizer from 'app/utils/Resizer';
 import { useAcquisitionQuote, useMyPurchase, useSendPayment, useSubmitPaymentProof } from 'app/configs/data/server-calls/auth/userapp/a_estates/usePropertyAcquisitionRepo';
+import PageSkeleton from 'app/shared-components/loading/PageSkeleton';
 import EstatesShell from '../EstatesShell';
 import EstatesMap from '../EstatesMap';
 import { naira } from '../estateLabels';
-import { fieldStyle, primaryButton } from '../home/SidePanel';
+import { ActionButton, fieldStyle } from '../home/SidePanel';
 import ClienttErrorPage from '../../../components/ClienttErrorPage';
 
 const STEPS = ['Accepted', 'Documents', 'Transfer', 'We confirm', 'Agreements', 'Handover'];
@@ -185,9 +186,9 @@ function PayForm({ quote, offerId, onDocsReady, plan, payNow }) {
 						{error}
 					</div>
 				)}
-				<button type="button" disabled={!ready || busy} onClick={send} style={primaryButton(!ready || busy)}>
-					{busy ? 'Sending...' : 'Send for confirmation'}
-				</button>
+				<ActionButton pending={busy} disabled={!ready} onClick={send}>
+					Send for confirmation
+				</ActionButton>
 			</div>
 		</>
 	);
@@ -257,9 +258,9 @@ function PlanCard({ purchase, account }) {
 					<input aria-label="Next payment date" type="date" max={today()} value={sent.date} onChange={(e) => setSent({ ...sent, date: e.target.value })} style={fieldStyle} />
 					<input aria-label="Next payment bank reference" placeholder="Bank reference" value={sent.ref} onChange={(e) => setSent({ ...sent, ref: e.target.value })} style={fieldStyle} />
 					<FilePick label="Upload your receipt" file={receipt} onPick={setReceipt} testId="plan-receipt" />
-					<button type="button" disabled={!receipt || !sent.ref.trim() || busy} onClick={pay} style={primaryButton(!receipt || !sent.ref.trim() || busy)}>
-						{busy ? 'Sending...' : 'Send this payment'}
-					</button>
+					<ActionButton pending={busy} disabled={!receipt || !sent.ref.trim()} onClick={pay}>
+						Send this payment
+					</ActionButton>
 				</div>
 			)}
 		</div>
@@ -421,7 +422,7 @@ export default function PurchaseRoom() {
 
 	let body;
 	if (quoteQuery.isLoading || (quote && purchaseQuery.isLoading)) {
-		body = <div className="p-32 text-15">Loading your purchase...</div>;
+		body = <PageSkeleton title="Loading your purchase" body="form" />;
 	} else if (!quote) {
 		body = (
 			<div data-testid="purchase-unavailable">

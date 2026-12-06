@@ -1,4 +1,5 @@
 import { Drawer } from '@mui/material';
+import PendingButton from 'app/shared-components/loading/PendingButton';
 
 /** The short side panel of drawing screen 8: one decision at a time, over the property page. */
 export default function SidePanel({ open, onClose, title, children }) {
@@ -38,3 +39,26 @@ export const primaryButton = (busy) => ({
 	marginTop: 16,
 	opacity: busy ? 0.7 : 1
 });
+
+/** The orange action button of every estate panel. While the request runs it shows the platform's small spinner (PendingButton) and cannot be pressed twice. */
+export function ActionButton({ pending, pendingLabel = 'Sending', disabled, onClick, children }) {
+	return (
+		<PendingButton
+			variant="contained"
+			pending={pending}
+			pendingLabel={pendingLabel}
+			disabled={disabled}
+			onClick={onClick}
+			sx={{
+				...primaryButton(false),
+				textTransform: 'none',
+				fontSize: 15,
+				'&:hover': { background: 'linear-gradient(135deg,#fb923c,#ea580c)' },
+				'&.Mui-disabled': { color: '#fff', opacity: 0.6 },
+				'& .MuiButton-startIcon span': { borderColor: 'rgba(255,255,255,0.4)', borderTopColor: '#fff' }
+			}}
+		>
+			{children}
+		</PendingButton>
+	);
+}

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { selectUser } from 'src/app/auth/user/store/userSlice';
 import { useCreatePropertyOffer, useUploadOfferAttachment } from 'app/configs/data/server-calls/auth/userapp/a_estates/useOffersRepo';
 import { naira } from '../estateLabels';
-import SidePanel, { chipStyle, fieldStyle, primaryButton } from './SidePanel';
+import SidePanel, { ActionButton, chipStyle, fieldStyle } from './SidePanel';
 
 const STEPS = [
 	{ label: '−10%', factor: 0.9 },
@@ -100,9 +100,9 @@ export default function OfferPanel({ open, onClose, listing }) {
 					)}
 				</div>
 			)}
-			<button type="button" disabled={!ready || create.isLoading} onClick={submit} style={primaryButton(!ready || create.isLoading)}>
-				{create.isLoading ? 'Sending...' : 'Send offer'}
-			</button>
+			<ActionButton pending={create.isLoading} disabled={!ready} onClick={submit}>
+				Send offer
+			</ActionButton>
 		</SidePanel>
 	);
 }
