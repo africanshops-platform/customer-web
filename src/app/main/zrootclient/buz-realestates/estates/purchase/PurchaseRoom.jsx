@@ -12,9 +12,9 @@ import { ActionButton, fieldStyle } from '../home/SidePanel';
 import ClienttErrorPage from '../../../components/ClienttErrorPage';
 import JourneyNav from '../journey/JourneyNav';
 
-const STEPS = ['Accepted', 'Documents', 'Transfer', 'We confirm', 'Agreements', 'Handover'];
+export const STEPS = ['Accepted', 'Documents', 'Transfer', 'We confirm', 'Agreements', 'Handover'];
 /** Where a purchase stands on the stepper, by its status. No purchase yet = the buyer is at the Transfer step. */
-const STEP_OF = {
+export const STEP_OF = {
 	PENDING_PAYMENT_VERIFICATION: 3,
 	PAYMENT_VERIFIED: 4,
 	PENDING_DOCUMENT_REVIEW: 4,

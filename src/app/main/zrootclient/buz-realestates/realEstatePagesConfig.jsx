@@ -4,6 +4,7 @@ const InspectionSchedulesPage = lazy(
 );
 
 const EstateOffersPage = lazy(() => import("./estates/journey/MyOffers"));
+const PurchasesPage = lazy(() => import("./estates/journey/MyPurchases"));
 const SavedHomesPage = lazy(() => import("./estates/journey/SavedHomes"));
 
 const PropertyAcquisitionPage = lazy(
@@ -45,6 +46,11 @@ const userRealEstatePagesConfig = {
     {
       path: "realestate/my-offers",
       element: <EstateOffersPage />, // (Done => Msvs)
+    },
+
+    {
+      path: "realestate/my-purchases",
+      element: <PurchasesPage />, // The buyer's purchases (journey nav "Purchases")
     },
 
     {

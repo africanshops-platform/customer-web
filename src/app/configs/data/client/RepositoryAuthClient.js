@@ -715,6 +715,7 @@ export const updateOfferBidApi = (offerId, formData) => {
 };
 
 /** *Saved homes (favorites) and alerts (saved searches, followed estates) */
+export const getMyAcquisitionsApi = () => AuthApi().get(API_ENDPOINTS.MY_ACQUISITIONS, { params: { limit: 50, offset: 0 } });
 export const getMyFavoritesApi = () => AuthApi().get(API_ENDPOINTS.PROPERTY_FAVORITES);
 export const addFavoriteApi = (propertyId) => AuthApi().post(`${API_ENDPOINTS.PROPERTY_FAVORITES}/${propertyId}`);
 export const removeFavoriteApi = (propertyId) => AuthApi().delete(`${API_ENDPOINTS.PROPERTY_FAVORITES}/${propertyId}`);

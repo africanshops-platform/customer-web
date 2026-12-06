@@ -2,6 +2,7 @@ import {
 	addFavoriteApi,
 	createAlertApi,
 	deleteAlertApi,
+	getMyAcquisitionsApi,
 	getMyAlertsApi,
 	getMyFavoritesApi,
 	markAlertSeenApi,
@@ -27,6 +28,11 @@ export function useToggleFavorite() {
 		},
 		onError: (e) => say(e, 'Could not update your saved homes')
 	});
+}
+
+/** Every home the buyer has started to buy, newest first. */
+export function useMyAcquisitions() {
+	return useQuery(['__myAcquisitions'], getMyAcquisitionsApi, { staleTime: 30000 });
 }
 
 export function useMyAlerts(enabled = true) {
