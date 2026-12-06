@@ -8,6 +8,7 @@ import EstatesShell from '../EstatesShell';
 import EstatesMap from '../EstatesMap';
 import { naira } from '../estateLabels';
 import { fieldStyle, primaryButton } from '../home/SidePanel';
+import ClienttErrorPage from '../../../components/ClienttErrorPage';
 
 const STEPS = ['Accepted', 'Documents', 'Transfer', 'We confirm', 'Agreements', 'Handover'];
 /** Where a purchase stands on the stepper, by its status. No purchase yet = the buyer is at the Transfer step. */
@@ -423,11 +424,12 @@ export default function PurchaseRoom() {
 		body = <div className="p-32 text-15">Loading your purchase...</div>;
 	} else if (!quote) {
 		body = (
-			<div className="p-32" data-testid="purchase-unavailable">
-				<div className="text-20 font-bold">{quoteQuery.error?.response?.data?.message || 'This purchase is not available'}</div>
-				<button type="button" onClick={() => navigate(-1)} style={{ color: '#ea580c' }}>
-					‹ Back
-				</button>
+			<div data-testid="purchase-unavailable">
+				<ClienttErrorPage
+					message={quoteQuery.error?.response?.data?.message || 'This purchase is not available'}
+					onBack={() => navigate(-1)}
+					onRetry={() => quoteQuery.refetch()}
+				/>
 			</div>
 		);
 	} else {
