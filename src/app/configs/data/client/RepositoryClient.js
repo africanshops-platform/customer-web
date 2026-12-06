@@ -325,6 +325,8 @@ export const getAllAmenitiesApi = () => {
  * ESTATES-PROPERTIES ROUTES LISTED BELOW STARTS
  ===================================================================================================== */
 /** launch-75 Estates: approved estates only, public, whitelisted fields (never title documents). */
+/** launch-75: the companies with public homes, nearest first when a point is given. */
+export const getListingMerchantsApi = (params = {}) => Api().get('/estate-properties/merchants', { params });
 export const getEstatesApi = (filters = {}) => {
 	const queryString = serializeQuery(filters);
 	return Api().get(queryString ? `/real-estate/estates?${queryString}` : '/real-estate/estates');

@@ -6,7 +6,7 @@ import { pickRegionCenter } from 'src/app/main/zrootclient/shared-near/regionCen
 import { naira } from '../estateLabels';
 
 export const MAX_PRICE = 1000000000;
-export const EMPTY_FORM = { keyword: '', propertyUseCase: '', country: '', state: '', lga: '', district: '', priceRange: [0, MAX_PRICE], roomCount: '', sittingroomCount: '', propertyType: '', inEstate: false };
+export const EMPTY_FORM = { keyword: '', propertyUseCase: '', country: '', state: '', lga: '', district: '', priceRange: [0, MAX_PRICE], roomCount: '', sittingroomCount: '', propertyType: '', inEstate: false, locationLabel: '', sort: '' };
 
 const field = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '10px 12px', width: '100%', fontSize: 14 };
 const heading = { fontSize: 11, letterSpacing: '.06em', color: '#64748b', fontWeight: 700, margin: '16px 0 6px' };
@@ -71,6 +71,12 @@ export default function FindAHome({ form, setForm, onRegionCenter, matches }) {
 	useEffect(() => {
 		regionRef.current?.(pickRegionCenter({ district: form.district, lga: form.lga, state: form.state, country: form.country }, { districts, lgas, states, countries: COUNTRIES?.data?.countries || [] }));
 	}, [form.district, form.lga, form.state, form.country, districts, lgas, states, COUNTRIES]);
+	// the chip above the list names the most specific place chosen, not its id
+	useEffect(() => {
+		const nameOf = (list, id) => list.find((x) => x.id === id)?.name;
+		const label = (form.district && nameOf(districts, form.district)) || (form.lga && nameOf(lgas, form.lga)) || (form.state && nameOf(states, form.state)) || (form.country && nameOf(COUNTRIES?.data?.countries || [], form.country)) || '';
+		setForm((f) => (f.locationLabel === label ? f : { ...f, locationLabel: label }));
+	}, [form.district, form.lga, form.state, form.country, districts, lgas, states, COUNTRIES, setForm]);
 
 	const options = (list) => list.map((x) => <option key={x.id} value={x.id}>{x.name}</option>);
 	const [lo, hi] = form.priceRange;

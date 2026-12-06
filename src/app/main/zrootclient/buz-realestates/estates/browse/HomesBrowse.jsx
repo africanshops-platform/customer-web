@@ -7,6 +7,8 @@ import EmptyState from 'app/shared-components/empty/EmptyState';
 import { PageSkeleton } from 'src/app/shared-components/loading';
 import ClienttErrorPage from '../../../components/ClienttErrorPage';
 import ServiceStatusLandingPage from '../../../aapp-settings-from-admin/ServiceStatusLandingPage';
+import MerchantsPanel from './MerchantsPanel';
+import { useListingMerchants } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
 import DirectorySwitch from '../../../shared-directory/DirectorySwitch';
 import NearMeBar from '../../../shared-near/NearMeBar';
 import useNearMe from '../../../shared-near/useNearMe';
@@ -83,7 +85,7 @@ function FilterChips({ form, setForm }) {
 	if (form.sittingroomCount) chips.push(['sit', `${form.sittingroomCount}+ sitting rooms`, { sittingroomCount: '' }]);
 	if (form.propertyType) chips.push(['type', form.propertyType === 'LAND' ? 'Land' : 'Building', { propertyType: '' }]);
 	if (form.inEstate) chips.push(['estate', 'In an estate', { inEstate: false }]);
-	if (form.state || form.country) chips.push(['loc', 'Chosen area', { country: '', state: '', lga: '', district: '' }]);
+	if (form.state || form.country) chips.push(['loc', `📍 ${form.locationLabel || 'Chosen area'}`, { country: '', state: '', lga: '', district: '' }]);
 	if (!chips.length) return null;
 	return (
 		<div className="flex flex-wrap gap-8 mb-12" data-testid="filter-chips">
@@ -114,6 +116,7 @@ function ActiveBrowse() {
 	const [hoverId, setHoverId] = useState(null);
 	const nm = useNearMe();
 
+	const merchantsQ = useListingMerchants(nm.nearParams || {}); // the Merchants badge; the panel asks again with its own search words
 	const query = useMemo(() => ({ ...filters, ...(nm.nearParams || {}) }), [filters, nm.nearParams]);
 	const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteEstateProperties(query, PAGE_SIZE);
 	const homes = useMemo(() => (data?.pages || []).flatMap((p) => p?.data?.propertyListings || []), [data]);
@@ -135,6 +138,7 @@ function ActiveBrowse() {
 			if (f.sittingroomCount) next.sittingroomCount = f.sittingroomCount;
 			if (f.propertyType) next.propertyType = f.propertyType;
 			if (f.inEstate) next.inEstate = true;
+			if (f.sort) next.sort = f.sort;
 			setFilters(next);
 		}, f.keyword ? 500 : 0);
 		return () => clearTimeout(t);
@@ -173,10 +177,20 @@ function ActiveBrowse() {
 			<div className="rounded-2xl mb-12" style={{ background: '#fff7ed', border: '1px solid #fed7aa' }}>
 				<NearMeBar near={nm.near} radiusKm={nm.radiusKm} status={nm.gps.status} total={total} isLoading={isLoading} onUseMyLocation={nm.useMyLocation} onPickPlace={nm.pickPlace} onRadius={nm.changeRadius} onClear={nm.clear} />
 			</div>
-			<DirectorySwitch itemsLabel="Listings">
+			<DirectorySwitch itemsLabel="Listings" shopsCount={merchantsQ.data?.data?.total} shopsPanel={({ words, setWords }) => <MerchantsPanel words={words} onFind={setWords} nearParams={nm.nearParams} />}>
 				<div className="flex flex-wrap items-center justify-between gap-8 my-12">
 					<div className="text-20 font-extrabold" data-testid="homes-count">{isLoading ? 'Finding homes' : `${total} ${total === 1 ? 'home' : 'homes'}${nm.near ? ' near you' : ''}`}</div>
-					<AlertButton filters={filters} />
+					<div className="flex items-center gap-8">
+						<label className="text-13 font-bold" style={{ color: '#475569' }}>
+							Sort:{' '}
+							<select aria-label="Sort" data-testid="sort" value={form.sort} onChange={(e) => setForm((f) => ({ ...f, sort: e.target.value }))} className="rounded-full px-10 py-4 font-bold" style={{ background: '#fff', border: '1px solid #e2e8f0', color: '#0f2a4a' }}>
+								<option value="">Newest</option>
+								<option value="price_asc">Price: low to high</option>
+								<option value="price_desc">Price: high to low</option>
+							</select>
+						</label>
+						<AlertButton filters={filters} />
+					</div>
 				</div>
 				<FilterChips form={form} setForm={setForm} />
 				{body}

@@ -7,10 +7,11 @@ import { MarketTile, ShopTile } from './Cards';
 import './directory.css';
 
 /**
+ * `shopsPanel({ words, setWords })` lets a service draw its own Merchants side (real estate shows only companies with homes); `shopsCount` is its badge.
  * The Items | Shops | Markets switch above a service's list (reg-109). `children` is the list itself; the other two
  * sides search the public directory by name. The side and the typed name are kept in the address (?view=shops&find=mama), so reload and Back return to them.
  */
-function DirectorySwitch({ itemsLabel = 'Listings', markets = false, children }) {
+function DirectorySwitch({ itemsLabel = 'Listings', markets = false, shopsPanel = null, shopsCount, children }) {
 	const [params, setParams] = useSearchParams();
 	const view = params.get('view') || 'items';
 	const words = params.get('find') || '';
@@ -21,14 +22,14 @@ function DirectorySwitch({ itemsLabel = 'Listings', markets = false, children })
 		setParams(next, { replace: true });
 	};
 	const q = words.trim();
-	const shops = usePagedDirectory('shops', searchShopsApi, 'shops', { q }, { enabled: view === 'shops' });
+	const shops = usePagedDirectory('shops', searchShopsApi, 'shops', { q }, { enabled: view === 'shops' && !shopsPanel });
 	const found = usePagedDirectory('markets', searchMarketsApi, 'markets', { q }, { enabled: view === 'markets' });
 	const active = view === 'markets' ? found : shops;
 	const list = active.items;
 
 	const options = [
 		{ key: 'items', label: itemsLabel },
-		{ key: 'shops', label: '🏬 Merchants', count: shops.total },
+		{ key: 'shops', label: '🏬 Merchants', count: shopsPanel ? shopsCount : shops.total },
 		...(markets ? [{ key: 'markets', label: '🏪 Markets', count: found.total }] : [])
 	];
 	const choose = (key) => {
@@ -46,6 +47,8 @@ function DirectorySwitch({ itemsLabel = 'Listings', markets = false, children })
 			</div>
 			{view === 'items' ? (
 				children
+			) : view === 'shops' && shopsPanel ? (
+				shopsPanel({ words, setWords })
 			) : (
 				<div className="afd-panel">
 					<input value={words} onChange={(e) => setWords(e.target.value)} placeholder={`🔎 Find a ${view === 'markets' ? 'market' : 'merchant'} by name`} aria-label="Find by name" />

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from 'react-query';
-import { getEstateApi, getEstatesApi } from 'app/configs/data/client/RepositoryClient';
+import { getEstateApi, getEstatesApi, getListingMerchantsApi } from 'app/configs/data/client/RepositoryClient';
 import { getMyEstateInterestsApi, registerEstateInterestApi } from 'app/configs/data/client/RepositoryAuthClient';
 
 /** launch-75: the public estates directory. */
@@ -21,4 +21,9 @@ export function useRegisterEstateInterest(slug) {
 /** launch-75: the signed-in buyer's own registrations. */
 export function useMyEstateInterests(enabled = true) {
 	return useQuery('__my_estate_interests', getMyEstateInterestsApi, { enabled, staleTime: 20000, retry: false });
+}
+
+/** launch-75: real-estate merchants (companies with public homes), with home counts, verified badge and distance when near-me is on. */
+export function useListingMerchants(params = {}) {
+	return useQuery(['__listing_merchants', params], () => getListingMerchantsApi(params), { keepPreviousData: true, staleTime: 30000 });
 }
