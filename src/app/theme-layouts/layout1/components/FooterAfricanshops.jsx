@@ -16,7 +16,7 @@ const columns = [
     { name: "Marketplace", link: "/marketplace/shop" },
     { name: "Hotels & apartments", link: "/bookings/listings" },
     { name: "Food & dining", link: "/foodmarts/listings" },
-    { name: "Real estate", link: "/realestate/listings" },
+    { name: "Real estate", link: "/realestate" },
     { name: "Engineering", link: "/engineering/find-shops" },
   ] },
   { title: "Company", links: companyLinks },

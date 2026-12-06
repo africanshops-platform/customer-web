@@ -36,6 +36,7 @@ import FoodMartSingleMenuWithContentScrollPage from "../main/zrootclient/buz-foo
 import SingleProductWithContentScrollPage from "../main/zrootclient/buz-marketplace/shops/singleProductPage/SingleProductWithContentScrollPage";
 import MarketplaceProductsByCatWithContentScrollPage from "../main/zrootclient/buz-marketplace/shops/marketplaceProductsByCat/MarketplaceProductsByCatWithContentScrollPage";
 import StorePage, { StoreRedirect } from "../main/zrootclient/buz-marketplace/shops/storePage/StorePage";
+import DiscoverPage from "../main/zrootclient/buz-realestates/estates/DiscoverPage";
 import HomesBrowse from "../main/zrootclient/buz-realestates/estates/browse/HomesBrowse";
 import HomePage from "../main/zrootclient/buz-realestates/estates/home/HomePage";
 import EstatesPage from "../main/zrootclient/buz-realestates/estates/EstatesPage";
@@ -420,6 +421,21 @@ const routes = [
    * REAL-ESTATE activities starts
    * ##############################################################
    */
+  {
+    path: "/realestate",
+    settings: {
+      layout: {
+        config: {
+          navbar: { display: false },
+          toolbar: { display: true },
+          footer: { display: false },
+          leftSidePanel: { display: false },
+          rightSidePanel: { display: false },
+        },
+      },
+    },
+    element: <DiscoverPage />,
+  },
   {
     path: "/realestate/listings",
     settings: {

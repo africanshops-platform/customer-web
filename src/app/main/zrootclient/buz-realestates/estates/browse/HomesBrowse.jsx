@@ -27,7 +27,7 @@ function tagOf(home) {
 	return { text: home.propertyUseCase === 'RENT' ? 'For rent' : 'For sale', bg: '#fff', color: '#0f2a4a' };
 }
 
-function HomeCard({ home, n, onHover }) {
+export function HomeCard({ home, n, onHover }) {
 	const tag = tagOf(home);
 	const photo = home.listingImages?.[0]?.url;
 	return (
@@ -101,8 +101,16 @@ function ActiveBrowse() {
 	// ?shop= opens the list on one company's homes (from "More from this company" on a home); ?company= is only its name for the banner
 	const shopId = homeSearch.get('shop');
 	const companyName = homeSearch.get('company');
-	const [form, setForm] = useState(() => ({ ...EMPTY_FORM, keyword: homeSearch.get('q') || '' }));
-	const [filters, setFilters] = useState(() => ({ ...(homeSearch.get('q') ? { title: homeSearch.get('q') } : {}), ...(shopId ? { shop: shopId } : {}) }));
+	// the Discover page sends its search here as ?use= (SALE or RENT), ?type= (BUILDING or LAND), ?max= (a price) and ?q= (a word)
+	const [form, setForm] = useState(() => ({
+		...EMPTY_FORM,
+		keyword: homeSearch.get('q') || '',
+		propertyUseCase: ['SALE', 'RENT'].includes(homeSearch.get('use')) ? homeSearch.get('use') : '',
+		propertyType: ['BUILDING', 'LAND'].includes(homeSearch.get('type')) ? homeSearch.get('type') : '',
+		priceRange: [0, Number(homeSearch.get('max')) > 0 ? Number(homeSearch.get('max')) : MAX_PRICE],
+		inEstate: homeSearch.get('estate') === '1'
+	}));
+	const [filters, setFilters] = useState({});
 	const [hoverId, setHoverId] = useState(null);
 	const nm = useNearMe();
 
