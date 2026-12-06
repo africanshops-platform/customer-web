@@ -10,3 +10,10 @@ export const cheapest = (e) => {
 	const prices = (e.unitTypes || []).map((u) => Number(u.priceFrom)).filter((p) => p > 0);
 	return prices.length ? Math.min(...prices) : null;
 };
+
+/** A short, readable address word for a company: "Kano Nassarawa GRA Properties" becomes kano-nassarawa-gra-properties. */
+export const companySlug = (name = '') =>
+	String(name).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+/** The address of a company's homes page. */
+export const companyLink = (name) => `/realestate/listings?company=${companySlug(name)}`;

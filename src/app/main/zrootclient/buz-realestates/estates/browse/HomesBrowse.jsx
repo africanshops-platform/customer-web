@@ -8,6 +8,8 @@ import { PageSkeleton } from 'src/app/shared-components/loading';
 import ClienttErrorPage from '../../../components/ClienttErrorPage';
 import ServiceStatusLandingPage from '../../../aapp-settings-from-admin/ServiceStatusLandingPage';
 import MerchantsPanel from './MerchantsPanel';
+import { EstateCard } from '../EstatesPage';
+import { useGetEstates } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
 import EstatesLoadingShell from '../EstatesLoadingShell';
 import { useListingMerchants } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
 import DirectorySwitch from '../../../shared-directory/DirectorySwitch';
@@ -18,7 +20,7 @@ import FindAHome, { FILTER_PARAMS, formFromParams, formToParams, HOME_TYPES, MAX
 import EstatesShell from '../EstatesShell';
 import EstatesMap, { homeMapItem } from '../EstatesMap';
 import SaveHeart from '../SaveHeart';
-import { naira } from '../estateLabels';
+import { naira, companySlug } from '../estateLabels';
 
 const DAY = 24 * 3600 * 1000;
 const area = (l) => [l.propertyLgaName, l.propertyStateName].filter(Boolean).join(', ');
@@ -99,11 +101,33 @@ function FilterChips({ form, setForm }) {
 	);
 }
 
+
+/** On a company's profile: the estates it owns, each leading to the homes inside it. The homes below include its standalone homes. */
+function CompanyEstates({ shopId, company }) {
+	const { data } = useGetEstates({ merchant: shopId, limit: 12 });
+	const estates = data?.data?.estates || [];
+	if (estates.length === 0) return null;
+	return (
+		<div className="mb-16" data-testid="company-estates">
+			<div className="text-20 font-extrabold mb-8">Estates by {company || 'this company'}</div>
+			<div className="grid gap-16 grid-cols-1 md:grid-cols-2">
+				{estates.map((e, i) => <EstateCard key={e.id} estate={e} index={i} />)}
+			</div>
+			<div className="text-20 font-extrabold mt-20 mb-4">All homes from {company || 'this company'}</div>
+			<div className="text-13" style={{ color: '#64748b' }}>Homes inside the estates above and standalone homes.</div>
+		</div>
+	);
+}
+
 function ActiveBrowse() {
 	const [homeSearch, setHomeSearch] = useSearchParams();
-	// ?shop= opens the list on one company's homes (from "More from this company" on a home); ?company= is only its name for the banner
-	const shopId = homeSearch.get('shop');
-	const companyName = homeSearch.get('company');
+	// a company is named by its readable slug (?company=kano-nassarawa-gra-properties); an old ?shop=<id> link still works
+	const companyParam = homeSearch.get('company');
+	const allMerchants = useListingMerchants({}).data?.data?.merchants;
+	const companyMatch = (allMerchants || []).find((m) => (companyParam ? companySlug(m.name) === companySlug(companyParam) : m.id === homeSearch.get('shop')));
+	const companyPending = !!companyParam && !allMerchants; // the list that turns the slug into an id is still loading
+	const shopId = companyMatch?.id || (companyParam ? (allMerchants ? 'unknown-company' : null) : homeSearch.get('shop'));
+	const companyName = companyMatch?.name || (companyParam ? null : homeSearch.get('company'));
 	// the filters come from the address (the Discover search sends the same names) and are written back to it as they change
 	const [form, setForm] = useState(() => formFromParams(homeSearch));
 	const [filters, setFilters] = useState({});
@@ -131,6 +155,7 @@ function ActiveBrowse() {
 
 	// the form becomes the query (the keyword waits half a second); only fields the listings route reads are sent
 	useEffect(() => {
+		if (companyPending) return undefined;
 		const f = form;
 		const t = setTimeout(() => {
 			const next = shopId ? { shop: shopId } : {};
@@ -150,7 +175,7 @@ function ActiveBrowse() {
 			setFilters(next);
 		}, f.keyword ? 500 : 0);
 		return () => clearTimeout(t);
-	}, [form, shopId]);
+	}, [form, shopId, companyPending]);
 
 	const items = homes.map(homeMapItem);
 	const left = <FindAHome form={form} setForm={setForm} onRegionCenter={nm.applyRegion} matches={isLoading ? undefined : total} />;
@@ -210,6 +235,7 @@ function ActiveBrowse() {
 	return (
 		<EstatesShell left={left} right={right}>
 			<DirectorySwitch itemsLabel="Listings" stickyTop={stickyTop} toolbar={toolbarRow} shopsCount={merchantsQ.data?.data?.total} shopsPanel={({ words, setWords }) => <MerchantsPanel words={words} onFind={setWords} nearParams={nm.nearParams} />}>
+				{companyMatch && <CompanyEstates shopId={shopId} company={companyName} />}
 				{body}
 			</DirectorySwitch>
 		</EstatesShell>

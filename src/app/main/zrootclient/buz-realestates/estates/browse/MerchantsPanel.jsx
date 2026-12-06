@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { companyLink } from '../estateLabels';
 import { useListingMerchants } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
 import { SectionSkeleton } from 'src/app/shared-components/loading';
 import EmptyState from 'app/shared-components/empty/EmptyState';
@@ -19,7 +20,7 @@ function MerchantCard({ merchant: m, n }) {
 			<div className="text-14 font-bold" style={{ color: '#475569' }}>
 				{m.homes} {m.homes === 1 ? 'home' : 'homes'} listed{m.verified ? <span style={{ color: '#15803d' }}> · ✔ Verified</span> : null}
 			</div>
-			<Link to={`/realestate/listings?shop=${m.id}&company=${encodeURIComponent(m.name)}`} className="self-start rounded-full px-16 py-6 font-bold text-14" style={{ background: '#fff7ed', color: '#c2410c', border: '1px solid #fed7aa', textDecoration: 'none' }}>
+			<Link to={companyLink(m.name)} className="self-start rounded-full px-16 py-6 font-bold text-14" style={{ background: '#fff7ed', color: '#c2410c', border: '1px solid #fed7aa', textDecoration: 'none' }}>
 				See their homes
 			</Link>
 		</div>

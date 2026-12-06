@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 import { setSessionRedirectUrl } from '@fuse/core/FuseAuthorization/sessionRedirectUrl';
 import { selectUser, selectIsUserGuest } from 'src/app/auth/user/store/userSlice';
 import { getFixedPriceQuoteApi, useGetFixedPriceQuote } from 'app/configs/data/server-calls/auth/userapp/a_estates/usePropertyAcquisitionRepo';
-import { naira } from '../estateLabels';
+import { naira, companyLink } from '../estateLabels';
 import OfferPanel from './OfferPanel';
 import ViewingPanel from './ViewingPanel';
 
@@ -102,7 +102,7 @@ export default function PricePanel({ listing, company, onChat }) {
 					<b>{company.shopname}</b>
 					<div style={{ color: '#64748b' }}>Verified company</div>
 					{listing.shop && (
-						<Link to={`/realestate/listings?shop=${listing.shop}&company=${encodeURIComponent(company.shopname)}`} className="text-13 font-bold" style={{ color: '#c2410c', textDecoration: 'none' }}>
+						<Link to={companyLink(company.shopname)} className="text-13 font-bold" style={{ color: '#c2410c', textDecoration: 'none' }}>
 							More from this company →
 						</Link>
 					)}

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useListingMerchants } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
-import { STAGE_LABEL } from '../estateLabels';
+import { STAGE_LABEL, companyLink } from '../estateLabels';
 
 const NAVY = '#0f2a4a';
 const SECTIONS = [['photos', 'Photos'], ['facts', 'Key facts'], ['about', 'About'], ['how', 'How buying works']];
@@ -15,7 +15,7 @@ export default function SellerPanel({ listing, company, onChat }) {
 	const merchants = useListingMerchants({});
 	const homes = merchants.data?.data?.merchants?.find((m) => m.id === listing.shop)?.homes;
 	const name = company?.shopname;
-	const homesLink = `/realestate/listings?shop=${listing.shop}&company=${encodeURIComponent(name || '')}`;
+	const homesLink = companyLink(name);
 	const estate = listing.estate;
 	const [bg, fg] = stageColor[estate?.stage] || ['#f1f5f9', '#334155'];
 

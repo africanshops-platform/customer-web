@@ -1,11 +1,12 @@
 import EmptyState from 'app/shared-components/empty/EmptyState';
 import { useMemo, useState } from 'react';
-import useUrlFilters from './useUrlFilters';
 import { Link } from 'react-router-dom';
 import { Slider } from '@mui/material';
-import { useGetEstates } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
+import { useGetEstates, useListingMerchants } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
 import { PageSkeleton } from 'src/app/shared-components/loading';
+import useUrlFilters from './useUrlFilters';
 import DirectorySwitch from '../../shared-directory/DirectorySwitch';
+import MerchantsPanel from './browse/MerchantsPanel';
 import NearMeBar from '../../shared-near/NearMeBar';
 import useNearMe from '../../shared-near/useNearMe';
 import EstatesShell from './EstatesShell';
@@ -47,19 +48,19 @@ export function EstateCard({ estate, index, onHover }) {
 		>
 			<div className="absolute inset-0" style={{ background: 'linear-gradient(180deg,rgba(15,42,74,0) 30%,rgba(15,42,74,.92) 100%)' }} />
 			<div className="relative flex flex-col justify-end h-full p-16" style={{ minHeight: 320 }}>
-				<div className="flex gap-8 mb-8">
-					<span className="rounded-full px-10 py-2 text-12 font-bold" style={{ background: STAGE_COLOUR[estate.stage] || '#f97316', color: '#fff' }}>
+				<div className="flex flex-wrap gap-6 mb-8">
+					<span className="rounded-full px-10 py-4 text-12 font-bold whitespace-nowrap leading-none" style={{ background: STAGE_COLOUR[estate.stage] || '#f97316', color: '#fff' }}>
 						{STAGE_LABEL[estate.stage] || estate.stage}
 					</span>
-					<span className="rounded-full px-10 py-2 text-12 font-bold" style={{ background: '#fff', color: '#0f2a4a' }}>
+					<span className="rounded-full px-10 py-4 text-12 font-bold whitespace-nowrap leading-none" style={{ background: '#fff', color: '#0f2a4a' }}>
 						✔ Title checked
 					</span>
 				</div>
-				<div className="flex items-center gap-8">
-					<span className="inline-flex items-center justify-center rounded-full font-bold" style={{ width: 22, height: 22, background: '#fff', color: '#0f2a4a', fontSize: 12 }}>
+				<div className="flex items-start gap-8">
+					<span className="inline-flex items-center justify-center rounded-full font-bold" style={{ flex: '0 0 22px', width: 22, height: 22, marginTop: 4, background: '#fff', color: '#0f2a4a', fontSize: 12 }}>
 						{index + 1}
 					</span>
-					<span className="text-24 font-extrabold leading-tight">{estate.name}</span>
+					<span className="text-24 font-extrabold leading-tight min-w-0" style={{ overflowWrap: 'anywhere' }}>{estate.name}</span>
 				</div>
 				<div className="text-14 mt-4" style={{ opacity: 0.92 }}>
 					📍 {estate.locationLabel}
@@ -87,6 +88,7 @@ export default function EstatesPage() {
 	const setPrice = (v) => setUrlFilters({ price: v ? `${Math.round(v[0])}-${Math.round(v[1])}` : '' });
 	const [hoverId, setHoverId] = useState(null);
 	const nm = useNearMe(undefined, { autoStart: false });
+	const merchantsQ = useListingMerchants(nm.nearParams || {}); // the Shops tab shows real estate companies only
 	const { data, isLoading, isError } = useGetEstates({ limit: 50 });
 	const all = useMemo(() => data?.data?.estates || [], [data]);
 
@@ -200,7 +202,8 @@ export default function EstatesPage() {
 					onClear={nm.clear}
 				/>
 			</div>
-			<DirectorySwitch itemsLabel="Estates">
+			{/* eslint-disable-next-line react/no-unstable-nested-components */}
+			<DirectorySwitch itemsLabel="Estates" shopsCount={merchantsQ.data?.data?.total} shopsPanel={({ words, setWords }) => <MerchantsPanel words={words} onFind={setWords} nearParams={nm.nearParams} />}>
 				<div className="flex flex-wrap gap-8 my-12">
 					{STAGES.map((s) => (
 						<button
