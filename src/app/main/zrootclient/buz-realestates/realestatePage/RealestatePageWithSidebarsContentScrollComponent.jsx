@@ -1,3 +1,5 @@
+import DirectorySwitch from "../../shared-directory/DirectorySwitch";
+import { useSearchParams } from "react-router-dom";
 import { styled } from "@mui/material/styles";
 import FusePageSimple from "@fuse/core/FusePageSimple";
 import { useEffect, useRef, useState, useCallback, useMemo, memo } from "react";
@@ -36,9 +38,15 @@ function ActiveRealEstatePage() {
   const [rightSidebarOpen, setRightSidebarOpen] = useState(!isMobile);
 
   // Filter state management
-  const [filters, setFilters] = useState({});
+  // A search typed on the home page arrives as ?q=
+  const [homeSearch] = useSearchParams();
+  const [filters, setFilters] = useState(() => {
+    const text = homeSearch.get("q");
+    return text ? { title: text, limit: 20, offset: 0 } : {};
+  });
 
   // Pagination state management
+  const [hoverId, setHoverId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(8);
 
@@ -202,7 +210,8 @@ function ActiveRealEstatePage() {
             onClear={nm.clear}
           />
         </div>
-        <DemoContent
+        <DirectorySwitch itemsLabel="Listings">
+          <DemoContent
           listings={propertyListings}
           isLoading={isLoading}
           isError={isError}
@@ -211,7 +220,10 @@ function ActiveRealEstatePage() {
           itemsPerPage={itemsPerPage}
           onPageChange={handlePageChange}
           onItemsPerPageChange={handleItemsPerPageChange}
+          onHover={setHoverId}
+          nearOn={Boolean(nm.near)}
         />
+        </DirectorySwitch>
       </div>
     ),
     [
@@ -230,6 +242,7 @@ function ActiveRealEstatePage() {
       itemsPerPage,
       handlePageChange,
       handleItemsPerPageChange,
+      nm.near,
     ],
   );
 
@@ -242,8 +255,8 @@ function ActiveRealEstatePage() {
   // Memoize right sidebar content — property-location map, visible to
   // guests and logged-in users alike (mirrors bookings, no auth gate).
   const rightSidebarContentComponent = useMemo(
-    () => <DemoSidebarRight propertyListings={propertyListings} near={nm.near} radiusKm={nm.radiusKm} userPoint={nm.gps.position} />,
-    [propertyListings, nm.near, nm.radiusKm, nm.gps.position],
+    () => <DemoSidebarRight propertyListings={propertyListings} near={nm.near} radiusKm={nm.radiusKm} userPoint={nm.gps.position} activeId={hoverId} />,
+    [propertyListings, nm.near, nm.radiusKm, nm.gps.position, hoverId],
   );
 
   return (

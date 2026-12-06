@@ -56,6 +56,20 @@ export const submitPropertyDocumentsApi = async (offerId, formData) => {
 };
 
 /**
+ * Price, legal fee and total for the caller's accepted offer. Worked out on the server.
+ */
+export const getAcquisitionQuoteApi = async (offerId) => {
+	return AuthApi().get(`/real-estate/acquisitions/quote`, { params: { offerId } });
+};
+
+/**
+ * The same figures for a fixed-price property, which needs no offer.
+ */
+export const getFixedPriceQuoteApi = async (propertyId) => {
+	return AuthApi().get(`/real-estate/acquisitions/quote`, { params: { propertyId } });
+};
+
+/**
  * Get Acquisition Status
  */
 export const getAcquisitionStatusApi = async (offerId, propertyId) => {

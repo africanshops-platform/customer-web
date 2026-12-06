@@ -19,6 +19,8 @@ function DemoContent(props) {
     itemsPerPage,
     onPageChange,
     onItemsPerPageChange,
+    onHover,
+    nearOn,
   } = props;
 
   // Fallback: if totalItems is not provided by backend, estimate based on listings length
@@ -137,21 +139,20 @@ function DemoContent(props) {
       }}
     >
       <div className="flex flex-col">
-        {/* Header Section */}
-        <div className="mb-8">
-          <Typography
-            variant="h4"
-            sx={{ fontWeight: 800, color: "#1f2937", marginBottom: "8px", fontSize: "2rem" }}
-          >
-            Available Properties
-          </Typography>
-          <Typography variant="body1" sx={{ color: "#6b7280", fontSize: "1.125rem" }}>
-            Find your next home or investment from our curated real-estate listings
-          </Typography>
+        {/* Results header */}
+        <div className="mb-16 flex items-end justify-between flex-wrap gap-8">
+          <div>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#1f2937" }}>
+              {estimatedTotal} {estimatedTotal === 1 ? "home" : "homes"} {nearOn ? "near you" : "to buy or rent"}
+            </Typography>
+            <Typography variant="body2" sx={{ color: "#6b7280" }}>
+              Fixed-price homes are paid for at the listed price. On negotiable homes you can send an offer.
+            </Typography>
+          </div>
         </div>
 
         {/* Property Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 p-8 bg-white/60 backdrop-blur-sm rounded-3xl shadow-lg mb-8">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-20 mb-24">
           {listings?.map((property) => (
             <BookingCard
               key={property?.id || property?._id}
@@ -170,6 +171,11 @@ function DemoContent(props) {
               propertyStateName={property?.propertyStateName}
               propertyLgaName={property?.propertyLgaName}
               distanceKm={property?.distanceKm}
+              priceMode={property?.priceMode}
+              sqmArea={property?.sqmArea}
+              propertyType={property?.propertyType}
+              createdAt={property?.createdAt}
+              onHover={onHover}
             />
           ))}
         </div>

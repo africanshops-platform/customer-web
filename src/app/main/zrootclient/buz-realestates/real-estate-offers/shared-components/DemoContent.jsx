@@ -17,6 +17,8 @@ import {
 import ClienttErrorPage from "src/app/main/zrootclient/components/ClienttErrorPage";
 import { format, parseISO } from "date-fns";
 import { useState } from "react";
+import { toast } from "react-toastify";
+import { getAcquisitionQuoteApi } from "app/configs/data/server-calls/auth/userapp/a_estates/usePropertyAcquisitionRepo";
 import { useNavigate } from "react-router-dom";
 import {
   useUpdateOfferBid,
@@ -103,19 +105,22 @@ function DemoContent(props) {
     }
   };
 
-  const handleViewAcceptedOffer = (offer) => {
-    // Calculate fees (these should ideally come from the backend)
-    const propertyPrice = offer?.property?.price || offer?.offerAmount;
-    const agencyFee = propertyPrice * 0.05; // 5% agency fee
-    const legalFee = propertyPrice * 0.02; // 2% legal fee
-    const totalCost = parseFloat(propertyPrice) + agencyFee + legalFee;
+  const handleViewAcceptedOffer = async (offer) => {
+    // The figures come from the server; this screen only displays them
+    let quote;
+    try {
+      quote = (await getAcquisitionQuoteApi(offer.id))?.data;
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not load the amount to pay. Please try again.");
+      return;
+    }
 
     setAcceptedOfferDetails({
       ...offer,
-      propertyPrice,
-      agencyFee,
-      legalFee,
-      totalCost,
+      propertyPrice: quote.agreedPrice,
+      legalFee: quote.legalFee,
+      legalFeeRate: quote.legalFeeRate,
+      totalCost: quote.totalDue,
     });
     setAcceptedOfferDialogOpen(true);
   };
@@ -815,24 +820,6 @@ function DemoContent(props) {
 
                       <Divider />
 
-                      {/* Agency Fee */}
-                      <div className="flex justify-between items-center p-4 bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg">
-                        <div>
-                          <Typography
-                            variant="body2"
-                            className="text-purple-900 font-semibold mb-1"
-                          >
-                            Agency Fee (5%)
-                          </Typography>
-                          <Typography variant="caption" className="text-purple-700">
-                            Platform service charge
-                          </Typography>
-                        </div>
-                        <Typography variant="h6" className="font-bold text-purple-900">
-                          {formatCurrency(acceptedOfferDetails?.agencyFee)}
-                        </Typography>
-                      </div>
-
                       {/* Legal Fee */}
                       <div className="flex justify-between items-center p-4 bg-gradient-to-r from-indigo-50 to-indigo-100 rounded-lg">
                         <div>
@@ -840,7 +827,7 @@ function DemoContent(props) {
                             variant="body2"
                             className="text-indigo-900 font-semibold mb-1"
                           >
-                            Legal Fee (2%)
+                            Legal Fee ({+(acceptedOfferDetails?.legalFeeRate * 100).toFixed(2)}%)
                           </Typography>
                           <Typography variant="caption" className="text-indigo-700">
                             Documentation & processing

@@ -219,6 +219,7 @@ export const getPlacedOrders = (id) => AuthApi().get(`/user-orders/order-item/${
 /** Delivery code (2026-10-01): a NEW code for this order — the old one stops working. The plaintext is returned once. */
 /** Food order delivery code (2026-10-02): same idea, food-order-service owns it. */
 export const getFoodDeliveryLiveApi = (orderId) => AuthApi().get(`/rcs-food-orders/${orderId}/delivery-live`);
+export const cancelMyFoodOrderApi = (orderId) => AuthApi().put(`/rcs-food-orders/${orderId}/cancel`);
 export const reissueFoodDeliveryCodeApi = (orderId) => AuthApi().put(`/rcs-food-orders/${orderId}/delivery-code/reissue`);
 export const reissueDeliveryCodeApi = (orderId) => AuthApi().put(`/user-orders/${orderId}/delivery-code/reissue`);
 
@@ -853,3 +854,9 @@ export const confirm2fa = (totpCode) => PlainAuthApi().post('/auth-user/2fa/conf
 export const disable2fa = ({ password, totpCode }) => PlainAuthApi().delete('/auth-user/2fa', { data: { password, totpCode } });
 export const setProtectAll = (enabled) => PlainAuthApi().put('/auth-user/2fa/protect-all', { enabled });
 export const verifyStepUp = ({ challengeId, code }) => PlainAuthApi().post('/user/step-up/verify', { challengeId, code });
+
+/** Help requests (reg-090). Each one is the signed-in user's own; the server checks. */
+export const createSupportTicket = (data) => AuthApi().post('/support-tickets', data);
+export const mySupportTickets = () => AuthApi().get('/support-tickets/my', { params: { limit: 30 } });
+export const supportTicket = (id) => AuthApi().get(`/support-tickets/${id}`);
+export const replySupportTicket = (id, body) => AuthApi().post(`/support-tickets/${id}/reply`, { body });

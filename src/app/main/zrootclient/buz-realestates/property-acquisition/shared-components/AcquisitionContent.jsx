@@ -225,7 +225,8 @@ function AcquisitionContent(props) {
 
       // Prepare complete payload according to DTO with compressed base64 data
       const acquisitionData = {
-        offerId: offerId,
+        // A fixed-price purchase has no offer; the route then carries the property id
+        offerId: offerDetails?.direct ? undefined : offerId,
         // Property information propertyId
         propertyId: offerDetails?.propertyId || offerDetails?.property?._id,
 
@@ -237,7 +238,6 @@ function AcquisitionContent(props) {
         userPhone: user?.data?.phoneNumber || user?.data?.phone || offerDetails?.buyerPhone || "",
 
         // Pricing information
-        agreedPrice: offerDetails?.propertyPrice || offerDetails?.offerAmount,
         depositAmount: parseFloat(depositAmount) || offerDetails?.totalCost,
         balanceAmount: 0, // Can be calculated on backend if needed
 
@@ -385,14 +385,14 @@ function AcquisitionContent(props) {
 
       // Prepare payload for additional payment
       const additionalPaymentData = {
-        offerId: offerId,
+        // A fixed-price purchase has no offer; the route then carries the property id
+        offerId: offerDetails?.direct ? undefined : offerId,
         propertyId: offerDetails?.propertyId || offerDetails?.property?._id,
         userId: user?.data?._id || user?.uid,
         userName:
           user?.name || `${user?.data?.firstName || ""} ${user?.data?.lastName || ""}`.trim(),
         userEmail: user?.data?.email || user?.email,
         userPhone: user?.data?.phoneNumber || user?.data?.phone || offerDetails?.buyerPhone || "",
-        agreedPrice: offerDetails?.propertyPrice || offerDetails?.offerAmount,
         depositAmount: parseFloat(additionalPaymentAmount),
         balanceAmount: 0,
         userNotes: "Additional payment for installment",
@@ -593,53 +593,24 @@ function AcquisitionContent(props) {
                     </div>
                     <div>
                       <Typography variant="h5" className="font-bold text-gray-900 mb-1">
-                        Company Official Bank Account
+                        Pay by bank transfer
                       </Typography>
                       <Typography variant="body2" className="text-gray-600">
-                        Make payment to this account only
+                        Only to AfricanShops' company account
                       </Typography>
                     </div>
                   </div>
 
                   <Divider className="my-4" />
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg">
-                      <Typography
-                        variant="caption"
-                        className="text-gray-600 font-semibold block mb-1"
-                      >
-                        BANK NAME
-                      </Typography>
-                      <Typography variant="h6" className="font-bold text-gray-900">
-                        First Bank of Nigeria
-                      </Typography>
-                    </div>
+                  <Alert severity="info" className="mb-4">
+                    <Typography variant="body2">
+                      Account details are not shown here at the moment. Ask AfricanShops support for
+                      them before you transfer any money.
+                    </Typography>
+                  </Alert>
 
-                    <div className="p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg">
-                      <Typography
-                        variant="caption"
-                        className="text-gray-600 font-semibold block mb-1"
-                      >
-                        ACCOUNT NUMBER
-                      </Typography>
-                      <Typography variant="h6" className="font-bold text-gray-900 font-mono">
-                        1234567890
-                      </Typography>
-                    </div>
-
-                    <div className="p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg">
-                      <Typography
-                        variant="caption"
-                        className="text-gray-600 font-semibold block mb-1"
-                      >
-                        ACCOUNT NAME
-                      </Typography>
-                      <Typography variant="h6" className="font-bold text-gray-900">
-                        Africanshops Limited
-                      </Typography>
-                    </div>
-
+                  <div className="grid grid-cols-1 gap-4">
                     <div className="p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg border-2 border-orange-300">
                       <Typography
                         variant="caption"
@@ -656,8 +627,8 @@ function AcquisitionContent(props) {
                   <Alert severity="warning" className="mt-4">
                     <Typography variant="body2" className="font-semibold">
                       <i className="fas fa-exclamation-triangle mr-2"></i>
-                      Important: Only payments to this account will be recognized. Do not send money
-                      to any individual.
+                      Important: Do not send money to any individual or to an account you were not
+                      given by AfricanShops support.
                     </Typography>
                   </Alert>
                 </CardContent>

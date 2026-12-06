@@ -45,6 +45,8 @@ import MyMachinesPage from "../main/zrootclient/buz-engineering/my-machines/MyMa
 import MyBookingsPage from "../main/zrootclient/buz-engineering/bookings/MyBookingsPage";
 import BookingDetailPage from "../main/zrootclient/buz-engineering/bookings/BookingDetailPage";
 import ModernLandingPage from "../main/vendors-shop/home/home/ModernLandingPage";
+import SearchResultsPage from "../main/vendors-shop/home/search/SearchResultsPage";
+import MarketPage from "../main/zrootclient/buz-marketplace/shops/marketPage/MarketPage";
 import AboutUs from "../main/vendors-shop/home/home/AboutUs";
 import ContactUs from "../main/vendors-shop/home/home/ContactUs";
 import CareersListPage from "../main/vendors-shop/careers/CareersListPage";
@@ -547,6 +549,36 @@ const routes = [
    * Marketplace activities starts
    * ##############################################################
    */
+  {
+    path: "/search",
+    settings: {
+      layout: {
+        config: {
+          navbar: { display: false },
+          toolbar: { display: true },
+          footer: { display: false },
+          leftSidePanel: { display: false },
+          rightSidePanel: { display: false },
+        },
+      },
+    },
+    element: <SearchResultsPage />,
+  },
+  {
+    path: "/marketplace/market/:marketId",
+    settings: {
+      layout: {
+        config: {
+          navbar: { display: false },
+          toolbar: { display: true },
+          footer: { display: false },
+          leftSidePanel: { display: false },
+          rightSidePanel: { display: false },
+        },
+      },
+    },
+    element: <MarketPage />,
+  },
   {
     path: "/marketplace/shop",
     settings: {
