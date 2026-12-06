@@ -8,14 +8,24 @@ export default function useGetAllEstateProperties(filters = {}) {
 	});
 } // (Msvs => Done)
 
-/** The same listings, a page of `limit` at a time for infinite scroll. The next page starts where the loaded ones end. */
+/**
+ * The same listings, a page of `limit` at a time for infinite scroll (docs/design-system/infinite-scroll.md).
+ * Each page continues after the last home of the one before (a cursor), so a home listed while the buyer scrolls never repeats or hides one.
+ * Near-me results are ranked by distance, so they continue by offset instead.
+ */
 export function useInfiniteEstateProperties(filters = {}, limit = 20) {
+	const near = filters.lat !== undefined && filters.lng !== undefined;
 	return useInfiniteQuery(
 		['__estatesInfinite', filters, limit],
-		({ pageParam = 0 }) => getAllEstatessPropertyApi({ ...filters, limit, offset: pageParam }),
+		({ pageParam }) => getAllEstatessPropertyApi({ ...filters, limit, ...(pageParam || {}) }),
 		{
 			staleTime: 20000,
-			getNextPageParam: (last, all) => (last?.data?.pagination?.hasMore ? all.length * limit : undefined)
+			getNextPageParam: (last, all) => {
+				const p = last?.data?.pagination;
+				if (!p?.hasMore) return undefined;
+				if (near) return { offset: all.length * limit };
+				return p.nextCursor ? { cursor: p.nextCursor } : undefined;
+			}
 		}
 	);
 }

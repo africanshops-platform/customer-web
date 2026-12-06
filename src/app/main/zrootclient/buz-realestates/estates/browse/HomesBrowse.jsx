@@ -117,7 +117,7 @@ function ActiveBrowse() {
 				<div className="grid gap-16 grid-cols-1 md:grid-cols-2">
 					{homes.map((h, i) => <HomeCard key={h.id} home={h} n={i + 1} onHover={setHoverId} />)}
 				</div>
-				<InfiniteList hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage} fetchNextPage={fetchNextPage} shown={homes.length} total={total} />
+				<InfiniteList hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage} fetchNextPage={fetchNextPage} shown={homes.length} total={total} restoreKey={`browse:${JSON.stringify(query)}`} />
 			</>
 		);
 
