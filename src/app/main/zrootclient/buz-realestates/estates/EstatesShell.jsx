@@ -4,7 +4,16 @@ import FusePageSimpleWithMargin from '@fuse/core/FusePageSimple/FusePageSimpleWi
 import useThemeMediaQuery from '@fuse/hooks/useThemeMediaQuery';
 import DemoHeader from '../realestatePage/shared-components/DemoHeader';
 
+/**
+ * The shared margin page keeps 160px blank each side and sizes the panels as a share of what is left. Here the blank on the right goes to the
+ * centre column: the filters stay 320px and the map 480px, so only the content grows.
+ */
 const Root = styled(FusePageSimpleWithMargin)(({ theme }) => ({
+	[theme.breakpoints.up('md')]: {
+		'& .FusePageSimple-wrapper': { marginRight: 0 },
+		'& .FusePageSimple-leftSidebar': { width: 320 },
+		'& .FusePageSimple-rightSidebar': { width: 480 }
+	},
 	'& .FusePageSimple-header': {
 		backgroundColor: theme.palette.background.paper,
 		borderBottomWidth: 1,
