@@ -10,7 +10,7 @@ import DemoHeader from '../realestatePage/shared-components/DemoHeader';
  */
 const Root = styled(FusePageSimpleWithMargin)(({ theme }) => ({
 	[theme.breakpoints.up('md')]: {
-		'& .FusePageSimple-wrapper': { marginRight: 0 },
+		'& .FusePageSimple-wrapper': { marginRight: 0, width: 'calc(100% - 160px)', minWidth: 0 }, // only the left 160px blank is kept
 		'& .FusePageSimple-leftSidebar': { width: 320 },
 		'& .FusePageSimple-rightSidebar': { width: 480 }
 	},
