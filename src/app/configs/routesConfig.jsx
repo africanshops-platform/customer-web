@@ -38,6 +38,8 @@ import MarketplaceProductsByCatWithContentScrollPage from "../main/zrootclient/b
 import StorePage, { StoreRedirect } from "../main/zrootclient/buz-marketplace/shops/storePage/StorePage";
 import RealestatePageWithSidebarsContentScrollComponent from "../main/zrootclient/buz-realestates/realestatePage/RealestatePageWithSidebarsContentScrollComponent";
 import RealestateSinglePageWithSidebarsContentScroll from "../main/zrootclient/buz-realestates/realestateSinglePage/RealestateSinglePageWithSidebarsContentScroll";
+import EstatesPage from "../main/zrootclient/buz-realestates/estates/EstatesPage";
+import EstatePage from "../main/zrootclient/buz-realestates/estates/EstatePage";
 import userRealEstatePagesConfig from "../main/zrootclient/buz-realestates/realEstatePagesConfig";
 import ShopFinderPage from "../main/zrootclient/buz-engineering/shop-finder/ShopFinderPage";
 import ShopDetailPage from "../main/zrootclient/buz-engineering/shop-finder/ShopDetailPage";
@@ -447,6 +449,37 @@ const routes = [
       },
     },
     element: <RealestateSinglePageWithSidebarsContentScroll />,
+  },
+  // launch-75: estates are public, like the listings; the server only ever sends approved estates and whitelisted fields
+  {
+    path: "/realestate/estates",
+    settings: {
+      layout: {
+        config: {
+          navbar: { display: false },
+          toolbar: { display: true },
+          footer: { display: false },
+          leftSidePanel: { display: false },
+          rightSidePanel: { display: false },
+        },
+      },
+    },
+    element: <EstatesPage />,
+  },
+  {
+    path: "/realestate/estates/:slug",
+    settings: {
+      layout: {
+        config: {
+          navbar: { display: false },
+          toolbar: { display: true },
+          footer: { display: false },
+          leftSidePanel: { display: false },
+          rightSidePanel: { display: false },
+        },
+      },
+    },
+    element: <EstatePage />,
   },
   /****
    * ##############################################################

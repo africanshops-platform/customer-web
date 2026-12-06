@@ -1,5 +1,5 @@
 import DirectorySwitch from "../../shared-directory/DirectorySwitch";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { styled } from "@mui/material/styles";
 import FusePageSimple from "@fuse/core/FusePageSimple";
 import { useEffect, useRef, useState, useCallback, useMemo, memo } from "react";
@@ -198,6 +198,15 @@ function ActiveRealEstatePage() {
     () => (
       <div className="flex flex-col w-full">
         <div className="px-8 pt-6">
+          <Link
+            to="/realestate/estates"
+            data-testid="estates-link"
+            className="mb-8 flex items-center justify-between rounded-xl px-16 py-10 no-underline"
+            style={{ background: "#fff7ed", color: "#c2410c", fontWeight: 600, textDecoration: "none" }}
+          >
+            <span>🏘️ Estates and presales, with the title checked before they go public</span>
+            <span>See all estates →</span>
+          </Link>
           <NearMeBar
             near={nm.near}
             radiusKm={nm.radiusKm}

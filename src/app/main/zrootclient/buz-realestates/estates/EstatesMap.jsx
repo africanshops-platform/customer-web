@@ -1,0 +1,66 @@
+import { useEffect, useMemo } from 'react';
+import { MapContainer, Marker, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { MapTiles } from '../../shared-near/defaultMap';
+import { NearbyOverlays } from '../../shared-near/NearbyMapLayers';
+
+function numberedPin(n, active) {
+	const bg = active ? '#f97316' : '#0f2a4a';
+	return L.divIcon({
+		className: '',
+		html: `<div style="transform:translate(-50%,-50%);width:${active ? 36 : 30}px;height:${active ? 36 : 30}px;border-radius:50%;background:${bg};color:#fff;font:700 13px sans-serif;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45)">${n}</div>`,
+		iconSize: [0, 0]
+	});
+}
+
+function Fit({ points }) {
+	const map = useMap();
+	useEffect(() => {
+		if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [50, 50], maxZoom: 14 });
+	}, [points, map]);
+	return null;
+}
+
+/**
+ * launch-75: the map of the approved drawings: numbered pins that match the numbers on the cards beside it, and an
+ * "On this screen" list under it. items: [{ id, lat, lng, name }] in card order.
+ */
+export default function EstatesMap({ items, activeId, near, radiusKm, userPoint, title = 'On this screen' }) {
+	const placed = useMemo(
+		() => items.map((it, i) => ({ ...it, n: i + 1 })).filter((it) => Number.isFinite(it.lat) && Number.isFinite(it.lng)),
+		[items]
+	);
+	const points = useMemo(() => {
+		const p = placed.map((it) => [it.lat, it.lng]);
+		if (near?.point) p.push([near.point.lat, near.point.lng]);
+		return p;
+	}, [placed, near]);
+
+	return (
+		<div className="flex flex-col p-12" style={{ background: '#f3f4f6', height: 'calc(100vh - 72px)' }} data-testid="estates-map">
+			<div className="flex-1 rounded-2xl overflow-hidden shadow-lg" style={{ minHeight: 240 }}>
+				<MapContainer center={[9.0765, 7.3986]} zoom={6} scrollWheelZoom className="w-full h-full">
+					<MapTiles />
+					<Fit points={points} />
+					<NearbyOverlays near={near} radiusKm={radiusKm} userPoint={userPoint} />
+					{placed.map((it) => (
+						<Marker key={it.id} position={[it.lat, it.lng]} icon={numberedPin(it.n, activeId === it.id)} zIndexOffset={activeId === it.id ? 1000 : 0} />
+					))}
+				</MapContainer>
+			</div>
+			<div className="mt-12 rounded-xl bg-white p-12 shadow-md" style={{ maxHeight: 150, overflowY: 'auto' }}>
+				<div className="font-bold text-15 mb-4">{title}</div>
+				{items.length === 0 && <div className="text-13" style={{ color: '#64748b' }}>Nothing to show yet.</div>}
+				{items.map((it, i) => (
+					<div key={it.id} className="flex items-center gap-8 py-2 text-13">
+						<span className="inline-flex items-center justify-center rounded-full text-white font-bold" style={{ width: 20, height: 20, background: '#0f2a4a', fontSize: 11 }}>
+							{i + 1}
+						</span>
+						<span className="truncate">{it.name}</span>
+					</div>
+				))}
+			</div>
+		</div>
+	);
+}
