@@ -74,7 +74,10 @@ function AlertButton({ filters }) {
 
 function ActiveBrowse() {
 	const [homeSearch] = useSearchParams();
-	const [filters, setFilters] = useState(() => (homeSearch.get('q') ? { title: homeSearch.get('q') } : {}));
+	// ?shop= opens the list on one company's homes (from "More from this company" on a home); ?company= is only its name for the banner
+	const shopId = homeSearch.get('shop');
+	const companyName = homeSearch.get('company');
+	const [filters, setFilters] = useState(() => ({ ...(homeSearch.get('q') ? { title: homeSearch.get('q') } : {}), ...(shopId ? { shop: shopId } : {}) }));
 	const [hoverId, setHoverId] = useState(null);
 	const goFirst = useRef(() => {});
 	const nm = useNearMe(useCallback(() => goFirst.current(), []));
@@ -88,7 +91,7 @@ function ActiveBrowse() {
 	// the left filter hands back a form state; only fields the listings route reads are sent
 	const onFilterChange = useCallback(
 		(f) => {
-			const next = {};
+			const next = shopId ? { shop: shopId } : {};
 			if (f.keyword) next.title = f.keyword;
 			if (f.propertyUseCase) next.propertyUseCase = f.propertyUseCase;
 			if (f.country) next.propertyCountry = f.country;
@@ -127,6 +130,12 @@ function ActiveBrowse() {
 				<span>🏘️ Estates and presales, with the title checked before they go public</span>
 				<span>See all estates →</span>
 			</Link>
+			{shopId && (
+				<div className="flex items-center justify-between rounded-xl px-16 py-10 mb-12" style={{ background: '#0f2a4a', color: '#fff' }} data-testid="company-banner">
+					<span className="font-bold">Homes from {companyName || 'this company'}</span>
+					<Link to="/realestate/listings" className="text-13 font-bold" style={{ color: '#fdba74', textDecoration: 'none' }}>✕ Show all homes</Link>
+				</div>
+			)}
 			<div className="rounded-2xl mb-12" style={{ background: '#fff7ed', border: '1px solid #fed7aa' }}>
 				<NearMeBar near={nm.near} radiusKm={nm.radiusKm} status={nm.gps.status} total={total} isLoading={isLoading} onUseMyLocation={nm.useMyLocation} onPickPlace={nm.pickPlace} onRadius={nm.changeRadius} onClear={nm.clear} />
 			</div>

@@ -1,7 +1,7 @@
 import SaveHeart from '../SaveHeart';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { setSessionRedirectUrl } from '@fuse/core/FuseAuthorization/sessionRedirectUrl';
 import { selectUser, selectIsUserGuest } from 'src/app/auth/user/store/userSlice';
@@ -101,6 +101,11 @@ export default function PricePanel({ listing, company, onChat }) {
 				<div className="mt-12 text-14">
 					<b>{company.shopname}</b>
 					<div style={{ color: '#64748b' }}>Verified company</div>
+					{listing.shop && (
+						<Link to={`/realestate/listings?shop=${listing.shop}&company=${encodeURIComponent(company.shopname)}`} className="text-13 font-bold" style={{ color: '#c2410c', textDecoration: 'none' }}>
+							More from this company →
+						</Link>
+					)}
 				</div>
 			)}
 			<div className="mt-12 text-12" style={{ color: '#475569' }}>

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { selectUser } from 'src/app/auth/user/store/userSlice';
+import { selectIsUserGuest, selectUser } from 'src/app/auth/user/store/userSlice';
 import { useCreateInspectionSchedule, useGetMyInspectionSchedules, useViewingAvailability } from 'app/configs/data/server-calls/auth/userapp/a_estates/useInspectionScheduleRepo';
 import SidePanel, { ActionButton, chipStyle, fieldStyle } from './SidePanel';
 
@@ -30,6 +30,7 @@ export const pretty = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('e
 /** Drawing screen 8, left panel: pick a day, pick a free hour, leave a phone number, request the viewing. */
 export default function ViewingPanel({ open, onClose, listing, fixedPrice }) {
 	const user = useSelector(selectUser);
+	const guest = useSelector(selectIsUserGuest);
 	const create = useCreateInspectionSchedule();
 	const days = useMemo(nextDays, []);
 	const [day, setDay] = useState('');
@@ -39,7 +40,7 @@ export default function ViewingPanel({ open, onClose, listing, fixedPrice }) {
 	const taken = useViewingAvailability(listing.id, day).data?.data?.taken || [];
 	const today = days[0].iso;
 	// the buyer's own viewings (this home and others) are marked on the calendar so a day or hour is never double-booked
-	const mine = (useGetMyInspectionSchedules().data?.data?.payload || []).filter((v) => ACTIVE.includes(v.status) && dayOf(v.scheduledDate) >= today);
+	const mine = (useGetMyInspectionSchedules(!guest).data?.data?.payload || []).filter((v) => ACTIVE.includes(v.status) && dayOf(v.scheduledDate) >= today);
 	const here = mine.find((v) => v.propertyId === listing.id);
 	const busyDays = new Set(mine.map((v) => dayOf(v.scheduledDate)));
 	const busyHours = mine.filter((v) => dayOf(v.scheduledDate) === day).map((v) => v.scheduledTimeSlot);

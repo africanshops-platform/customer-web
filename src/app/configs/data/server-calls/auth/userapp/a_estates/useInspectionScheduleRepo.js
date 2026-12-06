@@ -58,8 +58,10 @@ export function useCreateInspectionSchedule() {
  * @returns
  * ############################################################
  */
-export function useGetMyInspectionSchedules() {
+export function useGetMyInspectionSchedules(enabled = true) {
 	return useQuery(['__myInspectionSchedules'], () => getMyInspectionSchedulesApi(), {
+		// a guest has no viewings: asking would answer 401 and sign the page out in a loop
+		enabled,
 		staleTime: 30000, // Consider data fresh for 30 seconds
 		onError: (error) => {
 			console.error('Get My Inspection Schedules Error:', error);
