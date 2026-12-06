@@ -215,11 +215,13 @@ export default function EstatePage() {
 											{typeName(h.unitTypeId) || h.title}
 										</span>
 									</div>
-									<div className="text-13 mt-2" style={{ color: '#64748b' }}>
-										{h.title}
-									</div>
+									{!h.title.includes(typeName(h.unitTypeId) || '') && (
+										<div className="text-13 mt-2" style={{ color: '#64748b' }}>
+											{h.title}
+										</div>
+									)}
 									<div className="text-13 mt-8" style={{ color: '#475569' }}>
-										{[h.roomCount != null && `🛏 ${h.roomCount}`, h.sizeSqm && `📐 ${h.sizeSqm} m²`].filter(Boolean).join('   ')}
+										{[h.roomCount != null && `🛏 ${h.roomCount}`, h.sqmArea && `📐 ${h.sqmArea} m²`].filter(Boolean).join('   ')}
 									</div>
 								</div>
 								<div className="flex flex-col items-end justify-between" style={{ minWidth: 150 }}>
