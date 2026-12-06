@@ -1,4 +1,3 @@
-import SaveHeart from '../SaveHeart';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -6,6 +5,7 @@ import { toast } from 'react-toastify';
 import { setSessionRedirectUrl } from '@fuse/core/FuseAuthorization/sessionRedirectUrl';
 import { selectUser, selectIsUserGuest } from 'src/app/auth/user/store/userSlice';
 import { getFixedPriceQuoteApi, useGetFixedPriceQuote } from 'app/configs/data/server-calls/auth/userapp/a_estates/usePropertyAcquisitionRepo';
+import SaveHeart from '../SaveHeart';
 import { naira, companyLink } from '../estateLabels';
 import OfferPanel from './OfferPanel';
 import ViewingPanel from './ViewingPanel';
@@ -87,13 +87,35 @@ export default function PricePanel({ listing, company, onChat }) {
 						<span>Price</span>
 						<span>{naira(quote.agreedPrice)}</span>
 					</div>
-					<div className="flex justify-between">
-						<span>Transaction fee</span>
-						<span>{naira(quote.legalFee)}</span>
-					</div>
+					{quote.legalFee > 0 && (
+						<div className="flex justify-between">
+							<span>Transaction fee</span>
+							<span>{naira(quote.legalFee)}</span>
+						</div>
+					)}
 					<div className="flex justify-between font-extrabold mt-4">
 						<span>Total</span>
 						<span>{naira(quote.totalDue)}</span>
+					</div>
+				</div>
+			)}
+			{(listing.serviceChargeYearly > 0 || listing.cautionFee > 0) && (
+				<div className="mt-12 text-14" data-testid="other-charges">
+					<div className="font-bold mb-4">Other charges to know about</div>
+					{listing.serviceChargeYearly > 0 && (
+						<div className="flex justify-between">
+							<span>Service charge (every year)</span>
+							<span>{naira(listing.serviceChargeYearly)}</span>
+						</div>
+					)}
+					{listing.cautionFee > 0 && (
+						<div className="flex justify-between">
+							<span>Caution fee (refundable deposit)</span>
+							<span>{naira(listing.cautionFee)}</span>
+						</div>
+					)}
+					<div className="text-12" style={{ color: '#64748b' }}>
+						The price above is the whole price of the home. These are separate and are not part of it.
 					</div>
 				</div>
 			)}

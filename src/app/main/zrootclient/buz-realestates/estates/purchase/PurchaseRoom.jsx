@@ -467,10 +467,12 @@ export default function PurchaseRoom() {
 										<span>Property price</span>
 										<span className="font-bold">{naira(quote.agreedPrice)}</span>
 									</div>
-									<div className="flex justify-between text-14 py-2">
-										<span>Transaction fee</span>
-										<span className="font-bold">{naira(quote.legalFee)}</span>
-									</div>
+									{quote.legalFee > 0 && (
+										<div className="flex justify-between text-14 py-2">
+											<span>Transaction fee</span>
+											<span className="font-bold">{naira(quote.legalFee)}</span>
+										</div>
+									)}
 									{plan && (
 										<div className="flex justify-between text-14 py-2">
 											<span>Installment interest</span>
