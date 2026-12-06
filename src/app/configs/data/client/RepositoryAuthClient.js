@@ -864,3 +864,7 @@ export const replySupportTicket = (id, body) => AuthApi().post(`/support-tickets
 /** launch-75: a signed-in buyer registers interest in an estate (interest only, no money). The buyer id comes from the token. */
 export const registerEstateInterestApi = (slug, data) => AuthApi().post(`/real-estate/estates/${encodeURIComponent(slug)}/interest`, data);
 export const getMyEstateInterestsApi = () => AuthApi().get('/real-estate/estates/interest/mine');
+
+/** launch-75: the buyer's chat with the company that listed a home. The buyer id comes from the token. */
+export const getMyEnquiryApi = (propertyId) => AuthApi().get(`/real-estate/enquiries/property/${propertyId}`);
+export const sendEnquiryApi = ({ propertyId, ...body }) => AuthApi().post(`/real-estate/enquiries/property/${propertyId}`, body);

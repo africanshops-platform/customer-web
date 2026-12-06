@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { selectUser } from 'src/app/auth/user/store/userSlice';
 import { useGetEstateProperty } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatePropertiesRepo';
 import { useGetMerchantPreview } from 'app/configs/data/server-calls/auth/userapp/a_merchants/useMerchantRepo';
 import { PageSkeleton } from 'src/app/shared-components/loading';
 import useGetUserAppSetting from 'app/configs/data/server-calls/auth/userapp/a_userapp_settings/useAppSettingDomain';
 import ServiceStatusLandingPage from '../../../aapp-settings-from-admin/ServiceStatusLandingPage';
 import ImageGalleryView from '../../realestateSinglePage/shared-components/ImageGalleryView';
-import GlobalChat from '../../realestate-components/GlobalChat';
+import EnquiryChat from './EnquiryChat';
 import EstatesShell from '../EstatesShell';
 import EstatesMap from '../EstatesMap';
 import PricePanel from './PricePanel';
@@ -46,7 +44,6 @@ function Fact({ value, caption }) {
 function HomeContent() {
 	const { slug } = useParams();
 	const navigate = useNavigate();
-	const user = useSelector(selectUser);
 	const { data, isLoading, isError } = useGetEstateProperty(slug);
 	const listing = data?.data?.propertyListing;
 	const company = useGetMerchantPreview(listing?.shop)?.data?.data?.merchant;
@@ -94,6 +91,7 @@ function HomeContent() {
 								Areas only for standalone homes.
 							</div>
 							<PricePanel listing={listing} company={company} onChat={() => setChatOpen(true)} />
+							<div style={{ height: 56 }} aria-hidden />
 						</>
 					}
 				/>
@@ -157,7 +155,7 @@ function HomeContent() {
 			</div>
 
 			<ImageGalleryView open={allPhotos} onClose={() => setAllPhotos(false)} images={listing.listingImages || []} propertyData={{ title: listing.title, shortDescription: listing.description, rating: listing.rating, reviewCount: listing.numReviews }} />
-			{user?.id && <GlobalChat isOpen={chatOpen} onToggle={() => setChatOpen((o) => !o)} realtorName={company?.shopname || 'Listing agent'} />}
+			<EnquiryChat propertyId={listing.id} company={company} open={chatOpen} onOpenChange={setChatOpen} />
 		</EstatesShell>
 	);
 }

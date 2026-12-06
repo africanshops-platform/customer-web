@@ -86,7 +86,7 @@ export default function PricePanel({ listing, company, onChat }) {
 					🤝 Make an offer
 				</button>
 			)}
-			<button type="button" onClick={gated(onChat)} style={action(false)}>
+			<button type="button" onClick={onChat} style={action(false)}>
 				💬 Chat with the agent
 			</button>
 			{fixed && quote && (
