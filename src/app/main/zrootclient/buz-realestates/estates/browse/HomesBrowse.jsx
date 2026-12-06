@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import useGetAllEstateProperties from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatePropertiesRepo';
+import { useInfiniteEstateProperties } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatePropertiesRepo';
 import useGetUserAppSetting from 'app/configs/data/server-calls/auth/userapp/a_userapp_settings/useAppSettingDomain';
 import { useCreateAlert } from 'app/configs/data/server-calls/auth/userapp/a_estates/useShortlistRepo';
 import EmptyState from 'app/shared-components/empty/EmptyState';
@@ -10,8 +10,8 @@ import ServiceStatusLandingPage from '../../../aapp-settings-from-admin/ServiceS
 import DirectorySwitch from '../../../shared-directory/DirectorySwitch';
 import NearMeBar from '../../../shared-near/NearMeBar';
 import useNearMe from '../../../shared-near/useNearMe';
+import InfiniteList, { PAGE_SIZE } from 'app/shared-components/infinite/InfiniteList';
 import DemoSidebar from '../../realestatePage/shared-components/DemoSidebar';
-import PaginationBar from '../../realestatePage/shared-components/PaginationBar';
 import EstatesShell from '../EstatesShell';
 import EstatesMap from '../EstatesMap';
 import SaveHeart from '../SaveHeart';
@@ -75,17 +75,15 @@ function AlertButton({ filters }) {
 function ActiveBrowse() {
 	const [homeSearch] = useSearchParams();
 	const [filters, setFilters] = useState(() => (homeSearch.get('q') ? { title: homeSearch.get('q') } : {}));
-	const [page, setPage] = useState(1);
-	const [perPage, setPerPage] = useState(8);
 	const [hoverId, setHoverId] = useState(null);
 	const goFirst = useRef(() => {});
 	const nm = useNearMe(useCallback(() => goFirst.current(), []));
-	goFirst.current = () => setPage(1);
+	goFirst.current = () => {};
 
-	const query = useMemo(() => ({ ...filters, limit: perPage, offset: (page - 1) * perPage, ...(nm.nearParams || {}) }), [filters, perPage, page, nm.nearParams]);
-	const { data, isLoading, isError, refetch } = useGetAllEstateProperties(query);
-	const homes = useMemo(() => data?.data?.propertyListings || [], [data]);
-	const total = data?.data?.pagination?.total || 0;
+	const query = useMemo(() => ({ ...filters, ...(nm.nearParams || {}) }), [filters, nm.nearParams]);
+	const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteEstateProperties(query, PAGE_SIZE);
+	const homes = useMemo(() => (data?.pages || []).flatMap((p) => p?.data?.propertyListings || []), [data]);
+	const total = data?.pages?.[0]?.data?.pagination?.total || 0;
 
 	// the left filter hands back a form state; only fields the listings route reads are sent
 	const onFilterChange = useCallback(
@@ -101,7 +99,6 @@ function ActiveBrowse() {
 			if (f.sittingroomCount) next.sittingroomCount = f.sittingroomCount;
 			nm.applyRegion(f.regionCenter);
 			setFilters(next);
-			setPage(1);
 		},
 		[nm.applyRegion]
 	);
@@ -118,9 +115,9 @@ function ActiveBrowse() {
 		body = (
 			<>
 				<div className="grid gap-16 grid-cols-1 md:grid-cols-2">
-					{homes.map((h, i) => <HomeCard key={h.id} home={h} n={i + 1 + (page - 1) * perPage} onHover={setHoverId} />)}
+					{homes.map((h, i) => <HomeCard key={h.id} home={h} n={i + 1} onHover={setHoverId} />)}
 				</div>
-				<PaginationBar totalItems={total} currentPage={page} itemsPerPage={perPage} onPageChange={setPage} onItemsPerPageChange={(n) => { setPerPage(n); setPage(1); }} />
+				<InfiniteList hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage} fetchNextPage={fetchNextPage} shown={homes.length} total={total} />
 			</>
 		);
 
