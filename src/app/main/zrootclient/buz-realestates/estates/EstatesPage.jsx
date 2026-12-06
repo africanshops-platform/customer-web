@@ -1,5 +1,6 @@
 import EmptyState from 'app/shared-components/empty/EmptyState';
 import { useMemo, useState } from 'react';
+import useUrlFilters from './useUrlFilters';
 import { Link } from 'react-router-dom';
 import { Slider } from '@mui/material';
 import { useGetEstates } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
@@ -75,10 +76,15 @@ export function EstateCard({ estate, index, onHover }) {
 
 /** launch-75: All estates, built to screen 4 of the approved drawing (customer-estates-v2): filters, near-me bar, stage pills, photo cards, map. */
 export default function EstatesPage() {
-	const [stage, setStage] = useState('');
-	const [q, setQ] = useState('');
-	const [state, setState] = useState('');
-	const [price, setPrice] = useState(null);
+	// the filters live in the address (?stage=PRESALE&q=palm&state=Lagos&price=30000000-90000000), so a reload keeps them
+	const [urlFilters, setUrlFilters] = useUrlFilters(['stage', 'q', 'state', 'price']);
+	const { stage, q, state } = urlFilters;
+	const setStage = (v) => setUrlFilters({ stage: v });
+	const setQ = (v) => setUrlFilters({ q: v });
+	const setState = (v) => setUrlFilters({ state: v });
+	const priceParts = urlFilters.price.split('-').map(Number);
+	const price = priceParts.length === 2 && priceParts.every(Number.isFinite) ? priceParts : null;
+	const setPrice = (v) => setUrlFilters({ price: v ? `${Math.round(v[0])}-${Math.round(v[1])}` : '' });
 	const [hoverId, setHoverId] = useState(null);
 	const nm = useNearMe(undefined, { autoStart: false });
 	const { data, isLoading, isError } = useGetEstates({ limit: 50 });
@@ -106,10 +112,7 @@ export default function EstatesPage() {
 	const shown = all.filter((e) => matches(e));
 	const countFor = (s) => all.filter((e) => matches(e, true) && (!s || e.stage === s)).length;
 	const reset = () => {
-		setStage('');
-		setQ('');
-		setState('');
-		setPrice(null);
+		setUrlFilters({ stage: '', q: '', state: '', price: '' });
 		nm.clear();
 	};
 
