@@ -36,7 +36,7 @@ import FoodMartSingleMenuWithContentScrollPage from "../main/zrootclient/buz-foo
 import SingleProductWithContentScrollPage from "../main/zrootclient/buz-marketplace/shops/singleProductPage/SingleProductWithContentScrollPage";
 import MarketplaceProductsByCatWithContentScrollPage from "../main/zrootclient/buz-marketplace/shops/marketplaceProductsByCat/MarketplaceProductsByCatWithContentScrollPage";
 import StorePage, { StoreRedirect } from "../main/zrootclient/buz-marketplace/shops/storePage/StorePage";
-import RealestatePageWithSidebarsContentScrollComponent from "../main/zrootclient/buz-realestates/realestatePage/RealestatePageWithSidebarsContentScrollComponent";
+import HomesBrowse from "../main/zrootclient/buz-realestates/estates/browse/HomesBrowse";
 import HomePage from "../main/zrootclient/buz-realestates/estates/home/HomePage";
 import EstatesPage from "../main/zrootclient/buz-realestates/estates/EstatesPage";
 import EstatePage from "../main/zrootclient/buz-realestates/estates/EstatePage";
@@ -433,7 +433,7 @@ const routes = [
         },
       },
     },
-    element: <RealestatePageWithSidebarsContentScrollComponent />,
+    element: <HomesBrowse />,
   },
   {
     path: "/realestate/listings/:slug/view",
