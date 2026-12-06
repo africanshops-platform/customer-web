@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Dialog } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { selectUser } from 'src/app/auth/user/store/userSlice';
 import { useGetEstateProperty } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatePropertiesRepo';
@@ -8,6 +7,7 @@ import { useGetMerchantPreview } from 'app/configs/data/server-calls/auth/userap
 import { PageSkeleton } from 'src/app/shared-components/loading';
 import useGetUserAppSetting from 'app/configs/data/server-calls/auth/userapp/a_userapp_settings/useAppSettingDomain';
 import ServiceStatusLandingPage from '../../../aapp-settings-from-admin/ServiceStatusLandingPage';
+import ImageGalleryView from '../../realestateSinglePage/shared-components/ImageGalleryView';
 import GlobalChat from '../../realestate-components/GlobalChat';
 import EstatesShell from '../EstatesShell';
 import EstatesMap from '../EstatesMap';
@@ -103,7 +103,7 @@ function HomeContent() {
 				← Back to results
 			</button>
 
-			<div id="photos" className="grid gap-8 mt-12" style={{ gridTemplateColumns: photos.length > 1 ? '2fr 1fr' : '1fr', borderRadius: 20, overflow: 'hidden' }}>
+			<div id="photos" role="button" tabIndex={0} aria-label="Open all photos" onClick={() => setAllPhotos(true)} onKeyDown={(e) => e.key === 'Enter' && setAllPhotos(true)} className="grid gap-8 mt-12 cursor-pointer" style={{ gridTemplateColumns: photos.length > 1 ? '2fr 1fr' : '1fr', borderRadius: 20, overflow: 'hidden' }}>
 				<div style={{ minHeight: 320, background: photos[0] ? `center/cover url(${photos[0]})` : 'linear-gradient(135deg,#e2e8f0,#cbd5e1)' }} />
 				{photos.length > 1 && (
 					<div className="grid gap-8" style={{ gridAutoRows: '1fr' }}>
@@ -113,7 +113,7 @@ function HomeContent() {
 					</div>
 				)}
 			</div>
-			{photos.length > 3 && (
+			{photos.length > 1 && (
 				<button type="button" onClick={() => setAllPhotos(true)} className="mt-8 rounded-full px-14 py-6 text-14 font-bold" style={{ background: '#fff', border: '1px solid #e2e8f0' }}>
 					▦ All photos ({photos.length})
 				</button>
@@ -156,13 +156,7 @@ function HomeContent() {
 				</div>
 			</div>
 
-			<Dialog open={allPhotos} onClose={() => setAllPhotos(false)} maxWidth="md" fullWidth>
-				<div className="grid gap-8 p-12 sm:grid-cols-2">
-					{photos.map((u) => (
-						<img key={u} src={u} alt="" style={{ width: '100%', borderRadius: 12 }} />
-					))}
-				</div>
-			</Dialog>
+			<ImageGalleryView open={allPhotos} onClose={() => setAllPhotos(false)} images={listing.listingImages || []} propertyData={{ title: listing.title, shortDescription: listing.description, rating: listing.rating, reviewCount: listing.numReviews }} />
 			{user?.id && <GlobalChat isOpen={chatOpen} onToggle={() => setChatOpen((o) => !o)} realtorName={company?.shopname || 'Listing agent'} />}
 		</EstatesShell>
 	);
