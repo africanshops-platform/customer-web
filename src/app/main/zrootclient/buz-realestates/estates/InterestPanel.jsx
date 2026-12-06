@@ -23,7 +23,6 @@ export default function InterestPanel({ estate }) {
 	const [error, setError] = useState('');
 	const already = (mine.data?.data?.interests || []).some((i) => i.estate?.slug === estate.slug);
 	const done = already || register.isSuccess;
-	const fullName = [user?.data?.firstName, user?.data?.lastName].filter(Boolean).join(' ') || user?.data?.displayName || '';
 
 	const submit = () => {
 		setError('');
@@ -33,9 +32,9 @@ export default function InterestPanel({ estate }) {
 			return;
 		}
 		if (!consent) return setError('Tick the box so the company may contact you.');
-		if (!phone && !user?.data?.email) return setError('Add a phone number so the company can reach you.');
+		if (!phone && !user?.email) return setError('Add a phone number so the company can reach you.');
 		register.mutate(
-			{ name: fullName || 'Interested buyer', phone: phone || undefined, email: user?.data?.email || undefined, unitTypeId: unitTypeId || undefined, consent: true },
+			{ name: user?.name || 'Interested buyer', phone: phone || undefined, email: user?.email || undefined, unitTypeId: unitTypeId || undefined, consent: true },
 			{ onError: (e) => setError(e?.response?.data?.message || 'Could not register your interest. Try again.') }
 		);
 	};
