@@ -6,7 +6,7 @@ import { useGetMerchantPreview } from 'app/configs/data/server-calls/auth/userap
 import { PageSkeleton } from 'src/app/shared-components/loading';
 import useGetUserAppSetting from 'app/configs/data/server-calls/auth/userapp/a_userapp_settings/useAppSettingDomain';
 import ServiceStatusLandingPage from '../../../aapp-settings-from-admin/ServiceStatusLandingPage';
-import ImageGalleryView from '../../realestateSinglePage/shared-components/ImageGalleryView';
+import ImageGalleryView from './ImageGalleryView';
 import EnquiryChat from './EnquiryChat';
 import EstatesShell from '../EstatesShell';
 import EstatesMap from '../EstatesMap';
