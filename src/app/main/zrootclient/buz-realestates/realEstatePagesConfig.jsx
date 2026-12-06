@@ -4,7 +4,7 @@ const InspectionSchedulesPage = lazy(
   () => import("./real-estate-inspection-schedules/InspectionSchedulesPage"),
 );
 
-const EstateOffersPage = lazy(() => import("./real-estate-offers/EstateOffersPage"));
+const EstateOffersPage = lazy(() => import("./estates/journey/MyOffers"));
 
 const PropertyAcquisitionPage = lazy(
   () => import("./estates/purchase/PurchaseRoom"),

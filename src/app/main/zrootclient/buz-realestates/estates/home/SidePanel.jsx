@@ -41,7 +41,7 @@ export const primaryButton = (busy) => ({
 });
 
 /** The orange action button of every estate panel. While the request runs it shows the platform's small spinner (PendingButton) and cannot be pressed twice. */
-export function ActionButton({ pending, pendingLabel = 'Sending', disabled, onClick, children }) {
+export function ActionButton({ pending, pendingLabel = 'Sending', disabled, onClick, compact, children }) {
 	return (
 		<PendingButton
 			variant="contained"
@@ -51,6 +51,7 @@ export function ActionButton({ pending, pendingLabel = 'Sending', disabled, onCl
 			onClick={onClick}
 			sx={{
 				...primaryButton(false),
+				...(compact && { marginTop: 0, padding: '8px 20px' }),
 				textTransform: 'none',
 				fontSize: 15,
 				'&:hover': { background: 'linear-gradient(135deg,#fb923c,#ea580c)' },

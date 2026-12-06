@@ -714,6 +714,11 @@ export const updateOfferBidApi = (offerId, formData) => {
 	return AuthApi().put(`${API_ENDPOINTS.UPDATE_OFFER_BID}/${offerId}`, formData);
 };
 
+/** *Accept the seller's counter offer */
+export const acceptCounterOfferApi = (offerId) => {
+	return AuthApi().put(`${API_ENDPOINTS.ACCEPT_COUNTER_OFFER}/${offerId}`);
+};
+
 /** *Withdraw Offer */
 export const withdrawOfferApi = (offerId) => {
 	return AuthApi().delete(`${API_ENDPOINTS.WITHDRAW_OFFER}/${offerId}`);

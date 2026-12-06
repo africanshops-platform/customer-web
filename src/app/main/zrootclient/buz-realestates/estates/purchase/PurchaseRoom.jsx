@@ -10,6 +10,7 @@ import EstatesMap from '../EstatesMap';
 import { naira } from '../estateLabels';
 import { ActionButton, fieldStyle } from '../home/SidePanel';
 import ClienttErrorPage from '../../../components/ClienttErrorPage';
+import JourneyNav from '../journey/JourneyNav';
 
 const STEPS = ['Accepted', 'Documents', 'Transfer', 'We confirm', 'Agreements', 'Handover'];
 /** Where a purchase stands on the stepper, by its status. No purchase yet = the buyer is at the Transfer step. */
@@ -400,22 +401,6 @@ export default function PurchaseRoom() {
 	const [plan, setPlan] = useState(null);
 	const payNow = plan ? plan.deposit : quote?.totalDue;
 
-	const left = (
-		<div data-testid="purchase-nav">
-			<div className="text-22 font-extrabold mb-8">My journey</div>
-			{[
-				['Viewings', '/realestate/my-inspection-schedules'],
-				['Offers', '/realestate/my-offers']
-			].map(([label, to]) => (
-				<Link key={to} to={to} className="block rounded-xl px-12 py-10 mb-4 text-15 font-semibold" style={{ color: '#0f2a4a', background: '#fff', textDecoration: 'none' }}>
-					{label}
-				</Link>
-			))}
-			<div className="block rounded-xl px-12 py-10 mb-4 text-15 font-extrabold" style={{ color: '#fff', background: '#0f2a4a' }}>
-				Purchase
-			</div>
-		</div>
-	);
 
 	let stepIndex = docsReady ? 2 : 1;
 	if (purchase) stepIndex = STEP_OF[purchase.status] ?? 3;
@@ -461,7 +446,7 @@ export default function PurchaseRoom() {
 
 	return (
 		<EstatesShell
-			left={left}
+			left={<JourneyNav active="Purchase" />}
 			right={
 				<EstatesMap
 					items={items}
