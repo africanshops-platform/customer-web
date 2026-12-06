@@ -1,3 +1,4 @@
+import EmptyState from 'app/shared-components/empty/EmptyState';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Dialog } from '@mui/material';
@@ -141,7 +142,7 @@ function AlertsBox() {
 			<div className="text-18 font-extrabold">🔔 My alerts</div>
 			<div className="text-13 mb-8" style={{ color: '#64748b' }}>We tell you here when a new home fits one of these, or an estate you follow adds a home.</div>
 			{alerts.isLoading && <div className="text-14" style={{ color: '#64748b' }}>Loading your alerts</div>}
-			{!alerts.isLoading && list.length === 0 && <div className="text-14" style={{ color: '#64748b' }}>No alerts yet.</div>}
+			{!alerts.isLoading && list.length === 0 && <EmptyState compact variant="bell" title="No alerts yet" text="Save a search below, or follow an estate." />}
 			{list.map((a) => (
 				<div key={a.id} className="flex flex-wrap items-center gap-8 py-8" style={{ borderTop: '1px solid #f1f5f9' }} data-testid="alert-row">
 					<div className="flex-1 min-w-0 text-15 font-bold" style={{ color: '#0f2a4a' }}>{a.label}</div>
@@ -180,7 +181,7 @@ export default function SavedHomes() {
 						⇄ Compare {pickedHomes.length} selected
 					</button>
 				</div>
-				{favs.length === 0 && <div className="text-15" style={{ color: '#64748b' }}>Tap the heart on a home to keep it here.</div>}
+				{favs.length === 0 && <EmptyState variant="heart" title="No saved homes yet" text="Tap the heart on a home to keep it here and compare it later." actionLabel="Browse estates" to="/realestate/estates" />}
 				{favs.map((f, i) => <SavedCard key={f.id} fav={f} n={i + 1} picked={picked.includes(f.property.id)} onPick={pick} />)}
 				<CompareDialog homes={comparing ? pickedHomes : []} onClose={() => setComparing(false)} />
 			</div>

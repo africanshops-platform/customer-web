@@ -1,3 +1,4 @@
+import EmptyState from 'app/shared-components/empty/EmptyState';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAcceptCounterOffer, useGetMyOffers, useUpdateOfferBid, useWithdrawOffer } from 'app/configs/data/server-calls/auth/userapp/a_estates/useOffersRepo';
@@ -160,7 +161,7 @@ export default function MyOffers() {
 						</button>
 					))}
 				</div>
-				{shown.length === 0 && <div className="text-15" style={{ color: '#64748b' }}>No offers here yet.</div>}
+				{shown.length === 0 && <EmptyState variant="offer" title="No offers here yet" text="Found a home you want at a better price? Make an offer from its page." actionLabel="Browse estates" to="/realestate/estates" />}
 				{shown.map((o, i) => (
 					<OfferCard key={o.id} offer={o} n={i + 1} />
 				))}

@@ -1,3 +1,4 @@
+import EmptyState from 'app/shared-components/empty/EmptyState';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -151,7 +152,7 @@ export default function MyViewings() {
 						<button key={key} type="button" onClick={() => setFilter(key)} className="rounded-full px-14 py-6 text-13 font-bold" style={{ background: filter === key ? '#0f2a4a' : '#fff', color: filter === key ? '#fff' : '#0f2a4a', border: '1px solid #cbd5e1' }}>{label}</button>
 					))}
 				</div>
-				{shown.length === 0 && <div className="text-15" style={{ color: '#64748b' }}>No viewings here yet.</div>}
+				{shown.length === 0 && <EmptyState variant="viewing" title="No viewings here yet" text="Pick a home you like and ask to see it. The company confirms the day." actionLabel="Browse estates" to="/realestate/estates" />}
 				{shown.map((v, i) => <ViewingCard key={v.id} viewing={v} n={i + 1} />)}
 			</div>
 		);

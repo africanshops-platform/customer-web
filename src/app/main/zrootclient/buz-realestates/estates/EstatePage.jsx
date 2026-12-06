@@ -1,3 +1,5 @@
+import EmptyState from 'app/shared-components/empty/EmptyState';
+import FollowEstate from './FollowEstate';
 import SaveHeart from './SaveHeart';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -59,12 +61,7 @@ export default function EstatePage() {
 	if (isLoading) return <PageSkeleton title="Loading this estate" body="cards" />;
 	if (isError || !estate) {
 		return (
-			<div className="p-32" data-testid="estate-missing">
-				<div className="text-20 font-bold">This estate is not available</div>
-				<Link to="/realestate/estates" style={{ color: '#ea580c', textDecoration: 'none' }}>
-					‹ All estates
-				</Link>
-			</div>
+			<EmptyState testId="estate-missing" variant="missing" title="This estate is not available" text="It may have been taken down, or the link is not right. Browse the estates that are open now." actionLabel="See all estates" to="/realestate/estates" />
 		);
 	}
 	const photos = Array.isArray(estate.images) ? estate.images : [];
@@ -155,6 +152,9 @@ export default function EstatePage() {
 						{estate.locationLabel}
 						{estate.deliveryDate ? ` · delivery ${new Date(estate.deliveryDate).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}` : ''}
 					</div>
+					<div className="mt-12">
+						<FollowEstate estateId={estate.id} />
+					</div>
 					<div className="flex flex-wrap gap-8 mt-16">
 						<Tile value={estate.availableCount} caption="available" />
 						<Tile value={(estate.unitTypes || []).length} caption="home types" />
@@ -187,8 +187,8 @@ export default function EstatePage() {
 						))}
 					</div>
 					{shown.length === 0 && (
-						<div className="rounded-2xl bg-white p-24" style={{ color: '#64748b' }}>
-							No homes are listed right now.
+						<div className="rounded-2xl bg-white">
+							<EmptyState compact variant="search" title="No homes listed right now" text="Follow this estate and we will tell you when a home is added." />
 						</div>
 					)}
 					{shown.map((h, i) => {

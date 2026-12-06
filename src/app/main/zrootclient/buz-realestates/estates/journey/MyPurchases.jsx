@@ -1,3 +1,4 @@
+import EmptyState from 'app/shared-components/empty/EmptyState';
 import { Link } from 'react-router-dom';
 import { useMyAcquisitions } from 'app/configs/data/server-calls/auth/userapp/a_estates/useShortlistRepo';
 import PageSkeleton from 'app/shared-components/loading/PageSkeleton';
@@ -79,11 +80,7 @@ export default function MyPurchases() {
 			<div data-testid="my-purchases">
 				<div className="text-24 font-extrabold">Purchases</div>
 				<div className="text-14 mb-12" style={{ color: '#64748b' }}>Every home you have started to buy, and where each one stands.</div>
-				{list.length === 0 && (
-					<div className="text-15" style={{ color: '#64748b' }}>
-						Nothing yet. When an offer is accepted, or you buy a fixed-price home, it appears here.
-					</div>
-				)}
+				{list.length === 0 && <EmptyState variant="purchase" title="No purchases yet" text="When an offer is accepted, or you buy a fixed-price home, it appears here." actionLabel="Browse estates" to="/realestate/estates" />}
 				{list.map((a) => <PurchaseCard key={a.id} a={a} />)}
 			</div>
 		);

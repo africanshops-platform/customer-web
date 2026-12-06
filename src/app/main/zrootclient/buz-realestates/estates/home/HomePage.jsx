@@ -1,3 +1,4 @@
+import EmptyState from 'app/shared-components/empty/EmptyState';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useGetEstateProperty } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatePropertiesRepo';
@@ -53,12 +54,7 @@ function HomeContent() {
 	if (isLoading) return <PageSkeleton title="Loading this home" body="cards" />;
 	if (isError || !listing) {
 		return (
-			<div className="p-32" data-testid="home-missing">
-				<div className="text-20 font-bold">This home is not available</div>
-				<button type="button" onClick={() => navigate(-1)} style={{ color: '#ea580c' }}>
-					‹ Back
-				</button>
-			</div>
+			<EmptyState testId="home-missing" variant="missing" title="This home is not available" text="It may have been sold, let, or taken down." actionLabel="Go back" onClick={() => navigate(-1)} />
 		);
 	}
 	const photos = (Array.isArray(listing.listingImages) ? listing.listingImages : []).map((p) => p.url).filter(Boolean);

@@ -1,3 +1,4 @@
+import EmptyState from 'app/shared-components/empty/EmptyState';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Slider } from '@mui/material';
@@ -213,9 +214,8 @@ export default function EstatesPage() {
 				{isLoading && <PageSkeleton title="Loading estates" body="cards" />}
 				{isError && <p style={{ color: '#b91c1c' }}>Could not load estates. Try again in a moment.</p>}
 				{!isLoading && !isError && shown.length === 0 && (
-					<div className="rounded-2xl bg-white p-32 text-center" data-testid="no-estates">
-						<div className="text-20 font-bold">No estates match</div>
-						<p style={{ color: '#64748b' }}>Estates appear here once a company has released one and our team has checked its title. Try clearing a filter.</p>
+					<div className="rounded-2xl bg-white" data-testid="no-estates">
+						<EmptyState variant="search" title="No estates match" text="Estates appear here once a company has released one and our team has checked its title. Try clearing a filter." />
 					</div>
 				)}
 				<div className="grid gap-16 grid-cols-1 md:grid-cols-2">
