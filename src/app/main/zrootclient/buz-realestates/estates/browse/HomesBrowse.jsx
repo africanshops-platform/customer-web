@@ -14,7 +14,7 @@ import DirectorySwitch from '../../../shared-directory/DirectorySwitch';
 import NearMeBar from '../../../shared-near/NearMeBar';
 import useNearMe from '../../../shared-near/useNearMe';
 import InfiniteList, { PAGE_SIZE } from 'app/shared-components/infinite/InfiniteList';
-import FindAHome, { EMPTY_FORM, HOME_TYPES, MAX_PRICE } from './FindAHome';
+import FindAHome, { FILTER_PARAMS, formFromParams, formToParams, HOME_TYPES, MAX_PRICE } from './FindAHome';
 import EstatesShell from '../EstatesShell';
 import EstatesMap, { homeMapItem } from '../EstatesMap';
 import SaveHeart from '../SaveHeart';
@@ -100,19 +100,12 @@ function FilterChips({ form, setForm }) {
 }
 
 function ActiveBrowse() {
-	const [homeSearch] = useSearchParams();
+	const [homeSearch, setHomeSearch] = useSearchParams();
 	// ?shop= opens the list on one company's homes (from "More from this company" on a home); ?company= is only its name for the banner
 	const shopId = homeSearch.get('shop');
 	const companyName = homeSearch.get('company');
-	// the Discover page sends its search here as ?use= (SALE or RENT), ?type= (HOUSE, APARTMENT, LAND or SHOP_OFFICE), ?max= (a price) and ?q= (a word)
-	const [form, setForm] = useState(() => ({
-		...EMPTY_FORM,
-		keyword: homeSearch.get('q') || '',
-		propertyUseCase: ['SALE', 'RENT'].includes(homeSearch.get('use')) ? homeSearch.get('use') : '',
-		propertyType: HOME_TYPES.some(([v]) => v === homeSearch.get('type')) ? homeSearch.get('type') : '',
-		priceRange: [0, Number(homeSearch.get('max')) > 0 ? Number(homeSearch.get('max')) : MAX_PRICE],
-		inEstate: homeSearch.get('estate') === '1'
-	}));
+	// the filters come from the address (the Discover search sends the same names) and are written back to it as they change
+	const [form, setForm] = useState(() => formFromParams(homeSearch));
 	const [filters, setFilters] = useState({});
 	const [hoverId, setHoverId] = useState(null);
 	const nm = useNearMe();
@@ -122,6 +115,19 @@ function ActiveBrowse() {
 	const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteEstateProperties(query, PAGE_SIZE);
 	const homes = useMemo(() => (data?.pages || []).flatMap((p) => p?.data?.propertyListings || []), [data]);
 	const total = data?.pages?.[0]?.data?.pagination?.total || 0;
+
+	// keep the address in step with the form (replace, so Back does not step through every click); other parameters (shop, view, find) stay
+	useEffect(() => {
+		setHomeSearch(
+			(prev) => {
+				const next = new URLSearchParams(prev);
+				[...Object.values(FILTER_PARAMS), 'min', 'max', 'estate'].forEach((k) => next.delete(k));
+				Object.entries(formToParams(form)).forEach(([k, v]) => next.set(k, v));
+				return next.toString() === prev.toString() ? prev : next;
+			},
+			{ replace: true }
+		);
+	}, [form, setHomeSearch]);
 
 	// the form becomes the query (the keyword waits half a second); only fields the listings route reads are sent
 	useEffect(() => {

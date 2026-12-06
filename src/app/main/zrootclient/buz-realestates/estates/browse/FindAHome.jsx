@@ -11,6 +11,45 @@ export const HOME_TYPES = [['HOUSE', 'House'], ['APARTMENT', 'Apartment'], ['LAN
 
 export const EMPTY_FORM = { keyword: '', propertyUseCase: '', country: '', state: '', lga: '', district: '', priceRange: [0, MAX_PRICE], roomCount: '', sittingroomCount: '', propertyType: '', inEstate: false, locationLabel: '', sort: '' };
 
+/**
+ * The filters live in the address (?use=SALE&type=APARTMENT&max=50000000&rooms=2), so a reload, a shared link and Back all keep them.
+ * The names are the ones the Discover search already sends.
+ */
+export const FILTER_PARAMS = { keyword: 'q', propertyUseCase: 'use', country: 'country', state: 'state', lga: 'lga', district: 'district', roomCount: 'rooms', sittingroomCount: 'sitting', propertyType: 'type', sort: 'sort' };
+
+/** The form as address parameters; a field left at its default adds nothing. */
+export function formToParams(form) {
+	const out = {};
+	Object.entries(FILTER_PARAMS).forEach(([field, name]) => {
+		if (form[field]) out[name] = String(form[field]);
+	});
+	if (form.priceRange[0] > 0) out.min = String(form.priceRange[0]);
+	if (form.priceRange[1] < MAX_PRICE) out.max = String(form.priceRange[1]);
+	if (form.inEstate) out.estate = '1';
+	return out;
+}
+
+/** The form from the address; anything unknown or out of range falls back to its default. */
+export function formFromParams(params) {
+	const get = (name) => params.get(name) || '';
+	const number = (name) => (Number(get(name)) > 0 ? Number(get(name)) : 0);
+	return {
+		...EMPTY_FORM,
+		keyword: get('q'),
+		propertyUseCase: ['SALE', 'RENT'].includes(get('use')) ? get('use') : '',
+		country: get('country'),
+		state: get('state'),
+		lga: get('lga'),
+		district: get('district'),
+		roomCount: number('rooms') || '',
+		sittingroomCount: number('sitting') || '',
+		propertyType: HOME_TYPES.some(([v]) => v === get('type')) ? get('type') : '',
+		sort: ['price_asc', 'price_desc'].includes(get('sort')) ? get('sort') : '',
+		priceRange: [Math.min(number('min'), MAX_PRICE), number('max') > 0 ? Math.min(number('max'), MAX_PRICE) : MAX_PRICE],
+		inEstate: get('estate') === '1'
+	};
+}
+
 const field = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '10px 12px', width: '100%', fontSize: 14 };
 const heading = { fontSize: 11, letterSpacing: '.06em', color: '#64748b', fontWeight: 700, margin: '16px 0 6px' };
 const chip = (on) => ({ background: on ? '#fff7ed' : '#fff', color: on ? '#c2410c' : '#334155', border: `1px solid ${on ? '#fb923c' : '#e2e8f0'}`, borderRadius: 999, padding: '6px 12px', fontSize: 13, fontWeight: 600 });
