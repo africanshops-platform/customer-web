@@ -64,7 +64,8 @@ export default function PlanPayment() {
 						<div className="flex-1 min-w-0">
 							<div className="text-16 font-extrabold" style={{ color: '#0f2a4a' }}>{home?.title}</div>
 							<div className="text-18 font-extrabold" style={{ color: '#c2410c' }}>
-								{naira(data.agreedPrice)} <span className="text-13 font-semibold" style={{ color: '#64748b' }}>+ transaction fee {naira(data.legalFee)}</span>
+								{naira(data.agreedPrice)}
+								{data.legalFee > 0 && <span className="text-13 font-semibold" style={{ color: '#64748b' }}> + transaction fee {naira(data.legalFee)}</span>}
 							</div>
 							<span className="text-12 font-extrabold rounded-full px-10 py-4" style={{ background: plans.length ? '#dcfce7' : '#fee2e2', color: plans.length ? '#166534' : '#991b1b' }}>
 								{plans.length ? 'Pay by installments allowed' : 'Pay in full only'}
