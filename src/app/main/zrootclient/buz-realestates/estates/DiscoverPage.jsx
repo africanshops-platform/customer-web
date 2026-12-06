@@ -10,6 +10,7 @@ import EstatesShell from './EstatesShell';
 import EstatesMap from './EstatesMap';
 import { EstateCard } from './EstatesPage';
 import { HomeCard } from './browse/HomesBrowse';
+import { HOME_TYPES } from './browse/FindAHome';
 import { estatePoint } from './geo';
 
 const BUDGETS = [['', 'Any'], ['50000000', 'Up to ₦50m'], ['100000000', 'Up to ₦100m'], ['250000000', 'Up to ₦250m'], ['500000000', 'Up to ₦500m']];
@@ -77,8 +78,7 @@ function HeroSearch({ cover }) {
 						<span style={cap}>TYPE</span>
 						<select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)} style={select}>
 							<option value="">Any home</option>
-							<option value="BUILDING">Building</option>
-							<option value="LAND">Land</option>
+							{HOME_TYPES.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
 						</select>
 					</label>
 					<label style={{ ...cell, borderRight: 'none' }}>
@@ -98,8 +98,10 @@ const CHIPS = [
 	['✨ All', '/realestate/listings'],
 	['🏘️ Estates', '/realestate/estates'],
 	['🚀 Presales', '/realestate/estates'],
-	['🏡 Buildings', '/realestate/listings?type=BUILDING'],
-	['🌱 Land', '/realestate/listings?type=LAND']
+	['🏡 Houses', '/realestate/listings?type=HOUSE'],
+	['🏢 Apartments', '/realestate/listings?type=APARTMENT'],
+	['🌱 Land', '/realestate/listings?type=LAND'],
+	['🏬 Shops and offices', '/realestate/listings?type=SHOP_OFFICE']
 ];
 
 /** Drawing screen 1: the new front door. Search first, then estates and homes worth stopping for. */

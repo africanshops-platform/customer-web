@@ -6,6 +6,9 @@ import { pickRegionCenter } from 'src/app/main/zrootclient/shared-near/regionCen
 import { naira } from '../estateLabels';
 
 export const MAX_PRICE = 1000000000;
+/** The home types a buyer can pick (Land is the listing's category; the others are kinds of building). */
+export const HOME_TYPES = [['HOUSE', 'House'], ['APARTMENT', 'Apartment'], ['LAND', 'Land'], ['SHOP_OFFICE', 'Shop or office']];
+
 export const EMPTY_FORM = { keyword: '', propertyUseCase: '', country: '', state: '', lga: '', district: '', priceRange: [0, MAX_PRICE], roomCount: '', sittingroomCount: '', propertyType: '', inEstate: false, locationLabel: '', sort: '' };
 
 const field = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '10px 12px', width: '100%', fontSize: 14 };
@@ -126,7 +129,7 @@ export default function FindAHome({ form, setForm, onRegionCenter, matches }) {
 
 			<div style={heading}>HOME TYPE</div>
 			<div className="flex flex-wrap gap-8">
-				{[['BUILDING', 'Building'], ['LAND', 'Land']].map(([v, text]) => (
+				{HOME_TYPES.map(([v, text]) => (
 					<button key={v} type="button" aria-pressed={form.propertyType === v} onClick={() => set({ propertyType: form.propertyType === v ? '' : v })} style={chip(form.propertyType === v)}>{text}</button>
 				))}
 			</div>

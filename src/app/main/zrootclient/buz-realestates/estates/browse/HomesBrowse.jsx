@@ -13,7 +13,7 @@ import DirectorySwitch from '../../../shared-directory/DirectorySwitch';
 import NearMeBar from '../../../shared-near/NearMeBar';
 import useNearMe from '../../../shared-near/useNearMe';
 import InfiniteList, { PAGE_SIZE } from 'app/shared-components/infinite/InfiniteList';
-import FindAHome, { EMPTY_FORM, MAX_PRICE } from './FindAHome';
+import FindAHome, { EMPTY_FORM, HOME_TYPES, MAX_PRICE } from './FindAHome';
 import EstatesShell from '../EstatesShell';
 import EstatesMap from '../EstatesMap';
 import SaveHeart from '../SaveHeart';
@@ -83,7 +83,7 @@ function FilterChips({ form, setForm }) {
 	if (form.priceRange[0] > 0 || form.priceRange[1] < MAX_PRICE) chips.push(['price', `${naira(form.priceRange[0])} to ${form.priceRange[1] >= MAX_PRICE ? 'any' : naira(form.priceRange[1])}`, { priceRange: [0, MAX_PRICE] }]);
 	if (form.roomCount) chips.push(['rooms', `${form.roomCount}+ rooms`, { roomCount: '' }]);
 	if (form.sittingroomCount) chips.push(['sit', `${form.sittingroomCount}+ sitting rooms`, { sittingroomCount: '' }]);
-	if (form.propertyType) chips.push(['type', form.propertyType === 'LAND' ? 'Land' : 'Building', { propertyType: '' }]);
+	if (form.propertyType) chips.push(['type', HOME_TYPES.find(([v]) => v === form.propertyType)?.[1], { propertyType: '' }]);
 	if (form.inEstate) chips.push(['estate', 'In an estate', { inEstate: false }]);
 	if (form.state || form.country) chips.push(['loc', `📍 ${form.locationLabel || 'Chosen area'}`, { country: '', state: '', lga: '', district: '' }]);
 	if (!chips.length) return null;
@@ -103,12 +103,12 @@ function ActiveBrowse() {
 	// ?shop= opens the list on one company's homes (from "More from this company" on a home); ?company= is only its name for the banner
 	const shopId = homeSearch.get('shop');
 	const companyName = homeSearch.get('company');
-	// the Discover page sends its search here as ?use= (SALE or RENT), ?type= (BUILDING or LAND), ?max= (a price) and ?q= (a word)
+	// the Discover page sends its search here as ?use= (SALE or RENT), ?type= (HOUSE, APARTMENT, LAND or SHOP_OFFICE), ?max= (a price) and ?q= (a word)
 	const [form, setForm] = useState(() => ({
 		...EMPTY_FORM,
 		keyword: homeSearch.get('q') || '',
 		propertyUseCase: ['SALE', 'RENT'].includes(homeSearch.get('use')) ? homeSearch.get('use') : '',
-		propertyType: ['BUILDING', 'LAND'].includes(homeSearch.get('type')) ? homeSearch.get('type') : '',
+		propertyType: HOME_TYPES.some(([v]) => v === homeSearch.get('type')) ? homeSearch.get('type') : '',
 		priceRange: [0, Number(homeSearch.get('max')) > 0 ? Number(homeSearch.get('max')) : MAX_PRICE],
 		inEstate: homeSearch.get('estate') === '1'
 	}));
@@ -136,7 +136,8 @@ function ActiveBrowse() {
 			if (f.priceRange[1] < MAX_PRICE) next.maxPrice = f.priceRange[1];
 			if (f.roomCount) next.roomCount = f.roomCount;
 			if (f.sittingroomCount) next.sittingroomCount = f.sittingroomCount;
-			if (f.propertyType) next.propertyType = f.propertyType;
+			if (f.propertyType === 'LAND') next.propertyType = 'LAND';
+			else if (f.propertyType) next.homeKind = f.propertyType;
 			if (f.inEstate) next.inEstate = true;
 			if (f.sort) next.sort = f.sort;
 			setFilters(next);
