@@ -860,3 +860,7 @@ export const createSupportTicket = (data) => AuthApi().post('/support-tickets', 
 export const mySupportTickets = () => AuthApi().get('/support-tickets/my', { params: { limit: 30 } });
 export const supportTicket = (id) => AuthApi().get(`/support-tickets/${id}`);
 export const replySupportTicket = (id, body) => AuthApi().post(`/support-tickets/${id}/reply`, { body });
+
+/** launch-75: a signed-in buyer registers interest in an estate (interest only, no money). The buyer id comes from the token. */
+export const registerEstateInterestApi = (slug, data) => AuthApi().post(`/real-estate/estates/${encodeURIComponent(slug)}/interest`, data);
+export const getMyEstateInterestsApi = () => AuthApi().get('/real-estate/estates/interest/mine');

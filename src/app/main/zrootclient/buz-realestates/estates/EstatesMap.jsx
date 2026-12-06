@@ -26,7 +26,7 @@ function Fit({ points }) {
  * launch-75: the map of the approved drawings: numbered pins that match the numbers on the cards beside it, and an
  * "On this screen" list under it. items: [{ id, lat, lng, name }] in card order.
  */
-export default function EstatesMap({ items, activeId, near, radiusKm, userPoint, title = 'On this screen' }) {
+export default function EstatesMap({ items, activeId, near, radiusKm, userPoint, title = 'On this screen', footer }) {
 	const placed = useMemo(
 		() => items.map((it, i) => ({ ...it, n: i + 1 })).filter((it) => Number.isFinite(it.lat) && Number.isFinite(it.lng)),
 		[items]
@@ -38,8 +38,8 @@ export default function EstatesMap({ items, activeId, near, radiusKm, userPoint,
 	}, [placed, near]);
 
 	return (
-		<div className="flex flex-col p-12" style={{ background: '#f3f4f6', height: 'calc(100vh - 72px)' }} data-testid="estates-map">
-			<div className="flex-1 rounded-2xl overflow-hidden shadow-lg" style={{ minHeight: 240 }}>
+		<div className="flex flex-col p-12" style={{ background: '#f3f4f6', height: 'calc(100vh - 72px)', overflowY: 'auto' }} data-testid="estates-map">
+			<div className="flex-1 rounded-2xl overflow-hidden shadow-lg" style={{ minHeight: footer ? 200 : 240 }}>
 				<MapContainer center={[9.0765, 7.3986]} zoom={6} scrollWheelZoom className="w-full h-full">
 					<MapTiles />
 					<Fit points={points} />
@@ -61,6 +61,7 @@ export default function EstatesMap({ items, activeId, near, radiusKm, userPoint,
 					</div>
 				))}
 			</div>
+			{footer}
 		</div>
 	);
 }

@@ -5,6 +5,7 @@ import { useGetEstate } from 'app/configs/data/server-calls/auth/userapp/a_estat
 import { PageSkeleton } from 'src/app/shared-components/loading';
 import EstatesShell from './EstatesShell';
 import EstatesMap from './EstatesMap';
+import InterestPanel from './InterestPanel';
 import { STAGE_LABEL, availability, naira } from './estateLabels';
 import { estatePoint } from './geo';
 
@@ -127,7 +128,7 @@ export default function EstatePage() {
 	];
 
 	return (
-		<EstatesShell left={left} right={<EstatesMap items={mapItems} activeId={hoverId} />}>
+		<EstatesShell left={left} right={<EstatesMap items={mapItems} activeId={hoverId} footer={<InterestPanel estate={estate} />} />}>
 			<Link to="/realestate/estates" className="text-14 font-semibold" style={{ color: '#ea580c', textDecoration: 'none' }}>
 				‹ All estates
 			</Link>
