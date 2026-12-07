@@ -4,7 +4,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useQueries } from "react-query";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import useThemeMediaQuery from "@fuse/hooks/useThemeMediaQuery";
-import { useAddToCart } from "app/configs/data/server-calls/auth/userapp/a_marketplace/useProductsRepo";
+import { useAddToCart, useMyCart } from "app/configs/data/server-calls/auth/userapp/a_marketplace/useProductsRepo";
 import { getAllProducts } from "app/configs/data/client/RepositoryClient";
 import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
@@ -89,6 +89,15 @@ function ActiveStorePage() {
   const refetch = useCallback(() => pageQueries.forEach((q) => q.refetch()), [pageQueries]);
 
   const { mutate: addToCart, isLoading: addingToCart, variables: addingVars } = useAddToCart();
+  // What is already in the cart, by product: a product in the cart shows the - count + stepper, never a second Add to cart
+  const { data: cartData } = useMyCart(user?.id);
+  const cartByProduct = useMemo(() => {
+    const byProduct = {};
+    (cartData?.data?.cartSession?.cartProducts ?? []).forEach((item) => {
+      if (!byProduct[item.productId]) byProduct[item.productId] = item;
+    });
+    return byProduct;
+  }, [cartData]);
   const onAdd = useCallback(
     (product) => {
       if (!user?.email) {
@@ -162,6 +171,7 @@ function ActiveStorePage() {
               onLoadMore={loadMore}
               loadingMore={loadingMore}
               onAdd={onAdd}
+              cartByProduct={cartByProduct}
               addingId={addingToCart ? addingVars?.product : null}
             />
           </>
