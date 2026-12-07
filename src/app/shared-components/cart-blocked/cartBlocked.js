@@ -29,7 +29,10 @@ export function kindOf(reason) {
 
 export const showCartBlocked = (error) => {
 	const reason = reasonFrom(error);
-	const detail = { reason, kind: kindOf(reason), status: error?.response?.status };
+	// The server names the level the admin's cart rule is set to: market, LGA, state or country
+	const word = reason.match(/different (market|lga|state|country)/i)?.[1]?.toLowerCase() || 'market';
+	const level = word === 'lga' ? 'LGA' : word;
+	const detail = { reason, kind: kindOf(reason), level, status: error?.response?.status };
 
 	listeners.forEach((fn) => fn(detail));
 };
