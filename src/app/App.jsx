@@ -16,6 +16,7 @@ import { QueryClient, QueryClientProvider } from "react-query";
 import withAppProviders from "./withAppProviders";
 import AuthenticationProvider from "./auth/AuthenticationProvider";
 import StepUpDialog from "./configs/data/stepUp/StepUpDialog";
+import CartBlockedDialog from "app/shared-components/cart-blocked/CartBlockedDialog";
 
 // import axios from 'axios';
 /**
@@ -74,6 +75,7 @@ function App() {
               >
                 <FuseLayout layouts={themeLayouts} />
                 <StepUpDialog />
+                <CartBlockedDialog />
               </SnackbarProvider>
             </AuthenticationProvider>
           </FuseTheme>
