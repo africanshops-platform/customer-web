@@ -23,6 +23,7 @@ import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
 import { handleApiError as handleNestJSError } from 'app/configs/data/utils/handleApiError';
+import { showCartBlocked } from 'app/shared-components/cart-blocked/cartBlocked';
 
 /** *
  * #################################################################
@@ -193,10 +194,10 @@ export function useAddToCart() {
 				//   toast.info("something unexpected happened");
 				//   return;
 				// }
-			}
-		},
-		{
-			onError: handleNestJSError
+			},
+			// A refused add (other market, out of stock, not available) opens the illustrated pop-up with the server's reason; this used to be
+			// passed as a third argument that react-query ignores, so the person saw nothing at all.
+			onError: (error) => showCartBlocked(error)
 		}
 	);
 }
