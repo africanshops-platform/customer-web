@@ -3,12 +3,27 @@ import Dialog from '@mui/material/Dialog';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { onCartBlocked } from './cartBlocked';
 
+const EXAMPLE = {
+	market: 'So an order never mixes items from two different markets.',
+	LGA: 'So an order never mixes items from two different local government areas.',
+	state: 'So an order never mixes items from two different states.',
+	country: 'So an order never mixes items from two different countries.'
+};
+
+const LADDER = ['market', 'LGA', 'state', 'country'];
+
 const COPY = {
-	place: {
-		title: 'This one is from a different place',
-		lead: 'To keep delivery simple, one cart holds items from one place at a time.',
-		tips: ['Finish or clear your current cart, then add this item.', 'Or keep shopping from the place your cart is already in.']
-	},
+	// The wording follows the rule the platform has set: one market, one LGA, one state or one country per cart
+	place: (level) => ({
+		title: `This one is from a different ${level}`,
+		lead: `Right now, one cart can only hold items from the same ${level}. ${EXAMPLE[level] || ''}`,
+		why: `Why? Orders are collected and delivered ${level} by ${level}, so keeping a cart to one ${level} keeps delivery fast and the delivery fee fair. Your items are safe: nothing was added and nothing was charged.`,
+		tips: [
+			'Finish this order first: check out the items already in your cart.',
+			'Or remove the items in your cart if you would rather shop here instead.',
+			`Then come back and add this item. You can shop a different ${level} in your next order.`
+		]
+	}),
 	stock: {
 		title: 'Not enough in stock',
 		lead: 'The seller does not have that many left.',
@@ -97,7 +112,8 @@ export default function CartBlockedDialog() {
 
 	useEffect(() => onCartBlocked(setInfo), []);
 
-	const copy = COPY[info?.kind] || COPY.other;
+	const entry = COPY[info?.kind] || COPY.other;
+	const copy = typeof entry === 'function' ? entry(info?.level || 'market') : entry;
 	const close = () => setInfo(null);
 
 	return (
@@ -136,11 +152,39 @@ export default function CartBlockedDialog() {
 							{info.reason}
 						</div>
 
-						<ul style={{ margin: '0 0 16px', paddingLeft: 18, color: '#44403c', fontSize: 13.5, lineHeight: 1.6 }}>
+						{info.kind === 'place' && (
+							<div style={{ margin: '0 0 12px' }} aria-label={`Your cart rule: one ${info.level}`}>
+								<div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#78716c', marginBottom: 6 }}>
+									Your cart rule (set by the platform)
+								</div>
+								<div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+									{LADDER.map((l) => (
+										<span
+											key={l}
+											style={{
+												padding: '4px 12px',
+												borderRadius: 99,
+												fontSize: 12,
+												fontWeight: 800,
+												color: l === info.level ? '#fff' : '#a8a29e',
+												background: l === info.level ? '#ea580c' : '#f5f5f4',
+											}}
+										>
+											{l === info.level ? `One ${l} ✓` : l}
+										</span>
+									))}
+								</div>
+							</div>
+						)}
+
+						{copy.why && <p style={{ margin: '0 0 12px', color: '#57534e', fontSize: 13, lineHeight: 1.55 }}>{copy.why}</p>}
+
+						<div style={{ fontSize: 12, fontWeight: 800, color: '#44403c', marginBottom: 4 }}>What you can do</div>
+						<ol style={{ margin: '0 0 16px', paddingLeft: 20, listStyleType: 'decimal', color: '#44403c', fontSize: 13.5, lineHeight: 1.6 }}>
 							{copy.tips.map((t) => (
 								<li key={t}>{t}</li>
 							))}
-						</ul>
+						</ol>
 
 						<div style={{ display: 'flex', gap: 10 }}>
 							<button
