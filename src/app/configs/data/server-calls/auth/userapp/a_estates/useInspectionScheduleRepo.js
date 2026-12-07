@@ -3,6 +3,7 @@ import {
 	getMyInspectionSchedulesApi,
 	getMyInspectionSchedulesOnCalendarApi,
 	cancelInspectionScheduleApi,
+	getViewingAvailabilityApi,
 	rescheduleInspectionApi
 } from 'app/configs/data/client/RepositoryAuthClient';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
@@ -21,6 +22,7 @@ export function useCreateInspectionSchedule() {
 		onSuccess: (response) => {
 			// Invalidate and refetch inspection schedules
 			queryClient.invalidateQueries('__myInspectionSchedules');
+			queryClient.invalidateQueries('__viewingAvailability');
 			queryClient.invalidateQueries('__myInspectionSchedulesCalendar');
 
 			if (response?.data?.success) {
@@ -56,8 +58,10 @@ export function useCreateInspectionSchedule() {
  * @returns
  * ############################################################
  */
-export function useGetMyInspectionSchedules() {
+export function useGetMyInspectionSchedules(enabled = true) {
 	return useQuery(['__myInspectionSchedules'], () => getMyInspectionSchedulesApi(), {
+		// a guest has no viewings: asking would answer 401 and sign the page out in a loop
+		enabled,
 		staleTime: 30000, // Consider data fresh for 30 seconds
 		onError: (error) => {
 			console.error('Get My Inspection Schedules Error:', error);
@@ -181,4 +185,9 @@ export function useRescheduleInspection() {
 			}
 		}
 	});
+}
+
+/** The time slots already held on a home for one day, so the buyer is only offered what is free. */
+export function useViewingAvailability(propertyId, date) {
+	return useQuery(['__viewingAvailability', propertyId, date], () => getViewingAvailabilityApi(propertyId, date), { enabled: Boolean(propertyId && date), staleTime: 10000 });
 }

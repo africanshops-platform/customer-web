@@ -654,6 +654,9 @@ export const createInspectionScheduleApi = (formData) => {
 	return AuthApi().post(`${API_ENDPOINTS.CREATE_INSPECTION_SCHEDULE}`, formData);
 };
 
+/** *Time slots already held on a home for one day (YYYY-MM-DD) */
+export const getViewingAvailabilityApi = (propertyId, date) => AuthApi().get(`/inspection-schedules/availability/${propertyId}`, { params: { date } });
+
 /** *View My Inspection Schedules */
 export const getMyInspectionSchedulesApi = () => {
 	return AuthApi().get(`${API_ENDPOINTS.GET_MY_INSPECTION_SCHEDULES}`);
@@ -709,6 +712,21 @@ export const getMyOffersApi = (page = 1, limit = 10) => {
 /** *Upgrade/Update Offer Bid */
 export const updateOfferBidApi = (offerId, formData) => {
 	return AuthApi().put(`${API_ENDPOINTS.UPDATE_OFFER_BID}/${offerId}`, formData);
+};
+
+/** *Saved homes (favorites) and alerts (saved searches, followed estates) */
+export const getMyAcquisitionsApi = () => AuthApi().get(API_ENDPOINTS.MY_ACQUISITIONS, { params: { limit: 50, offset: 0 } });
+export const getMyFavoritesApi = () => AuthApi().get(API_ENDPOINTS.PROPERTY_FAVORITES);
+export const addFavoriteApi = (propertyId) => AuthApi().post(`${API_ENDPOINTS.PROPERTY_FAVORITES}/${propertyId}`);
+export const removeFavoriteApi = (propertyId) => AuthApi().delete(`${API_ENDPOINTS.PROPERTY_FAVORITES}/${propertyId}`);
+export const getMyAlertsApi = () => AuthApi().get(API_ENDPOINTS.PROPERTY_ALERTS);
+export const createAlertApi = (body) => AuthApi().post(API_ENDPOINTS.PROPERTY_ALERTS, body);
+export const markAlertSeenApi = (alertId) => AuthApi().put(`${API_ENDPOINTS.PROPERTY_ALERTS}/${alertId}/seen`);
+export const deleteAlertApi = (alertId) => AuthApi().delete(`${API_ENDPOINTS.PROPERTY_ALERTS}/${alertId}`);
+
+/** *Accept the seller's counter offer */
+export const acceptCounterOfferApi = (offerId) => {
+	return AuthApi().put(`${API_ENDPOINTS.ACCEPT_COUNTER_OFFER}/${offerId}`);
 };
 
 /** *Withdraw Offer */
@@ -860,3 +878,13 @@ export const createSupportTicket = (data) => AuthApi().post('/support-tickets', 
 export const mySupportTickets = () => AuthApi().get('/support-tickets/my', { params: { limit: 30 } });
 export const supportTicket = (id) => AuthApi().get(`/support-tickets/${id}`);
 export const replySupportTicket = (id, body) => AuthApi().post(`/support-tickets/${id}/reply`, { body });
+
+/** launch-75: a signed-in buyer registers interest in an estate (interest only, no money). The buyer id comes from the token. */
+export const registerEstateInterestApi = (slug, data) => AuthApi().post(`/real-estate/estates/${encodeURIComponent(slug)}/interest`, data);
+export const getMyEstateInterestsApi = () => AuthApi().get('/real-estate/estates/interest/mine');
+
+/** launch-75: the buyer's chat with the company that listed a home. The buyer id comes from the token. */
+export const getMyConversationsApi = () => AuthApi().get('/real-estate/enquiries/mine');
+export const getPlansApi = (propertyId) => AuthApi().get('/real-estate/acquisitions/plans', { params: { propertyId } });
+export const getMyEnquiryApi = (propertyId) => AuthApi().get(`/real-estate/enquiries/property/${propertyId}`);
+export const sendEnquiryApi = ({ propertyId, ...body }) => AuthApi().post(`/real-estate/enquiries/property/${propertyId}`, body);
