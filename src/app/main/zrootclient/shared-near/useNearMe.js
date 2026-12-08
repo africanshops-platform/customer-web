@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useUserLocation from "./useUserLocation";
-import { DEFAULT_RADIUS_KM } from "./nearby";
+import { DEFAULT_RADIUS_KM, isValidPoint, toCoordinate } from "./nearby";
+
+const PLACE_RADIUS_KM = 25;
 
 /**
  * Near-me state for a customer-web listing page (tracker customer-22), shared by bookings, real estate and food venues.
@@ -32,10 +34,18 @@ function writeOffFlag(off) {
 	}
 }
 
+/** A place picked on the home page search arrives as ?lat=&lng=&place= and opens the list already filtered there (reg-108). */
+function placeFromAddress() {
+	const params = new URLSearchParams(window.location.search);
+	const point = { lat: toCoordinate(params.get("lat")), lng: toCoordinate(params.get("lng")) };
+	return isValidPoint(point) ? { point, label: params.get("place") || "the chosen place", source: "place" } : null;
+}
+
 export default function useNearMe(onReset, { autoStart = true } = {}) {
 	const gps = useUserLocation(false);
-	const [near, setNear] = useState(null);
-	const [radiusKm, setRadiusKm] = useState(DEFAULT_RADIUS_KM);
+	const [fromSearch] = useState(placeFromAddress);
+	const [near, setNear] = useState(fromSearch);
+	const [radiusKm, setRadiusKm] = useState(fromSearch ? PLACE_RADIUS_KM : DEFAULT_RADIUS_KM);
 
 	const useMyLocation = useCallback(async () => {
 		const point = await gps.refresh();
@@ -72,7 +82,7 @@ export default function useNearMe(onReset, { autoStart = true } = {}) {
 
 	const started = useRef(false);
 	useEffect(() => {
-		if (!autoStart || started.current) return;
+		if (!autoStart || started.current || fromSearch) return;
 		started.current = true;
 		if (readOffFlag()) return;
 		useMyLocation();

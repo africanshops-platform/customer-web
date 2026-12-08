@@ -1,6 +1,6 @@
 import axios from 'axios';
 import Cookies from 'js-cookie';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { resetSessionForShopUsers } from 'app/configs/utils/authUtils';
 import jwtAuthConfig from 'src/app/auth/services/jwt/jwtAuthConfig';
 import { getAdminAccessToken } from '../utils/opsUtils';
@@ -219,6 +219,7 @@ export const getPlacedOrders = (id) => AuthApi().get(`/user-orders/order-item/${
 /** Delivery code (2026-10-01): a NEW code for this order — the old one stops working. The plaintext is returned once. */
 /** Food order delivery code (2026-10-02): same idea, food-order-service owns it. */
 export const getFoodDeliveryLiveApi = (orderId) => AuthApi().get(`/rcs-food-orders/${orderId}/delivery-live`);
+export const cancelMyFoodOrderApi = (orderId) => AuthApi().put(`/rcs-food-orders/${orderId}/cancel`);
 export const reissueFoodDeliveryCodeApi = (orderId) => AuthApi().put(`/rcs-food-orders/${orderId}/delivery-code/reissue`);
 export const reissueDeliveryCodeApi = (orderId) => AuthApi().put(`/user-orders/${orderId}/delivery-code/reissue`);
 
@@ -313,6 +314,10 @@ export const getMarketplaceCheckoutReadiness = () => {
 	return AuthApi().get(`checkout-readiness/marketplace`);
 };
 
+export const getCheckoutPaymentOptions = () => {
+	return AuthApi().get(`checkout-readiness/payment-options`);
+};
+
 /** Founder 2026-11-18: how the checkout shows a payment being confirmed ('overlay' | 'inline'); an admin chooses. Display only. */
 export const getCheckoutProcessingStyle = () => {
 	return AuthApi().get(`checkout-readiness/processing-style`);
@@ -373,8 +378,11 @@ export const getUseTripByReservationId = (reservationId) => {
 }; // (Done => Msvs)
 
 export const cancelReservationApi = (formData) => {
-	// console.log('Canceling reservation....1', formData?.reservationId);
-	return AuthApi().put(`${API_ENDPOINTS.CANCEL_USER_RESERVATION}/${formData?.reservationId}`);
+	// reg-166: accepts the id on its own or { reservationId, isPaid }. A PAID stay goes to the cancel-and-refund route (the old route refuses paid ones);
+	// before this the stay page passed a bare id here and the request went to .../undefined.
+	const reservationId = typeof formData === 'string' ? formData : formData?.reservationId;
+	const route = formData?.isPaid ? API_ENDPOINTS.CANCEL_PAID_USER_RESERVATION : API_ENDPOINTS.CANCEL_USER_RESERVATION;
+	return AuthApi().put(`${route}/${reservationId}`);
 };
 
 export const getUserCancelledTrips = () => {
@@ -437,6 +445,10 @@ export const createMarketplaceCheckoutIntentApi = (body) => AuthApi().post(`${AP
 // F29 3.4: the page names only WHICH record; the server reads the price. The shared pay hook calls these with { cartSessionId, order }.
 export const createBookingCheckoutIntentApi = ({ cartSessionId, order }) =>
 	AuthApi().post(`${API_ENDPOINTS.CREATE_BOOKING_CHECKOUT_INTENT}`, { reservationId: cartSessionId, name: order?.name, phone: order?.phone, address: order?.address });
+/** G1: pay a reservation from the wallet. Only WHICH reservation and the PIN; the server prices it. A needed authenticator code is handled by the shared step-up retry (header), not here. */
+export const payBookingFromWalletApi = ({ reservationId, transactionPin, name, phone, address }) =>
+	AuthApi().post(`${API_ENDPOINTS.WALLET_CHECKOUT_BOOKING}`, { reservationId, transactionPin, name, phone, address });
+export const walletCheckoutStatusApi = () => AuthApi().get(`${API_ENDPOINTS.WALLET_CHECKOUT_STATUS}`);
 export const createEngineeringCheckoutIntentApi = ({ cartSessionId }) =>
 	AuthApi().post(`${API_ENDPOINTS.CREATE_ENGINEERING_CHECKOUT_INTENT}`, { bookingId: cartSessionId });
 /** F28: asks the server whether the payment has become an order. Safe to repeat. */
@@ -649,6 +661,9 @@ export const createInspectionScheduleApi = (formData) => {
 	return AuthApi().post(`${API_ENDPOINTS.CREATE_INSPECTION_SCHEDULE}`, formData);
 };
 
+/** *Time slots already held on a home for one day (YYYY-MM-DD) */
+export const getViewingAvailabilityApi = (propertyId, date) => AuthApi().get(`/inspection-schedules/availability/${propertyId}`, { params: { date } });
+
 /** *View My Inspection Schedules */
 export const getMyInspectionSchedulesApi = () => {
 	return AuthApi().get(`${API_ENDPOINTS.GET_MY_INSPECTION_SCHEDULES}`);
@@ -704,6 +719,21 @@ export const getMyOffersApi = (page = 1, limit = 10) => {
 /** *Upgrade/Update Offer Bid */
 export const updateOfferBidApi = (offerId, formData) => {
 	return AuthApi().put(`${API_ENDPOINTS.UPDATE_OFFER_BID}/${offerId}`, formData);
+};
+
+/** *Saved homes (favorites) and alerts (saved searches, followed estates) */
+export const getMyAcquisitionsApi = () => AuthApi().get(API_ENDPOINTS.MY_ACQUISITIONS, { params: { limit: 50, offset: 0 } });
+export const getMyFavoritesApi = () => AuthApi().get(API_ENDPOINTS.PROPERTY_FAVORITES);
+export const addFavoriteApi = (propertyId) => AuthApi().post(`${API_ENDPOINTS.PROPERTY_FAVORITES}/${propertyId}`);
+export const removeFavoriteApi = (propertyId) => AuthApi().delete(`${API_ENDPOINTS.PROPERTY_FAVORITES}/${propertyId}`);
+export const getMyAlertsApi = () => AuthApi().get(API_ENDPOINTS.PROPERTY_ALERTS);
+export const createAlertApi = (body) => AuthApi().post(API_ENDPOINTS.PROPERTY_ALERTS, body);
+export const markAlertSeenApi = (alertId) => AuthApi().put(`${API_ENDPOINTS.PROPERTY_ALERTS}/${alertId}/seen`);
+export const deleteAlertApi = (alertId) => AuthApi().delete(`${API_ENDPOINTS.PROPERTY_ALERTS}/${alertId}`);
+
+/** *Accept the seller's counter offer */
+export const acceptCounterOfferApi = (offerId) => {
+	return AuthApi().put(`${API_ENDPOINTS.ACCEPT_COUNTER_OFFER}/${offerId}`);
 };
 
 /** *Withdraw Offer */
@@ -849,3 +879,19 @@ export const confirm2fa = (totpCode) => PlainAuthApi().post('/auth-user/2fa/conf
 export const disable2fa = ({ password, totpCode }) => PlainAuthApi().delete('/auth-user/2fa', { data: { password, totpCode } });
 export const setProtectAll = (enabled) => PlainAuthApi().put('/auth-user/2fa/protect-all', { enabled });
 export const verifyStepUp = ({ challengeId, code }) => PlainAuthApi().post('/user/step-up/verify', { challengeId, code });
+
+/** Help requests (reg-090). Each one is the signed-in user's own; the server checks. */
+export const createSupportTicket = (data) => AuthApi().post('/support-tickets', data);
+export const mySupportTickets = () => AuthApi().get('/support-tickets/my', { params: { limit: 30 } });
+export const supportTicket = (id) => AuthApi().get(`/support-tickets/${id}`);
+export const replySupportTicket = (id, body) => AuthApi().post(`/support-tickets/${id}/reply`, { body });
+
+/** launch-75: a signed-in buyer registers interest in an estate (interest only, no money). The buyer id comes from the token. */
+export const registerEstateInterestApi = (slug, data) => AuthApi().post(`/real-estate/estates/${encodeURIComponent(slug)}/interest`, data);
+export const getMyEstateInterestsApi = () => AuthApi().get('/real-estate/estates/interest/mine');
+
+/** launch-75: the buyer's chat with the company that listed a home. The buyer id comes from the token. */
+export const getMyConversationsApi = () => AuthApi().get('/real-estate/enquiries/mine');
+export const getPlansApi = (propertyId) => AuthApi().get('/real-estate/acquisitions/plans', { params: { propertyId } });
+export const getMyEnquiryApi = (propertyId) => AuthApi().get(`/real-estate/enquiries/property/${propertyId}`);
+export const sendEnquiryApi = ({ propertyId, ...body }) => AuthApi().post(`/real-estate/enquiries/property/${propertyId}`, body);

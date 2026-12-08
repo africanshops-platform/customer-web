@@ -13,7 +13,7 @@ import { LockOutlined, RefreshOutlined } from "@mui/icons-material";
 import { Link } from "react-router-dom";
 import Button from "@mui/material/Button";
 import { motion } from "framer-motion";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import useGetUserAppSetting from "app/configs/data/server-calls/auth/userapp/a_userapp_settings/useAppSettingDomain";
 import useJwtAuth from "../useJwtAuth";
 import { useVerify2faLogin } from "app/configs/data/server-calls/auth/admin-auth";

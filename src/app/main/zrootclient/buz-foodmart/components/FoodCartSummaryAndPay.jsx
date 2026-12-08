@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { usePaystackPayment } from "react-paystack";
 import { useNavigate } from "react-router";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import {
   usePayAndPlaceFoodOrder,
   useCalculateFoodCartShipping,
@@ -462,35 +462,7 @@ function FoodCartSummaryAndPay({
             </div>
           )}
 
-          {/* Flutterwave */}
-          {methodOfPay === "FLUTTERWAVE" && (
-            <button
-              type="button"
-              className="w-full py-3 sm:py-4 rounded-xl font-bold text-sm sm:text-base transition-all duration-300"
-              style={{
-                background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-                color: "white",
-                boxShadow: "0 4px 15px rgba(234,88,12,0.4)",
-              }}
-            >
-              🔒 Pay with Flutterwave ₦{formatCurrency(grandTotal)}
-            </button>
-          )}
 
-          {/* Pay on Delivery */}
-          {methodOfPay === "PAYONDELIVERY" && (
-            <button
-              type="button"
-              className="w-full py-3 sm:py-4 rounded-xl font-bold text-sm sm:text-base transition-all duration-300"
-              style={{
-                background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-                color: "white",
-                boxShadow: "0 4px 15px rgba(234,88,12,0.4)",
-              }}
-            >
-              Pay on Delivery ₦{formatCurrency(grandTotal)}
-            </button>
-          )}
         </div>
 
         {/* Security badges */}

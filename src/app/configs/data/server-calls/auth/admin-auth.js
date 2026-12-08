@@ -3,7 +3,7 @@ import axios from 'axios';
 import jwtDecode from 'jwt-decode';
 import Cookie from 'js-cookie';
 import { getSessionRedirectUrl, resetSessionRedirectUrl } from '@fuse/core/FuseAuthorization/sessionRedirectUrl';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { handleApiError } from 'app/configs/data/utils/handleApiError';
 import { clientSigin, verify2faLogin } from '../../client/RepositoryClient';
 import config from '../../../../auth/services/jwt/jwtAuthConfig';

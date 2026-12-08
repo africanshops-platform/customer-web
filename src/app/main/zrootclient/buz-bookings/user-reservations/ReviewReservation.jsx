@@ -23,14 +23,16 @@ import { formatStayDay } from "src/app/utils/stayDates";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { usePaystackPayment } from "react-paystack";
 import { useQueryClient } from "react-query";
 import { createBookingCheckoutIntentApi } from "app/configs/data/client/RepositoryAuthClient";
+import { differenceInCalendarDays } from "date-fns";
 import useCheckoutIntentPay from "../../checkout-intent/useCheckoutIntentPay";
 import useCheckoutFeeQuote from "../../checkout-intent/useCheckoutFeeQuote";
 import { FEE_LABEL, nairaText, payableKobo, payButtonLabel } from "../../checkout-intent/checkoutFee";
 import PaymentProcessingOverlay from "app/shared-components/payment/PaymentProcessingOverlay";
+import PayFromWallet from "app/shared-components/payment/wallet-pay/PayFromWallet";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { useAppSelector } from "app/store/hooks";
 import {
@@ -40,6 +42,7 @@ import {
 import ClienttErrorPage from "../../components/ClienttErrorPage";
 import PlacedReservation from "./PlacedReservation";
 import MyAddresses from "./MyAddresses";
+import { stayMoney } from "./stayMoney";
 import TermsAndConditionsPreview from "../../buz-marketplace/shops/components/TermsAndConditionsPreview";
 
 /**
@@ -284,7 +287,7 @@ function ReviewReservation() {
                 <div className="max-w-5xl mx-auto">
                   {singlereservation?.data?.reservation?.isPaid && (
                     <span className="inline-flex items-center gap-x-1.5 bg-green-500 dark:bg-white/10 text-success h-[45px] px-[14px] text-xs font-medium border border-normal dark:border-white/10 rounded-md sm:justify-center sm:px-0">
-                      {`Payment of ${formatCurrency(totalPrice)} has been received for this reservation.`}
+                      {`Payment of ${formatCurrency(stayMoney(singlereservation?.data?.reservation).total)} has been received for this reservation.`}
                       <br />
                       <Typography className="text-sm">
                         Head on to see reservation details {"==>"}
@@ -820,6 +823,16 @@ function ReviewReservation() {
                       </div>
                     </div>
 
+                    {/* reg-166: a stay that starts within 48 hours cannot be cancelled in the app: say so before Pay */}
+                    {!singlereservation?.data?.reservation?.isPaid &&
+                      singlereservation?.data?.reservation?.startDate &&
+                      differenceInCalendarDays(new Date(singlereservation.data.reservation.startDate), new Date()) <= 2 && (
+                        <div className="p-3 rounded-xl text-sm" style={{ background: "rgba(245, 158, 11, 0.1)", border: "1px solid rgba(245, 158, 11, 0.4)" }}>
+                          <strong>This stay starts within 48 hours.</strong> Once you pay, it cannot be cancelled in the app: you are expected to take the stay, so
+                          the host is not left with an empty room.
+                        </div>
+                      )}
+
                     {/* Promo Code Section */}
                     <div className="flex gap-2">
                       <input
@@ -842,6 +855,21 @@ function ReviewReservation() {
                     </div>
 
                     {/* Payment Button */}
+                    {!singlereservation?.data?.reservation?.isPaid && (
+                      <div className="mb-3">
+                        {/* G1: pay from the wallet (fee Free). Not shown unless the option is on; the card button below stays the fallback. */}
+                        <PayFromWallet
+                          reservationId={reservationId}
+                          amountKobo={cartKobo}
+                          guest={{ name, phone, address }}
+                          onPaid={() => {
+                            queryClient.invalidateQueries(["__tripById", reservationId]);
+                            navigate(`/bookings/${reservationId}/payment-success`);
+                          }}
+                        />
+                      </div>
+                    )}
+
                     {!singlereservation?.data?.reservation?.isPaid && (
                       <div className="relative">
                         <style>

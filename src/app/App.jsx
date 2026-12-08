@@ -1,5 +1,4 @@
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { ToastHost } from "app/shared-components/toast";
 import FuseLayout from "@fuse/core/FuseLayout";
 import FuseTheme from "@fuse/core/FuseTheme";
 import { SnackbarProvider } from "notistack";
@@ -16,6 +15,7 @@ import { QueryClient, QueryClientProvider } from "react-query";
 import withAppProviders from "./withAppProviders";
 import AuthenticationProvider from "./auth/AuthenticationProvider";
 import StepUpDialog from "./configs/data/stepUp/StepUpDialog";
+import CartBlockedDialog from "app/shared-components/cart-blocked/CartBlockedDialog";
 
 // import axios from 'axios';
 /**
@@ -74,26 +74,14 @@ function App() {
               >
                 <FuseLayout layouts={themeLayouts} />
                 <StepUpDialog />
+                <CartBlockedDialog />
               </SnackbarProvider>
             </AuthenticationProvider>
           </FuseTheme>
         </CacheProvider>
       </MockAdapterProvider>
 
-      <ToastContainer
-        className="z-1000"
-        position="bottom-center"
-        // position="top-left"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="dark"
-      />
+      <ToastHost />
     </QueryClientProvider>
   );
 }

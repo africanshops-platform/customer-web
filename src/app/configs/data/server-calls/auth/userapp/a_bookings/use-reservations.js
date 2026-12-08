@@ -11,7 +11,7 @@ import {
 	requestRefundForReservationApi,
 	updateReservationOnMakingPayment
 } from 'app/configs/data/client/RepositoryAuthClient';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { useNavigate } from 'react-router';
 import { getUserReservationsByListingId, getUserReservationsByRoomId } from 'app/configs/data/client/RepositoryClient';
 

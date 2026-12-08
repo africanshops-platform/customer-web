@@ -2,7 +2,7 @@ import axios from 'axios';
 import Cookies from 'js-cookie';
 // import { message } from 'antd'
 import { resetSessionForShopUsers } from 'app/configs/utils/authUtils';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { getAdminAccessToken } from '../utils/opsUtils';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL_PROD; /** production & dev */

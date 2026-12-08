@@ -7,7 +7,7 @@ const mockRefetch = jest.fn();
 jest.mock("react-router-dom", () => ({ ...jest.requireActual("react-router-dom"), useOutletContext: () => ({ account: { accountNumber: "7330088607" } }) }));
 jest.mock("../../FinanceThemeContext", () => ({ useFinanceTheme: () => ({ tokens: new Proxy({}, { get: () => "#000" }) }) }));
 jest.mock("framer-motion", () => ({ motion: new Proxy({}, { get: () => ({ children }) => <div>{children}</div> }) }));
-jest.mock("react-toastify", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
+jest.mock('app/shared-components/toast', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 jest.mock("app/configs/data/server-calls/auth/userapp/a_kyc/useKycRepo", () => ({ uploadDocumentImage: jest.fn() }));
 jest.mock("../../hooks/useFintechApi", () => ({
 	useFintechKycStatus: () => ({ data: mockSubmission, isLoading: false, refetch: mockRefetch }),

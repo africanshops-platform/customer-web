@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import PaystackPop from '@paystack/inline-js';
 import { confirmCheckoutIntentApi } from 'app/configs/data/client/RepositoryAuthClient';
 import useCheckoutIntentPay from '../useCheckoutIntentPay';
@@ -12,7 +12,7 @@ jest.mock('@paystack/inline-js', () => {
 	Pop.calls = [];
 	return { __esModule: true, default: Pop };
 });
-jest.mock('react-toastify', () => ({ toast: { info: jest.fn(), error: jest.fn(), success: jest.fn() } }));
+jest.mock('app/shared-components/toast', () => ({ toast: { info: jest.fn(), error: jest.fn(), success: jest.fn() } }));
 jest.mock('app/configs/data/client/RepositoryAuthClient', () => ({ confirmCheckoutIntentApi: jest.fn() }));
 // the real rules, with a 30 ms time limit and 5 ms polling instead of 90 s and 3 s
 jest.mock('../checkoutIntentFlow', () => {

@@ -12,7 +12,7 @@ import {
 	getFeaturedProdCats,
 	getAllProducts
 } from 'app/configs/data/client/RepositoryClient';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 // import Repository, { baseUrl, serializeQuery } from './Repository';
 
 // import { getTradehubs } from "app/configs/data/client/RepositoryClient";

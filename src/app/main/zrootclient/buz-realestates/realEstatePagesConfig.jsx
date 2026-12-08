@@ -1,13 +1,16 @@
 import { lazy } from "react";
-// import EstateOffersPage from "./real-estate-offers/EstateOffersPage";
 const InspectionSchedulesPage = lazy(
-  () => import("./real-estate-inspection-schedules/InspectionSchedulesPage"),
+  () => import("./estates/journey/MyViewings"),
 );
 
-const EstateOffersPage = lazy(() => import("./real-estate-offers/EstateOffersPage"));
+const EstateOffersPage = lazy(() => import("./estates/journey/MyOffers"));
+const PurchasesPage = lazy(() => import("./estates/journey/MyPurchases"));
+const SavedHomesPage = lazy(() => import("./estates/journey/SavedHomes"));
+const MessagesPage = lazy(() => import("./estates/journey/Messages"));
+const PlanPaymentPage = lazy(() => import("./estates/journey/PlanPayment"));
 
 const PropertyAcquisitionPage = lazy(
-  () => import("./property-acquisition/PropertyAcquisitionPage"),
+  () => import("./estates/purchase/PurchaseRoom"),
 );
 
 /**
@@ -48,8 +51,28 @@ const userRealEstatePagesConfig = {
     },
 
     {
+      path: "realestate/my-purchases",
+      element: <PurchasesPage />, // The buyer's purchases (journey nav "Purchases")
+    },
+
+    {
+      path: "realestate/saved-homes",
+      element: <SavedHomesPage />, // Saved homes and alerts (drawing screen 12)
+    },
+
+    {
+      path: "realestate/messages",
+      element: <MessagesPage />, // Every company conversation (drawing screen 14)
+    },
+
+    {
+      path: "realestate/plan-a-payment",
+      element: <PlanPaymentPage />, // Installment plans for a home (drawing screen 13)
+    },
+
+    {
       path: "realestate/property-acquisition/:offerId",
-      element: <PropertyAcquisitionPage />, // Property Payment & Documentation Portal
+      element: <PropertyAcquisitionPage />, // The Purchase room (drawing screen 11)
     },
   ],
 };

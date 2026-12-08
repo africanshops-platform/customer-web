@@ -286,21 +286,6 @@
 .sp-add {
   margin-top: 10px;
   width: 100%;
-  border: 1.5px solid var(--brand);
-  color: var(--brand);
-  background: transparent;
-  border-radius: 10px;
-  padding: 7px;
-  font-weight: 700;
-  font-size: 13px;
-}
-.sp-add:hover {
-  background: var(--brand);
-  color: #fff;
-}
-.sp-add[disabled] {
-  opacity: 0.6;
-  cursor: default;
 }
 .sp-more {
   display: block;

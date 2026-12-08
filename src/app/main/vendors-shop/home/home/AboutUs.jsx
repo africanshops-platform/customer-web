@@ -234,12 +234,6 @@ function AboutUs() {
                       </div>
                       <div className="bg-gradient-to-r from-orange-50 to-white p-4 rounded-lg">
                         <Typography className="font-bold text-lg text-gray-900">
-                          Virtue Egerega
-                        </Typography>
-                        <Typography className="text-orange-600 font-semibold">STO</Typography>
-                      </div>
-                      <div className="bg-gradient-to-r from-orange-50 to-white p-4 rounded-lg">
-                        <Typography className="font-bold text-lg text-gray-900">
                           Eke Immaculata E.
                         </Typography>
                         <Typography className="text-orange-600 font-semibold">HR</Typography>

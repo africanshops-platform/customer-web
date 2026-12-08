@@ -49,6 +49,7 @@ export const API_ENDPOINTS = {
 
 	UPDATE_RESERVATIONS_ON_PAYMENT: '/reservations/update-reservation-on-payment', // (Done => Msvs)
 	CANCEL_USER_RESERVATION: '/reservations/cancel-reservation',
+	CANCEL_PAID_USER_RESERVATION: '/reservations/cancel-and-refund', // reg-166: a PAID stay, up to 48 hours before check-in; the stay price is refunded
 
 	/** ****
 	 * ############FOOD MART APP SERVER_URLs Start Here##############
@@ -62,6 +63,8 @@ export const API_ENDPOINTS = {
 	CREATE_FOOD_CHECKOUT_INTENT: '/paystack-payment/checkout-intents/food', // F28: the Pay click (server makes or resumes the cart's intent)
 	CREATE_MARKETPLACE_CHECKOUT_INTENT: '/paystack-payment/checkout-intents/marketplace', // F28
 	CREATE_BOOKING_CHECKOUT_INTENT: '/paystack-payment/checkout-intents/booking', // F29 3.4: Pay for a reservation (server prices it)
+	WALLET_CHECKOUT_BOOKING: '/paystack-payment/wallet-checkout/booking', // G1: pay a reservation from the wallet (PIN; the server prices it)
+	WALLET_CHECKOUT_STATUS: '/paystack-payment/wallet-checkout/status', // G1: is the wallet option on
 	CREATE_ENGINEERING_CHECKOUT_INTENT: '/paystack-payment/checkout-intents/engineering', // F29 3.4: Pay a repair invoice (server prices it)
 	CONFIRM_CHECKOUT_INTENT: '/paystack-payment/checkout-intents', // F28: POST <this>/<reference>/confirm
 	CALCULATE_FOOD_CART_SHIPPING: '/buzshipping/calculate-food-cart', // (Done => Msvs)
@@ -112,6 +115,10 @@ export const API_ENDPOINTS = {
 	GET_MY_OFFERS: '/realestate-offers/my-offers',
 	UPDATE_OFFER_BID: '/realestate-offers/update',
 	WITHDRAW_OFFER: '/realestate-offers/withdraw',
+	ACCEPT_COUNTER_OFFER: '/realestate-offers/accept-counter',
+	MY_ACQUISITIONS: '/real-estate/acquisitions/my-acquisitions',
+	PROPERTY_FAVORITES: '/property-favorites',
+	PROPERTY_ALERTS: '/property-alerts',
 	UPLOAD_OFFER_ATTACHMENT: '/realestate-offers/upload-attachment'
 	/** ****
 	 * ########################REALESTATE OFFERS APP SERVER_URLs ENDs Here===========

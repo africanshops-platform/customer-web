@@ -4,9 +4,9 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import EditIcon from '@mui/icons-material/Edit';
 import RefreshIcon from '@mui/icons-material/Refresh';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import {
-  uploadDocumentImage,
+  uploadIdentityDocumentImage,
   useSubmitDocument,
 } from 'app/configs/data/server-calls/auth/userapp/a_kyc/useKycRepo';
 
@@ -53,7 +53,7 @@ function DocumentSubmittedSummary({ documentType, onUpdate }) {
  * Identity Document card body. Shows a compact submitted summary with an
  * "Update" action when already done, otherwise the document type / legal
  * name / document number / photo upload form. All functional logic (file
- * validation, Cloudinary upload via uploadDocumentImage, submitDocument
+ * validation, private upload via uploadIdentityDocumentImage, submitDocument
  * mutation) is unchanged from the previous KycDocumentStep — only
  * layout/theme changed.
  */
@@ -117,13 +117,14 @@ export default function KycDocumentCard({ completed = false, documentType = null
 
     const t = setInterval(() => setUploadProgress((p) => (p < 82 ? p + 11 : p)), 300);
     try {
-      const imageUrl = await uploadDocumentImage(file);
+      const { url, publicId } = await uploadIdentityDocumentImage(file);
       setUploadProgress(100);
       clearInterval(t);
       await submitDocument.mutateAsync({
         documentType: docType,
         documentNumber: docNumber.trim().toUpperCase(),
-        documentImageUrl: imageUrl,
+        documentImageUrl: url,
+        documentPublicId: publicId,
         legalName: legalName.trim(),
       });
       setShowForm(false);

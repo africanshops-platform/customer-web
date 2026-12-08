@@ -4,7 +4,7 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from 'react-query';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import {
 	GenerateUserAccountBankDetails,
 	getUserWalletAccountApiDetails,

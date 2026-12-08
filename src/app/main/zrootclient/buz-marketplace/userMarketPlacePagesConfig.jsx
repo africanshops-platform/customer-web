@@ -23,6 +23,9 @@ const MarketplaceOrderDetailWithSidebarsContentScrollPage = lazy(
 
 /***Marketplace Single Order Listed ends */
 
+/** Get help (reg-090): signed-in users, like the order pages. */
+const HelpPage = lazy(() => import("../shared-help/HelpPage"));
+
 /**
  * The reset password pages config.
  */
@@ -52,6 +55,9 @@ const userMarketPlacePagesConfig = {
 
   
   routes: [
+    { path: "help", element: <HelpPage /> },
+    { path: "help/new", element: <HelpPage /> },
+    { path: "help/:ticketId", element: <HelpPage /> },
     {
       path: "marketplace/cart",
       element: <Cart />,
