@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { setSessionRedirectUrl } from '@fuse/core/FuseAuthorization/sessionRedirectUrl';
 import { selectUser, selectIsUserGuest } from 'src/app/auth/user/store/userSlice';
 import { getFixedPriceQuoteApi, useGetFixedPriceQuote } from 'app/configs/data/server-calls/auth/userapp/a_estates/usePropertyAcquisitionRepo';

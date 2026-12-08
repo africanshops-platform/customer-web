@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 // import { backend_url } from "../../server";
 // import { useDispatch, useSelector } from "react-redux";
 // import { addTocart, removeFromCart } from "../../redux/actions/cart";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { cartData } from "../../static/data";
 import styles from "../../styles/style";
 

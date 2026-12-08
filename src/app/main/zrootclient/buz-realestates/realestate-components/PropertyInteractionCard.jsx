@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { getFixedPriceQuoteApi } from "app/configs/data/server-calls/auth/userapp/a_estates/usePropertyAcquisitionRepo";
 import {
   Button,

@@ -4,7 +4,7 @@ import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import EditIcon from '@mui/icons-material/Edit';
 import RefreshIcon from '@mui/icons-material/Refresh';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import {
   uploadIdentityDocumentImage,
   useSubmitDocument,

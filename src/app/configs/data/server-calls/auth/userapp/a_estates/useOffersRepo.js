@@ -7,7 +7,7 @@ import {
 	uploadOfferAttachmentApi
 } from 'app/configs/data/client/RepositoryAuthClient';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 
 /**
  * ############################################################

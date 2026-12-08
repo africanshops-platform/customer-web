@@ -1,4 +1,4 @@
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 
 /**
  * Handles NestJS API errors from axios and shows toast notifications.

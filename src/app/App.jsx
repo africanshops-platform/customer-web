@@ -1,5 +1,4 @@
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer } from "react-toastify";
+import { ToastHost } from "app/shared-components/toast";
 import FuseLayout from "@fuse/core/FuseLayout";
 import FuseTheme from "@fuse/core/FuseTheme";
 import { SnackbarProvider } from "notistack";
@@ -82,20 +81,7 @@ function App() {
         </CacheProvider>
       </MockAdapterProvider>
 
-      <ToastContainer
-        className="z-1000"
-        position="bottom-center"
-        // position="top-left"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="dark"
-      />
+      <ToastHost />
     </QueryClientProvider>
   );
 }

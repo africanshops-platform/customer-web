@@ -36,7 +36,7 @@ jest.mock("app/configs/data/client/RepositoryAuthClient", () => ({
   acceptFeedGuidelinesApi: (...a) => mockAccept(...a),
   reportFeedPostApi: (...a) => mockReport(...a),
 }));
-jest.mock("react-toastify", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
+jest.mock('app/shared-components/toast', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 
 const photo = (n) => ({
   kind: "IMAGE",

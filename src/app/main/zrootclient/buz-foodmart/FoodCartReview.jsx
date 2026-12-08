@@ -21,7 +21,7 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAppSelector } from "app/store/hooks";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import useSellerCountries from "app/configs/data/server-calls/countries/useCountries";
 import {
   getLgasByStateId,

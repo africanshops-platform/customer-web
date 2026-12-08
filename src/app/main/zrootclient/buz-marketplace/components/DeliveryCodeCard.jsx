@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { useReissueDeliveryCode } from "app/configs/data/server-calls/auth/userapp/a_marketplace/useProductsRepo";
 
 /** The code as big, easy-to-read digits with a copy button — used wherever the customer is shown a code. */

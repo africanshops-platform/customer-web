@@ -1,6 +1,6 @@
 import { useMutation } from 'react-query';
 import { useNavigate } from 'react-router';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { userForgotPassword, userResetPasswordWithCode } from './routestoserver';
 import { resetForgotPassToken, setUserForgotPassCreedStorage } from './utils/opsUtils';
 import { handleApiError } from 'app/configs/data/utils/handleApiError';
