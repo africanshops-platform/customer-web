@@ -40,6 +40,7 @@ import {
 import ClienttErrorPage from "../../components/ClienttErrorPage";
 import PlacedReservation from "./PlacedReservation";
 import MyAddresses from "./MyAddresses";
+import { stayMoney } from "./stayMoney";
 import TermsAndConditionsPreview from "../../buz-marketplace/shops/components/TermsAndConditionsPreview";
 
 /**
@@ -284,7 +285,7 @@ function ReviewReservation() {
                 <div className="max-w-5xl mx-auto">
                   {singlereservation?.data?.reservation?.isPaid && (
                     <span className="inline-flex items-center gap-x-1.5 bg-green-500 dark:bg-white/10 text-success h-[45px] px-[14px] text-xs font-medium border border-normal dark:border-white/10 rounded-md sm:justify-center sm:px-0">
-                      {`Payment of ${formatCurrency(totalPrice)} has been received for this reservation.`}
+                      {`Payment of ${formatCurrency(stayMoney(singlereservation?.data?.reservation).total)} has been received for this reservation.`}
                       <br />
                       <Typography className="text-sm">
                         Head on to see reservation details {"==>"}
