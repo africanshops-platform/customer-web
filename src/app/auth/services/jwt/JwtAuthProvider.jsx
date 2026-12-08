@@ -4,7 +4,7 @@ import jwtDecode from "jwt-decode";
 import config from "./jwtAuthConfig";
 import { useSnackbar } from "notistack";
 import Cookie from "js-cookie";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { useNavigate } from "react-router";
 import {
   getSessionRedirectUrl,

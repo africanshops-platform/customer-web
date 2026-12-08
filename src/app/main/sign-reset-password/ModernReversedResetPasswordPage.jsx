@@ -10,7 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { get_SHOP_FORGOTPASS_TOKEN } from "app/configs/utils/authUtils";
 import { useResetShopPassFromOtp } from "app/configs/data/server-calls/useUsers/useUsersQuery";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { LockReset } from "@mui/icons-material";
 import { CircularProgress } from "@mui/material";
 /**

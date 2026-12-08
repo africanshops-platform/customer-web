@@ -3,7 +3,7 @@
 // import { getAuthAdminCredentials } from "@/config/utils/authUtils";
 import { useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 
 const useFavorite = ({ listingId, currentUser }) => {
 	const navigate = useNavigate();

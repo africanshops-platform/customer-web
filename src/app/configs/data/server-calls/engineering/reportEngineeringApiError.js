@@ -1,4 +1,4 @@
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 
 /**
  * Shared error-toast handler for the Engineering Services hooks (Phase E6c).

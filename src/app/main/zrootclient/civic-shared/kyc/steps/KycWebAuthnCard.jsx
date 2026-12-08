@@ -4,7 +4,7 @@ import { Alert, Box, Button, CircularProgress, TextField, Typography } from '@mu
 import FingerprintIcon from '@mui/icons-material/Fingerprint';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import DevicesIcon from '@mui/icons-material/Devices';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import {
   useGetWebAuthnRegOptions,
   useVerifyWebAuthnReg,

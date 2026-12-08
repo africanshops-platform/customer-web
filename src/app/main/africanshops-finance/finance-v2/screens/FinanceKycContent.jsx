@@ -7,7 +7,7 @@ import MenuItem from '@mui/material/MenuItem';
 import CircularProgress from '@mui/material/CircularProgress';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { motion } from 'framer-motion';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { uploadDocumentImage } from 'app/configs/data/server-calls/auth/userapp/a_kyc/useKycRepo';
 import { useFinanceTheme } from '../FinanceThemeContext';
 import {

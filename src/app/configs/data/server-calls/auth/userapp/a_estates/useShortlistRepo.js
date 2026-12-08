@@ -9,7 +9,7 @@ import {
 	removeFavoriteApi
 } from 'app/configs/data/client/RepositoryAuthClient';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 
 const say = (error, fallback) => toast.error(error?.response?.data?.message || fallback);
 

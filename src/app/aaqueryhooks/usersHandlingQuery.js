@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from 'react-query';
 import { useNavigate } from 'react-router';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import {
 	andminActivateNewUserEndpoint,
 	andminCreateNewUserEndpoint,

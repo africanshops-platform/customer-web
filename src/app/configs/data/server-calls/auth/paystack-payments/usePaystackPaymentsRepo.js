@@ -8,7 +8,7 @@ import {
 import { handleApiError } from 'app/configs/data/utils/handleApiError';
 import { useMutation, useQuery } from 'react-query';
 import { useNavigate } from 'react-router';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 
 /** **1) Verify payments made to company paystack from web and mobile platforms */
 

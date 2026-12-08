@@ -7,7 +7,7 @@ import { Typography, IconButton, Button } from "@mui/material";
 //   NavigateNext,
 // } from "@mui/icons-material";
 import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
 import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";

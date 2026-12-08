@@ -18,7 +18,7 @@ import {
   Alert,
 } from "@mui/material";
 import { motion, AnimatePresence } from "framer-motion";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import {
   useInitiateUserSettingsChangeMail,
   useConfirmUserSettingsChangeMail,
