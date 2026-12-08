@@ -446,8 +446,8 @@ export const createMarketplaceCheckoutIntentApi = (body) => AuthApi().post(`${AP
 export const createBookingCheckoutIntentApi = ({ cartSessionId, order }) =>
 	AuthApi().post(`${API_ENDPOINTS.CREATE_BOOKING_CHECKOUT_INTENT}`, { reservationId: cartSessionId, name: order?.name, phone: order?.phone, address: order?.address });
 /** G1: pay a reservation from the wallet. Only WHICH reservation and the PIN; the server prices it. A needed authenticator code is handled by the shared step-up retry (header), not here. */
-export const payBookingFromWalletApi = ({ reservationId, transactionPin }) =>
-	AuthApi().post(`${API_ENDPOINTS.WALLET_CHECKOUT_BOOKING}`, { reservationId, transactionPin });
+export const payBookingFromWalletApi = ({ reservationId, transactionPin, name, phone, address }) =>
+	AuthApi().post(`${API_ENDPOINTS.WALLET_CHECKOUT_BOOKING}`, { reservationId, transactionPin, name, phone, address });
 export const walletCheckoutStatusApi = () => AuthApi().get(`${API_ENDPOINTS.WALLET_CHECKOUT_STATUS}`);
 export const createEngineeringCheckoutIntentApi = ({ cartSessionId }) =>
 	AuthApi().post(`${API_ENDPOINTS.CREATE_ENGINEERING_CHECKOUT_INTENT}`, { bookingId: cartSessionId });

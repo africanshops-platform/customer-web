@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import CircularProgress from '@mui/material/CircularProgress';
-import { FEE_WORD, isPin, nairaFromKobo, PIN_LENGTH, receiptView, shortfallKobo, walletPayErrorMessage, walletPayState } from './walletPayHelpers';
+import { FEE_WORD, guestComplete, isPin, nairaFromKobo, PIN_LENGTH, receiptView, shortfallKobo, walletPayErrorMessage, walletPayState } from './walletPayHelpers';
 import { useWalletPayBooking, useWalletPayInfo } from './useWalletPay';
 
 const TOKENS = {
@@ -14,9 +14,9 @@ const TOKENS = {
  * Drawn and approved 29 Nov (Design Board: c-wallet-pay-choose, -approve, -done, -short). The server prices the order, checks the PIN and the owner, and
  * moves the money; this screen only collects the PIN and shows what happened.
  *
- * Props: reservationId (what is paid), amountKobo (what the page was told it costs, shown, never sent), onPaid(receipt), onUseCard() / onTopUp() when short.
+ * Props: reservationId (what is paid), guest ({name, phone, address}: sent with the payment, Pay stays off until all three are filled), amountKobo (what the page was told it costs, shown, never sent), onPaid(receipt), onUseCard() / onTopUp() when short.
  */
-export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUseCard, onTopUp, tokens = TOKENS }) {
+export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUseCard, onTopUp, guest, tokens = TOKENS }) {
 	const info = useWalletPayInfo();
 	const pay = useWalletPayBooking();
 	const [pin, setPin] = useState('');
@@ -29,7 +29,7 @@ export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUse
 	const submit = async () => {
 		setError('');
 		try {
-			const res = await pay.mutateAsync({ reservationId, transactionPin: pin });
+			const res = await pay.mutateAsync({ reservationId, transactionPin: pin, name: guest?.name?.trim() ?? '', phone: guest?.phone?.trim() ?? '', address: guest?.address?.trim() ?? '' });
 			setPin('');
 			const data = res?.data ?? res;
 			setReceipt(data);
@@ -88,8 +88,9 @@ export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUse
 						placeholder={'•'.repeat(PIN_LENGTH)}
 						style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: 18, letterSpacing: 6, borderRadius: 12, border: `1px solid ${tokens.border}` }}
 					/>
+					{!guestComplete(guest) && <div style={{ color: '#92400e', fontSize: 13, marginTop: 8 }}>Fill in your name, phone number and address above first.</div>}
 					{error && <div role="alert" style={{ color: tokens.bad, fontSize: 13, marginTop: 8 }}>{error}</div>}
-					<button type="button" onClick={submit} disabled={!isPin(pin) || pay.isLoading} style={{ ...btn(tokens, true), width: '100%', marginTop: 12, opacity: !isPin(pin) || pay.isLoading ? 0.6 : 1 }}>
+					<button type="button" onClick={submit} disabled={!isPin(pin) || pay.isLoading || !guestComplete(guest)} style={{ ...btn(tokens, true), width: '100%', marginTop: 12, opacity: !isPin(pin) || pay.isLoading || !guestComplete(guest) ? 0.6 : 1 }}>
 						{pay.isLoading ? 'Paying…' : `Pay ${nairaFromKobo(amountKobo)} from wallet`}
 					</button>
 				</>
