@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import VenueHero from "./VenueHero";
 import { themeFor } from "../venueThemes";
 import MenuEmptyState from "./MenuEmptyState";
@@ -20,7 +21,10 @@ import {
 import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
 import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
 import ClienttErrorPage from "src/app/main/zrootclient/components/ClienttErrorPage";
-import { useGetRCSMenuItems } from "app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo";
+import { useGetRCSMenuItems, useInfiniteRcsMenu } from "app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo";
+import usePersistentFilters from "src/app/hooks/usePersistentFilters";
+import InfiniteList, { PAGE_SIZE } from "app/shared-components/infinite/InfiniteList";
+import MenuFilterStrip, { MENU_FILTER_DEFAULTS, menuApiFiltersFrom } from "./MenuFilterStrip";
 
 /**
  * MenuItemCard - Individual menu item card component
@@ -288,7 +292,15 @@ function DemoContent(props) {
   const { rcsId, rcsFoodMart } = props;
   const venue = themeFor(rcsFoodMart?.operationMode);
 
-  const { data: RcsMenu, isLoading: menuLoading, isError: menuError } = useGetRCSMenuItems(rcsId);
+  // reg-183 / reg-184: dish filters live in the address bar; dishes load 20 at a time as the visitor scrolls.
+  const { values: menuValues, setValues: setMenuValues, reset: clearMenuFilters, activeCount } = usePersistentFilters(MENU_FILTER_DEFAULTS);
+  const menuQuery = useMemo(() => menuApiFiltersFrom(menuValues), [menuValues]);
+  const { data: menuPages, isLoading: menuLoading, isError: menuError, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteRcsMenu(rcsId, menuQuery, PAGE_SIZE);
+  // the whole menu, unfiltered, only to know which category chips to show
+  const { data: wholeMenu } = useGetRCSMenuItems(rcsId);
+  const categories = useMemo(() => [...new Set((wholeMenu?.data?.menus || []).map((m) => m.category).filter(Boolean))], [wholeMenu]);
+  const dishes = useMemo(() => (menuPages?.pages || []).flatMap((pg) => pg?.data?.menus || []), [menuPages]);
+  const totalDishes = menuPages?.pages?.[0]?.data?.pagination?.total;
 
   if (menuLoading) {
     return <FuseLoading />;
@@ -306,7 +318,7 @@ function DemoContent(props) {
     );
   }
 
-  if (!RcsMenu?.data?.menus || RcsMenu.data.menus.length === 0) {
+  if (dishes.length === 0 && activeCount === 0) {
     // The venue still gets its own look (hero, ground, font) before it has a menu.
     return (
       <div className={`${venue.className} flex-auto p-0 sm:p-0`} style={{ background: venue.ground, fontFamily: venue.font }}>
@@ -327,11 +339,11 @@ function DemoContent(props) {
               Our Menu
             </Typography>
             <Typography variant="body2" className="text-gray-600 mt-1">
-              Discover our delicious selection of {RcsMenu?.data?.menus?.length} items
+              Discover our delicious selection of {totalDishes ?? dishes.length} items
             </Typography>
           </div>
           <Chip
-            label={`${RcsMenu?.data?.menus?.length} Items`}
+            label={`${totalDishes ?? dishes.length} Items`}
             className="bg-orange-100 text-orange-800 font-semibold"
             sx={{
               backgroundColor: "#ffedd5",
@@ -342,13 +354,30 @@ function DemoContent(props) {
         </div>
       </div>
 
+      <MenuFilterStrip values={menuValues} onChange={setMenuValues} onClear={clearMenuFilters} categories={categories} total={totalDishes} activeCount={activeCount} />
+
       {/* Menu Grid */}
       <div className="p-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {RcsMenu?.data?.menus?.map((item, index) => (
-            <MenuItemCard key={item?.id || index} item={item} index={index} />
-          ))}
-        </div>
+        {dishes.length === 0 ? (
+          <div className="text-center py-24 text-gray-600" data-testid="menu-no-match">
+            No dishes match these filters.{" "}
+            <button type="button" onClick={clearMenuFilters} className="font-bold" style={{ color: "#c2410c" }}>Clear filters</button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {dishes.map((item, index) => (
+              <MenuItemCard key={item?.id || index} item={item} index={index} />
+            ))}
+          </div>
+        )}
+        <InfiniteList
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          fetchNextPage={fetchNextPage}
+          shown={dishes.length}
+          total={totalDishes}
+          restoreKey={`menu:${rcsId}:${JSON.stringify(menuQuery)}`}
+        />
       </div>
     </div>
   );

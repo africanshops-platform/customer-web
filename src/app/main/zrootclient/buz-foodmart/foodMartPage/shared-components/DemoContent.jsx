@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Typography } from "@mui/material";
 import ClienttErrorPage from "src/app/main/zrootclient/components/ClienttErrorPage";
 import FoodMartCard from "./FoodMartCard";
-import PaginationBar from "./PaginationBar";
+import InfiniteList from "app/shared-components/infinite/InfiniteList";
 import FoodMartContentLoadingPlaceholder from "./FoodMartContentLoadingPlaceholder";
 
 function DemoContent({
@@ -10,13 +10,11 @@ function DemoContent({
   isError,
   foodMarts,
   totalItems,
-  currentPage,
-  itemsPerPage,
-  onPageChange,
-  onItemsPerPageChange,
+  hasNextPage,
+  isFetchingNextPage,
+  fetchNextPage,
+  restoreKey,
 }) {
-  const estimatedTotal = totalItems > 0 ? totalItems : foodMarts?.length || 0;
-
   if (isLoading) {
     return <FoodMartContentLoadingPlaceholder />;
   }
@@ -144,16 +142,15 @@ function DemoContent({
           ))}
         </div>
 
-        {/* Pagination Bar */}
-        {estimatedTotal > itemsPerPage && (
-          <PaginationBar
-            totalItems={estimatedTotal}
-            currentPage={currentPage}
-            itemsPerPage={itemsPerPage}
-            onPageChange={onPageChange}
-            onItemsPerPageChange={onItemsPerPageChange}
-          />
-        )}
+        {/* Infinite scroll: 20 per page (reg-184) */}
+        <InfiniteList
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          fetchNextPage={fetchNextPage}
+          shown={foodMarts?.length || 0}
+          total={totalItems}
+          restoreKey={restoreKey}
+        />
       </div>
     </div>
   );
