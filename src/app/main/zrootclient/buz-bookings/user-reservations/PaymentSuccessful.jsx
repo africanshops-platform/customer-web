@@ -21,11 +21,11 @@ function Shower() {
 	);
 
 	return (
-		<div aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
+		<div aria-hidden="true" data-testid="shower" style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 5 }}>
 			{drops.map((d, i) => (
 				<motion.span
 					key={i}
-					style={{ position: 'absolute', top: -30, left: d.left, width: d.size, height: d.size, background: d.color, borderRadius: d.round ? '50%' : 3, opacity: 0.8 }}
+					style={{ position: 'absolute', top: -30, left: d.left, width: d.size, height: d.size, background: d.color, borderRadius: d.round ? '50%' : 3, opacity: 0.75 }}
 					animate={{ y: '110vh', rotate: 540 }}
 					transition={{ duration: d.dur, delay: d.delay, repeat: Infinity, ease: 'linear' }}
 				/>

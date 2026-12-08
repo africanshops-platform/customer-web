@@ -11,6 +11,11 @@ const show = (r, now) => {
 afterEach(() => jest.useRealTimers());
 
 describe('stay booked screen', () => {
+	it('the falling shower covers the whole screen, above the card, and never takes clicks', () => {
+		show(base);
+		const shower = screen.getByTestId('shower');
+		expect(shower).toHaveStyle({ position: 'fixed', pointerEvents: 'none' });
+	});
 	it('wallet payment: greets by first name, says paid from wallet with the fee Free, shows the totals', () => {
 		show(base);
 		expect(screen.getByText(/You're booked, Yusuf!/)).toBeInTheDocument();
