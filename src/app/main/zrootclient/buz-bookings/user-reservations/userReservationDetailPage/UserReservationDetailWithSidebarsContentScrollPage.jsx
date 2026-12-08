@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { differenceInCalendarDays } from 'date-fns';
 import { formatCurrency } from 'src/app/main/vendors-shop/PosUtils';
 import { formatStayDay } from 'src/app/utils/stayDates';
 import { useCancelUserReservation, useGetUserSingleTrip } from 'app/configs/data/server-calls/auth/userapp/a_bookings/use-reservations';
 import { IN_APP_CHAT_ENABLED } from 'src/app/shared-components/chat/chatAvailability';
 import OrderShell, { Fact, OrderHero, OrderState, Panel } from '../../../shared-activity/OrderShell';
+import { canCancelStay } from '../cancelWindow';
 import StayCodesCard from '../StayCodesCard';
 import PropertyChatDialog from './shared-components/PropertyChatDialog';
 import StayMap from './shared-components/DemoSidebarRight';
@@ -28,7 +28,6 @@ function UserReservationDetailWithSidebarsContentScrollPage() {
   }
 
   const money = stayMoney(reservation);
-  const daysToGo = differenceInCalendarDays(new Date(reservation.startDate), new Date());
 
   const cancelReservation = () => {
     if (window.confirm(reservation.isPaid
@@ -78,7 +77,7 @@ function UserReservationDetailWithSidebarsContentScrollPage() {
 
       {!reservation.isCheckIn && (
         <Panel icon="↩️" title="Change of plans?" tone="warm">
-          {daysToGo > 2 ? (
+          {canCancelStay(reservation.startDate) ? (
             <div className="agd-acts">
               <button type="button" className="agd-btn danger" onClick={cancelReservation}>Cancel this reservation</button>
             </div>
