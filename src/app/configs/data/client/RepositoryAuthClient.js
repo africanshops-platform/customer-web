@@ -378,8 +378,11 @@ export const getUseTripByReservationId = (reservationId) => {
 }; // (Done => Msvs)
 
 export const cancelReservationApi = (formData) => {
-	// console.log('Canceling reservation....1', formData?.reservationId);
-	return AuthApi().put(`${API_ENDPOINTS.CANCEL_USER_RESERVATION}/${formData?.reservationId}`);
+	// reg-166: accepts the id on its own or { reservationId, isPaid }. A PAID stay goes to the cancel-and-refund route (the old route refuses paid ones);
+	// before this the stay page passed a bare id here and the request went to .../undefined.
+	const reservationId = typeof formData === 'string' ? formData : formData?.reservationId;
+	const route = formData?.isPaid ? API_ENDPOINTS.CANCEL_PAID_USER_RESERVATION : API_ENDPOINTS.CANCEL_USER_RESERVATION;
+	return AuthApi().put(`${route}/${reservationId}`);
 };
 
 export const getUserCancelledTrips = () => {
@@ -442,6 +445,10 @@ export const createMarketplaceCheckoutIntentApi = (body) => AuthApi().post(`${AP
 // F29 3.4: the page names only WHICH record; the server reads the price. The shared pay hook calls these with { cartSessionId, order }.
 export const createBookingCheckoutIntentApi = ({ cartSessionId, order }) =>
 	AuthApi().post(`${API_ENDPOINTS.CREATE_BOOKING_CHECKOUT_INTENT}`, { reservationId: cartSessionId, name: order?.name, phone: order?.phone, address: order?.address });
+/** G1: pay a reservation from the wallet. Only WHICH reservation and the PIN; the server prices it. A needed authenticator code is handled by the shared step-up retry (header), not here. */
+export const payBookingFromWalletApi = ({ reservationId, transactionPin, name, phone, address }) =>
+	AuthApi().post(`${API_ENDPOINTS.WALLET_CHECKOUT_BOOKING}`, { reservationId, transactionPin, name, phone, address });
+export const walletCheckoutStatusApi = () => AuthApi().get(`${API_ENDPOINTS.WALLET_CHECKOUT_STATUS}`);
 export const createEngineeringCheckoutIntentApi = ({ cartSessionId }) =>
 	AuthApi().post(`${API_ENDPOINTS.CREATE_ENGINEERING_CHECKOUT_INTENT}`, { bookingId: cartSessionId });
 /** F28: asks the server whether the payment has become an order. Safe to repeat. */

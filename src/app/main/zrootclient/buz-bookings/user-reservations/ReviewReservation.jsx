@@ -27,10 +27,12 @@ import { toast } from "react-toastify";
 import { usePaystackPayment } from "react-paystack";
 import { useQueryClient } from "react-query";
 import { createBookingCheckoutIntentApi } from "app/configs/data/client/RepositoryAuthClient";
+import { differenceInCalendarDays } from "date-fns";
 import useCheckoutIntentPay from "../../checkout-intent/useCheckoutIntentPay";
 import useCheckoutFeeQuote from "../../checkout-intent/useCheckoutFeeQuote";
 import { FEE_LABEL, nairaText, payableKobo, payButtonLabel } from "../../checkout-intent/checkoutFee";
 import PaymentProcessingOverlay from "app/shared-components/payment/PaymentProcessingOverlay";
+import PayFromWallet from "app/shared-components/payment/wallet-pay/PayFromWallet";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { useAppSelector } from "app/store/hooks";
 import {
@@ -821,6 +823,16 @@ function ReviewReservation() {
                       </div>
                     </div>
 
+                    {/* reg-166: a stay that starts within 48 hours cannot be cancelled in the app: say so before Pay */}
+                    {!singlereservation?.data?.reservation?.isPaid &&
+                      singlereservation?.data?.reservation?.startDate &&
+                      differenceInCalendarDays(new Date(singlereservation.data.reservation.startDate), new Date()) <= 2 && (
+                        <div className="p-3 rounded-xl text-sm" style={{ background: "rgba(245, 158, 11, 0.1)", border: "1px solid rgba(245, 158, 11, 0.4)" }}>
+                          <strong>This stay starts within 48 hours.</strong> Once you pay, it cannot be cancelled in the app: you are expected to take the stay, so
+                          the host is not left with an empty room.
+                        </div>
+                      )}
+
                     {/* Promo Code Section */}
                     <div className="flex gap-2">
                       <input
@@ -843,6 +855,21 @@ function ReviewReservation() {
                     </div>
 
                     {/* Payment Button */}
+                    {!singlereservation?.data?.reservation?.isPaid && (
+                      <div className="mb-3">
+                        {/* G1: pay from the wallet (fee Free). Not shown unless the option is on; the card button below stays the fallback. */}
+                        <PayFromWallet
+                          reservationId={reservationId}
+                          amountKobo={cartKobo}
+                          guest={{ name, phone, address }}
+                          onPaid={() => {
+                            queryClient.invalidateQueries(["__tripById", reservationId]);
+                            navigate(`/bookings/${reservationId}/payment-success`);
+                          }}
+                        />
+                      </div>
+                    )}
+
                     {!singlereservation?.data?.reservation?.isPaid && (
                       <div className="relative">
                         <style>
