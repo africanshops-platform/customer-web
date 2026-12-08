@@ -6,6 +6,7 @@ import { useCancelUserReservation, useGetUserSingleTrip } from 'app/configs/data
 import { IN_APP_CHAT_ENABLED } from 'src/app/shared-components/chat/chatAvailability';
 import OrderShell, { Fact, OrderHero, OrderState, Panel } from '../../../shared-activity/OrderShell';
 import { canCancelStay } from '../cancelWindow';
+import { paymentMethodLabel, stayState } from '../stayState';
 import StayCodesCard from '../StayCodesCard';
 import PropertyChatDialog from './shared-components/PropertyChatDialog';
 import StayMap from './shared-components/DemoSidebarRight';
@@ -48,8 +49,8 @@ function UserReservationDetailWithSidebarsContentScrollPage() {
         icon="🏨"
         title={reservation.bookingPropertyName || 'Your stay'}
         sub={[reservation.bookingPropertyAddress, `Placed ${formatStayDay(reservation.createdAt)}`].filter(Boolean).join(' · ')}
-        state={reservation.isTripFullfiled ? 'Stay fulfilled' : 'Stay not fulfilled'}
-        tone={reservation.isTripFullfiled ? 'green' : 'amber'}
+        state={stayState(reservation).label}
+        tone={stayState(reservation).tone}
         amountLabel="Total"
         amount={`₦${formatCurrency(money.total)}`}
         steps={[
@@ -68,7 +69,7 @@ function UserReservationDetailWithSidebarsContentScrollPage() {
       </Panel>
 
       <Panel icon="💳" title="Payment">
-        <Fact label="Payment method">{reservation.paymentdatas?.paymentMethod || 'Not specified'}</Fact>
+        <Fact label="Payment method">{paymentMethodLabel(reservation)}</Fact>
         <Fact label="Stay price">₦{formatCurrency(money.price)}</Fact>
         <Fact label="VAT (7.5%)">₦{formatCurrency(money.vat)}</Fact>
         {money.fee > 0 && <Fact label="Transaction fee">₦{formatCurrency(money.fee)}</Fact>}
