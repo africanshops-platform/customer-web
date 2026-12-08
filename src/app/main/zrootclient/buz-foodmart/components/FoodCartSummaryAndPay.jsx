@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { usePaystackPayment } from "react-paystack";
 import { useNavigate } from "react-router";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import {
   usePayAndPlaceFoodOrder,
   useCalculateFoodCartShipping,

@@ -16,7 +16,7 @@ import { useAppSelector } from "app/store/hooks";
 import { usePaystackPayment } from "react-paystack";
 import { useNavigate } from "react-router";
 import { useQueryClient } from "react-query";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import {
   calculateCartTotalAmount,

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import Cookies from 'js-cookie';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import homesServerConfig from './configServerRoutes/homesServerConfig';
 import { getAdminAccessToken } from './utils/opsUtils';
 import config from '../auth/services/jwt/jwtAuthConfig';

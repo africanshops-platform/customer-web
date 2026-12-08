@@ -6,7 +6,7 @@ import {
 } from 'app/configs/data/client/RepositoryAuthClient';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { handleApiError } from 'app/configs/data/utils/handleApiError';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 
 /** *
  * #################################################################

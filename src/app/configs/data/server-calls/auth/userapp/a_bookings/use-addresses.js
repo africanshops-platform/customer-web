@@ -7,7 +7,7 @@ import {
 	deleteUserAddressApi,
 	setDefaultUserAddressApi
 } from 'app/configs/data/client/RepositoryAuthClient';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { handleApiError } from 'app/configs/data/utils/handleApiError';
 
 /** *

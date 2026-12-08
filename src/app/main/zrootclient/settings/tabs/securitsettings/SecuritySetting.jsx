@@ -9,7 +9,7 @@ import Typography from "@mui/material/Typography";
 import { CircularProgress, Chip } from "@mui/material";
 import { motion } from "framer-motion";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import {
   useUserUpdateMutation,
   useGetAuthUserDetails,

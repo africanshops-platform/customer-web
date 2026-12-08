@@ -9,7 +9,7 @@ import Typography from "@mui/material/Typography";
 import { useEffect, useState } from "react";
 import { CircularProgress, Chip, IconButton } from "@mui/material";
 import { motion } from "framer-motion";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import SecuritySetting from "./securitsettings/SecuritySetting";
 import ChangeEmailSetting from "./securitsettings/ChangeEmailSetting";
 import CloseAccountSetting from "./securitsettings/CloseAccountSetting";

@@ -11,7 +11,7 @@ import {
   TextField,
 } from "@mui/material";
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { usePaystackPayment } from "react-paystack";
 import { useQueryClient } from "react-query";
 import { createEngineeringCheckoutIntentApi } from "app/configs/data/client/RepositoryAuthClient";

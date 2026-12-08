@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import CircularProgress from '@mui/material/CircularProgress';
 import { FEE_WORD, guestComplete, isPin, nairaFromKobo, PIN_LENGTH, receiptView, shortfallKobo, walletPayErrorMessage, walletPayState } from './walletPayHelpers';
+import PinBoxes from './PinBoxes';
 import { useWalletPayBooking, useWalletPayInfo } from './useWalletPay';
 
 const TOKENS = {
@@ -81,13 +82,8 @@ export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUse
 				</div>
 			) : (
 				<>
-					<label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: tokens.soft, margin: '12px 0 4px' }} htmlFor="wallet-pin">Transaction PIN</label>
-					<input
-						id="wallet-pin" type="password" inputMode="numeric" autoComplete="off" maxLength={PIN_LENGTH} value={pin}
-						onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, PIN_LENGTH))}
-						placeholder={'•'.repeat(PIN_LENGTH)}
-						style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px', fontSize: 18, letterSpacing: 6, borderRadius: 12, border: `1px solid ${tokens.border}` }}
-					/>
+					<div style={{ fontSize: 12, fontWeight: 700, color: tokens.soft, margin: '12px 0 6px' }}>Transaction PIN</div>
+					<PinBoxes value={pin} onChange={setPin} length={PIN_LENGTH} disabled={pay.isLoading} border={tokens.border} accent={tokens.accent} />
 					{!guestComplete(guest) && <div style={{ color: '#92400e', fontSize: 13, marginTop: 8 }}>Fill in your name, phone number and address above first.</div>}
 					{error && <div role="alert" style={{ color: tokens.bad, fontSize: 13, marginTop: 8 }}>{error}</div>}
 					<button type="button" onClick={submit} disabled={!isPin(pin) || pay.isLoading || !guestComplete(guest)} style={{ ...btn(tokens, true), width: '100%', marginTop: 12, opacity: !isPin(pin) || pay.isLoading || !guestComplete(guest) ? 0.6 : 1 }}>

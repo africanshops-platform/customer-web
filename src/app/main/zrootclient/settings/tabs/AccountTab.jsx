@@ -28,7 +28,7 @@ import {
 import { firebaseApp } from "src/app/auth/services/firebase/initializeFirebase";
 import { getStorage, ref, deleteObject, uploadString, getDownloadURL } from "firebase/storage";
 import FuseUtils from "@fuse/utils/FuseUtils";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import {
   useGetAuthUserDetails,
   useUserUpdateMutation,

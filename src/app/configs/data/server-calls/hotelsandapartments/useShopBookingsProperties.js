@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from 'react-query';
 // import { toast } from 'react-toastify';
 // import { storeShopProduct } from '../../store-redux/api/apiRoutes';
 // import { message } from 'antd';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { useNavigate } from 'react-router';
 import {
 	getMyShopBookingsPropertyBySlug,
