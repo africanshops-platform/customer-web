@@ -12,6 +12,7 @@ import {
 	payAndPlaceFoodOrderApi,
 	getFoodDeliveryLiveApi,
 	reissueFoodDeliveryCodeApi,
+	cancelMyFoodOrderApi,
 	updateUserFoodCartApi
 } from 'app/configs/data/client/RepositoryAuthClient';
 import {
@@ -25,7 +26,7 @@ import {
 import { handleApiError as handleNestJSError } from 'app/configs/data/utils/handleApiError';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useNavigate } from 'react-router';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 
 /**
  * Handles NestJS and generic API errors and displays appropriate toast messages.
@@ -347,5 +348,19 @@ export function useCreateFoodMenuReview() {
 			queryClient.invalidateQueries(['__food_menu_reviews', reviewData?.menuId]);
 		},
 		onError: handleNestJSError
+	});
+}
+
+/** The customer cancels their own food order; the server decides whether it is still allowed. */
+export function useCancelMyFoodOrder() {
+	const queryClient = useQueryClient();
+	return useMutation(cancelMyFoodOrderApi, {
+		onSuccess: (response) => {
+			toast.success(response?.data?.message || 'Order cancelled');
+		},
+		onError: (error) => {
+			toast.error(error?.response?.data?.message || 'The order could not be cancelled. Please try again.');
+		},
+		onSettled: () => queryClient.invalidateQueries()
 	});
 }

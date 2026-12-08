@@ -10,7 +10,7 @@ import { Button, Card, InputAdornment, TextField, IconButton } from "@mui/materi
 import { Close } from "@mui/icons-material";
 import clsx from "clsx";
 import { useTheme } from "@mui/material/styles";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   useCreateReservation,

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
 import { isItemAvailable, NOT_AVAILABLE_LABEL, NOT_AVAILABLE_NOTE, unavailableLook } from "../../../shared/itemAvailability";
+import CartStepper from "../components/CartStepper";
 
 const ART = [
   "#ef9a5a",
@@ -13,15 +14,12 @@ const ART = [
   "#e8c547",
 ];
 
-function StoreProductCard({ product, index, onAdd, adding }) {
+function StoreProductCard({ product, index, onAdd, adding, cartItem }) {
   const hasDiscount = product?.listprice && product.listprice > product.price;
   const off = hasDiscount ? Math.round((1 - product.price / product.listprice) * 100) : 0;
   const image = product?.imageLinks?.[0]?.url;
   const tint = ART[index % ART.length];
   const available = isItemAvailable(product);
-  let buttonLabel = "Add to cart";
-  if (!available) buttonLabel = NOT_AVAILABLE_LABEL;
-  else if (adding) buttonLabel = "Adding…";
 
   return (
     <article className="sp-card" data-testid="store-product-card">
@@ -67,9 +65,16 @@ function StoreProductCard({ product, index, onAdd, adding }) {
             {NOT_AVAILABLE_NOTE}
           </small>
         )}
-        <button type="button" className="sp-add" onClick={() => onAdd(product)} disabled={adding || !available}>
-          {buttonLabel}
-        </button>
+        <div className="sp-add">
+          <CartStepper
+            cartItem={cartItem}
+            onAdd={() => onAdd(product)}
+            adding={adding}
+            disabled={!available}
+            disabledLabel={NOT_AVAILABLE_LABEL}
+            stock={product?.quantityInStock}
+          />
+        </div>
       </div>
     </article>
   );
@@ -102,6 +107,7 @@ function StoreProducts({
   loadingMore,
   onAdd,
   addingId,
+  cartByProduct = {},
 }) {
   return (
     <section className="sp-panel" data-testid="store-products">
@@ -156,6 +162,7 @@ function StoreProducts({
               index={i}
               onAdd={onAdd}
               adding={addingId === p.id}
+              cartItem={cartByProduct[p.id]}
             />
           ))}
         </div>

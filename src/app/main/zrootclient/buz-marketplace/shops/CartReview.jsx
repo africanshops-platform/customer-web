@@ -27,7 +27,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Controller } from "react-hook-form";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 // import { PaystackButton } from "react-paystack";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { useAppSelector } from "app/store/hooks";
@@ -46,6 +46,7 @@ import TermsAndConditionsPreview from "./components/TermsAndConditionsPreview";
 import InfoLamp from "src/app/shared-components/InfoLamp";
 import useNearestPickup from "../../buz-bookings/user-reservations/useNearestPickup";
 import CartSummaryAndPay from "./components/CartSummaryAndPay";
+import usePaymentOptions from 'src/app/shared-components/payment/usePaymentOptions';
 // import ClienttErrorPage from "../../components/ClienttErrorPage";
 
 // Lazy load map components for better performance
@@ -146,23 +147,19 @@ function CartReview() {
   const publicKey = "pk_test_2af8648e2d689f0a4d5263e706543f3835c2fe6a";
   const email = user?.email;
 
-  const payments = [
+  const knownPayments = [
     {
       type: "Paystack",
       shortbio: "Payment using paystack channel",
       keycode: "PAYSTACK",
     },
-    {
-      type: "Flutterwave",
-      shortbio: "Payment using flutterwave channel",
-      keycode: "FLUTTERWAVE",
-    },
-    {
-      type: "Pay on delivery",
-      shortbio: "Payment on delivery of your package",
-      keycode: "PAYONDELIVERY",
-    },
   ];
+  const payments = usePaymentOptions(knownPayments);
+  // A way to pay that has just been switched off must not stay selected.
+  const selectedStillOffered = !selectedPaymentOption || payments.some((p) => p.available && p.keycode === selectedPaymentOption);
+  useEffect(() => {
+    if (!selectedStillOffered) setSelectedPaymentOption("");
+  }, [selectedStillOffered]);
 
   const { data: countryData } = useSellerCountries();
   const [loading, setLoading] = useState(false);
@@ -1131,12 +1128,17 @@ function CartReview() {
 
                       {/* Payment Options */}
                       <div className="p-4 sm:p-6 space-y-3">
+                        {!payments.some((p) => p.available) && (
+                          <p className="text-sm font-semibold text-red-600">Payments are temporarily unavailable. Please try again later.</p>
+                        )}
                         {payments.map((payment) => (
                           <motion.div
                             key={payment.keycode}
                             whileHover={{ scale: 1.01 }}
                             whileTap={{ scale: 0.99 }}
-                            onClick={() => setSelectedPaymentOption(payment.keycode)}
+                            aria-disabled={!payment.available}
+                          style={payment.available ? undefined : { opacity: 0.45, filter: "grayscale(1)", cursor: "not-allowed" }}
+                          onClick={() => payment.available && setSelectedPaymentOption(payment.keycode)}
                             className={`p-4 rounded-xl cursor-pointer transition-all duration-200 ${
                               selectedPaymentOption === payment.keycode
                                 ? "ring-2 ring-orange-500"
@@ -1202,44 +1204,6 @@ function CartReview() {
                                     />
                                   </svg>
                                 )}
-                                {payment.keycode === "FLUTTERWAVE" && (
-                                  <svg
-                                    className={`w-5 h-5 ${
-                                      selectedPaymentOption === payment.keycode
-                                        ? "text-orange-600"
-                                        : "text-gray-600"
-                                    }`}
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                                    />
-                                  </svg>
-                                )}
-                                {payment.keycode === "PAYONDELIVERY" && (
-                                  <svg
-                                    className={`w-5 h-5 ${
-                                      selectedPaymentOption === payment.keycode
-                                        ? "text-orange-600"
-                                        : "text-gray-600"
-                                    }`}
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"
-                                    />
-                                  </svg>
-                                )}
                               </div>
 
                               {/* Payment Details */}
@@ -1251,7 +1215,7 @@ function CartReview() {
                                       : "text-gray-800"
                                   }`}
                                 >
-                                  {payment.type}
+                                  {payment.type}{payment.note && <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-xs font-bold text-gray-600">{payment.note}</span>}
                                 </h3>
                                 <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
                                   {payment.shortbio}

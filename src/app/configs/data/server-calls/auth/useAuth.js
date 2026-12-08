@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from 'react-query';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { setShopResetMailPAYLOAD } from 'app/configs/utils/authUtils';
 import { authShopChangeEmail, authShopCloseAccountCall, authShopResetPasword } from '../../client/clientToApiRoutes';
 

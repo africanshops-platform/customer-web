@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from 'react-query';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { AuthApi } from 'app/configs/data/client/RepositoryAuthClient';
 
 /**
@@ -53,6 +53,20 @@ export const submitPropertyDocumentsApi = async (offerId, formData) => {
 			'Content-Type': 'multipart/form-data'
 		}
 	});
+};
+
+/**
+ * Price, legal fee and total for the caller's accepted offer. Worked out on the server.
+ */
+export const getAcquisitionQuoteApi = async (offerId) => {
+	return AuthApi().get(`/real-estate/acquisitions/quote`, { params: { offerId } });
+};
+
+/**
+ * The same figures for a fixed-price property, which needs no offer.
+ */
+export const getFixedPriceQuoteApi = async (propertyId) => {
+	return AuthApi().get(`/real-estate/acquisitions/quote`, { params: { propertyId } });
 };
 
 /**
@@ -163,5 +177,44 @@ export function useGetAcquisitionStatus(offerId, propertyId) {
 				toast.error(error?.message || 'Failed to fetch acquisition status');
 			}
 		}
+	});
+}
+
+/** What a buyer pays for a fixed-price home (price, legal fee, total). Only for signed-in buyers: the server states the figures. */
+export function useGetFixedPriceQuote(propertyId, enabled = true) {
+	return useQuery(['__fixed_price_quote', propertyId], () => getFixedPriceQuoteApi(propertyId), { enabled: Boolean(propertyId) && enabled, retry: false, staleTime: 20000 });
+}
+
+/** Plan a payment: every installment plan for a home at its listed price, worked out on the server. */
+export function usePaymentPlans(propertyId) {
+	return useQuery(['__payment_plans', propertyId], () => AuthApi().get('/real-estate/acquisitions/plans', { params: { propertyId } }), { enabled: Boolean(propertyId), retry: false, staleTime: 60000 });
+}
+
+/** The Purchase room's figures: price, fee, total, transfer reference, company account and the home, for the buyer's accepted offer or a fixed-price home. */
+export function useAcquisitionQuote(offerId, propertyId) {
+	return useQuery(
+		['__acquisition_quote', offerId, propertyId],
+		() => AuthApi().get('/real-estate/acquisitions/quote', { params: { offerId, propertyId } }),
+		{ enabled: Boolean(offerId || propertyId), retry: false }
+	);
+}
+
+/** The buyer's purchase of this home, if one is open (any stage but cancelled or rejected). */
+export function useMyPurchase(propertyId) {
+	return useQuery(['__acquisitionStatus', 'mine', propertyId], () => getAcquisitionStatusApi(undefined, propertyId), {
+		enabled: Boolean(propertyId),
+		staleTime: 10000
+	});
+}
+
+/** Another payment on an open purchase (the next installment): the receipt goes up and finance staff confirm it. */
+export function useSendPayment() {
+	const queryClient = useQueryClient();
+	return useMutation(({ acquisitionId, paymentProof }) => AuthApi().put(`/real-estate/acquisitions/${acquisitionId}/payment-proof`, paymentProof), {
+		onSuccess: () => {
+			queryClient.invalidateQueries('__acquisitionStatus');
+			toast.success('Payment sent. We will confirm it shortly.');
+		},
+		onError: (error) => toast.error(error?.response?.data?.message || 'Could not send the payment')
 	});
 }

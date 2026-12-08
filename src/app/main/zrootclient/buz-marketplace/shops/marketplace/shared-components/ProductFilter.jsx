@@ -72,7 +72,8 @@ function ProductFilter({ onFilterChange, initialFilters = {}, onClearAll }) {
   }, [onFilterChange]);
 
   // Filter state
-  const [keyword, setKeyword] = useState(initialFilters.keyword || "");
+  // Starts with a search typed on the home page (?q=), or the panel would wipe it when it first reports its filters.
+  const [keyword, setKeyword] = useState(initialFilters.keyword || new URLSearchParams(window.location.search).get("q") || "");
   const [country, setCountry] = useState(initialFilters.country || "");
   const [state, setState] = useState(initialFilters.state || "");
   const [lga, setLga] = useState(initialFilters.lga || "");

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import PaystackPop from '@paystack/inline-js';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { confirmCheckoutIntentApi } from 'app/configs/data/client/RepositoryAuthClient';
 import {
 	buildIntentOrder,

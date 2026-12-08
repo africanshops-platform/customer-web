@@ -20,7 +20,7 @@ import {
   CircularProgress,
 } from "@mui/material";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { useCloseUserAccount, useCloseAccountReadiness } from "app/configs/data/server-calls/useUsers/useUsersQuery";
 
 const defaultValues = {

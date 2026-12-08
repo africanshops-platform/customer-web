@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import SimpleMarkdown from "src/app/shared-components/SimpleMarkdown";
 import { useLegalDocument } from "src/app/aaqueryhooks/legalDocumentQueries";
 import { LEGAL_DOCUMENT_KEYS } from "src/app/constants/legalDocumentKeys";

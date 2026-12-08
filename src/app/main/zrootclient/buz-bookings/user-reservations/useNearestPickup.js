@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { getNearestMarketsApi } from "app/configs/data/client/clientToApiRoutes";
 
 /**

@@ -1,6 +1,7 @@
+import { MapTiles } from "../../../shared-near/defaultMap";
 import { useEffect, useMemo, useState } from "react";
 import "leaflet/dist/leaflet.css";
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import { MapContainer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
 import { Typography, Chip } from "@mui/material";
@@ -54,7 +55,20 @@ function MapBounds({ positions }) {
  * Enhanced map with better UX using Leaflet with custom tile layers —
  * mirrors ImprovedBookingsMap.jsx so both verticals feel like one product.
  */
-function ImprovedRealEstateMap({ items, near = null, radiusKm = null, userPoint = null }) {
+// The pin of the card the visitor is pointing at: bigger, dark blue, above the rest.
+function pinIcon(price, active) {
+  const label = String(price ? `₦${formatCurrency(price)}` : "•").replace(/[&<>"']/g, "");
+  const bg = active ? "#1d4ed8" : "#f97316";
+  const size = active ? "14px" : "12px";
+  const pad = active ? "7px 12px" : "5px 9px";
+  return L.divIcon({
+    className: "",
+    html: `<div style="display:inline-block;transform:translate(-50%,-100%) scale(${active ? 1.12 : 1});background:${bg};color:#fff;font:700 ${size} sans-serif;padding:${pad};border-radius:999px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,${active ? 0.55 : 0.4});white-space:nowrap">${label}</div>`,
+    iconSize: [0, 0],
+  });
+}
+
+function ImprovedRealEstateMap({ items, near = null, radiusKm = null, userPoint = null, activeId = null }) {
   const [selectedProperty, setSelectedProperty] = useState(null);
 
   // Calculate center and bounds from items
@@ -140,18 +154,11 @@ function ImprovedRealEstateMap({ items, near = null, radiusKm = null, userPoint 
         className="w-full h-full"
         style={{ minHeight: "100%" }}
       >
-        <TileLayer
-          attribution='Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
-          maxZoom={16}
-        />
+        <MapTiles />
         {/* Esri splits the light canvas into a base fill layer and a separate
             roads/borders/labels overlay -- CARTO's light_all bundled both into
             one tile. Added for parity/clarity (founder feedback 2026-09-24). */}
-        <TileLayer
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
-          maxZoom={16}
-        />
+        
 
         <MapBounds positions={positions} />
 
@@ -168,7 +175,8 @@ function ImprovedRealEstateMap({ items, near = null, radiusKm = null, userPoint 
             <Marker
               key={item?.id || item?._id}
               position={[parseFloat(item.latitude), parseFloat(item.longitude)]}
-              icon={chipIcon(item?.price)}
+              icon={pinIcon(item?.price, activeId && activeId === (item?.id || item?._id))}
+              zIndexOffset={activeId && activeId === (item?.id || item?._id) ? 1000 : 0}
               eventHandlers={{
                 click: () => setSelectedProperty(item?.id || item?._id),
               }}

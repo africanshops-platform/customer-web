@@ -1,3 +1,5 @@
+import DirectorySwitch from "../../../shared-directory/DirectorySwitch";
+import { useSearchParams } from "react-router-dom";
 import { styled } from "@mui/material/styles";
 import FusePageSimple from "@fuse/core/FusePageSimple";
 import { useEffect, useState, useCallback, useMemo, memo } from "react";
@@ -43,7 +45,12 @@ function ActiveMarketplacePage() {
   const [rightSidebarOpen, setRightSidebarOpen] = useState(!isMobile);
 
   // Filter state management
-  const [filters, setFilters] = useState({});
+  // A search typed on the home page arrives as ?q=
+  const [homeSearch] = useSearchParams();
+  const [filters, setFilters] = useState(() => {
+    const text = homeSearch.get("q");
+    return text ? { name: text, limit: 20, offset: 0 } : {};
+  });
 
   // Pagination state management
   const [currentPage, setCurrentPage] = useState(1);
@@ -183,7 +190,8 @@ function ActiveMarketplacePage() {
   // Memoize content component
   const contentComponent = useMemo(
     () => (
-      <DemoContentProduct
+      <DirectorySwitch itemsLabel="Items" markets>
+          <DemoContentProduct
         products={products}
         isLoading={isLoading}
         isError={isError}
@@ -193,6 +201,7 @@ function ActiveMarketplacePage() {
         onPageChange={handlePageChange}
         onItemsPerPageChange={handleItemsPerPageChange}
       />
+        </DirectorySwitch>
     ),
     [
       products,

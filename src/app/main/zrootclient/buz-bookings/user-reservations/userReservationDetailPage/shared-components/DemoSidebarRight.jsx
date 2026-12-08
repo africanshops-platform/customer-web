@@ -1,3 +1,4 @@
+import { MapTiles } from "../../../../shared-near/defaultMap";
 import { useMemo } from "react";
 import { motion } from "framer-motion";
 import { Typography, CircularProgress, Chip } from "@mui/material";
@@ -5,7 +6,7 @@ import { MapOutlined, LocationOn } from "@mui/icons-material";
 import { useGetBookingProperty } from "app/configs/data/server-calls/auth/userapp/a_bookings/useBookingPropertiesRepo";
 import useCountries from "src/app/hooks/useCountries";
 import "leaflet/dist/leaflet.css";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { MapContainer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
 
 // Fix for default marker icons in Leaflet
@@ -202,18 +203,11 @@ function DemoSidebarRight(props) {
           style={{ minHeight: "100%" }}
         >
           {/* Tile Layer */}
-          <TileLayer
-            attribution='Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
-            maxZoom={16}
-          />
+          <MapTiles />
           {/* Esri splits the light canvas into a base fill layer and a separate
               roads/borders/labels overlay -- CARTO's light_all bundled both into
               one tile. Added for parity/clarity (founder feedback 2026-09-24). */}
-          <TileLayer
-            url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
-            maxZoom={16}
-          />
+          
 
           {/* Property Marker */}
           <Marker position={coordinates} icon={customIcon}>

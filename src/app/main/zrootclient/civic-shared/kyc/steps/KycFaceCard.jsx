@@ -13,7 +13,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ReplayIcon from '@mui/icons-material/Replay';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { useSubmitFace } from 'app/configs/data/server-calls/auth/userapp/a_kyc/useKycRepo';
 
 // ─── module-level face-api.js model cache ──────────────────────────────────────

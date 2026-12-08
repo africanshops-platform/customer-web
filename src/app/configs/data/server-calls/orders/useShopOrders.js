@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import {
 	CreateShopPointOfSales,
 	GetShopItemsInOrders,

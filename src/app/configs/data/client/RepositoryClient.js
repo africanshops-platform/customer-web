@@ -291,6 +291,10 @@ export const getMyFoodCartpi = () => {
 /** =====================================================================================================
  * BOOKINGS ROUTES LISTED BELOW STARTS
  ===================================================================================================== */
+/** Public shop and market search (reg-109). */
+export const searchShopsApi = (params = {}) => Api().get('/directory/shops', { params });
+export const searchMarketsApi = (params = {}) => Api().get('/directory/markets', { params });
+
 export const getAllBookingsPropertyApi = (filters = {}) => {
 	const queryString = serializeQuery(filters);
 	const url = queryString ? `/bookings/get-listings?${queryString}` : `/bookings/get-listings`;
@@ -320,6 +324,15 @@ export const getAllAmenitiesApi = () => {
 /** =====================================================================================================
  * ESTATES-PROPERTIES ROUTES LISTED BELOW STARTS
  ===================================================================================================== */
+/** launch-75 Estates: approved estates only, public, whitelisted fields (never title documents). */
+/** launch-75: the companies with public homes, nearest first when a point is given. */
+export const getListingMerchantsApi = (params = {}) => Api().get('/estate-properties/merchants', { params });
+export const getEstatesApi = (filters = {}) => {
+	const queryString = serializeQuery(filters);
+	return Api().get(queryString ? `/real-estate/estates?${queryString}` : '/real-estate/estates');
+};
+export const getEstateApi = (slug) => Api().get(`/real-estate/estates/${encodeURIComponent(slug)}`);
+
 export const getAllEstatessPropertyApi = (filters = {}) => {
 	const queryString = serializeQuery(filters);
 	const url = queryString ? `/estate-properties/get-listings?${queryString}` : `/estate-properties/get-listings`;
