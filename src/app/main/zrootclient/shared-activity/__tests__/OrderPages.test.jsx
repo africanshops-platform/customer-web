@@ -117,8 +117,35 @@ describe('Stay page', () => {
 		fireEvent.click(button);
 		expect(mockCancelStay).not.toHaveBeenCalled();
 		fireEvent.click(button);
-		expect(mockCancelStay).toHaveBeenCalledWith('r1');
+		expect(mockCancelStay).toHaveBeenCalledWith({ reservationId: 'r1', isPaid: false });
 		ask.mockRestore();
+	});
+});
+
+describe('Stay page, paid booking (reg-166)', () => {
+	it('a paid stay more than 48 hours away cancels through the paid route flag and says what is refunded', () => {
+		mockStay = { id: 'r2', isPaid: true, bookingPropertyName: 'Sunnyvale', totalPrice: 66000, startDate: new Date(Date.now() + 10 * 86400000).toISOString() };
+		const ask = jest.spyOn(window, 'confirm').mockReturnValueOnce(true);
+		render(
+			<MemoryRouter>
+				<StayPage />
+			</MemoryRouter>
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'Cancel this reservation' }));
+		expect(ask).toHaveBeenCalledWith(expect.stringMatching(/stay price will be refunded.*not refunded/i));
+		expect(mockCancelStay).toHaveBeenCalledWith({ reservationId: 'r2', isPaid: true });
+		ask.mockRestore();
+	});
+
+	it('inside 48 hours there is no cancel button and the page says why', () => {
+		mockStay = { id: 'r3', isPaid: true, bookingPropertyName: 'Sunnyvale', totalPrice: 66000, startDate: new Date(Date.now() + 1 * 86400000).toISOString() };
+		render(
+			<MemoryRouter>
+				<StayPage />
+			</MemoryRouter>
+		);
+		expect(screen.queryByRole('button', { name: 'Cancel this reservation' })).not.toBeInTheDocument();
+		expect(screen.getByText(/closes 48 hours before check-in/i)).toBeInTheDocument();
 	});
 });
 

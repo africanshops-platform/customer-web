@@ -378,8 +378,11 @@ export const getUseTripByReservationId = (reservationId) => {
 }; // (Done => Msvs)
 
 export const cancelReservationApi = (formData) => {
-	// console.log('Canceling reservation....1', formData?.reservationId);
-	return AuthApi().put(`${API_ENDPOINTS.CANCEL_USER_RESERVATION}/${formData?.reservationId}`);
+	// reg-166: accepts the id on its own or { reservationId, isPaid }. A PAID stay goes to the cancel-and-refund route (the old route refuses paid ones);
+	// before this the stay page passed a bare id here and the request went to .../undefined.
+	const reservationId = typeof formData === 'string' ? formData : formData?.reservationId;
+	const route = formData?.isPaid ? API_ENDPOINTS.CANCEL_PAID_USER_RESERVATION : API_ENDPOINTS.CANCEL_USER_RESERVATION;
+	return AuthApi().put(`${route}/${reservationId}`);
 };
 
 export const getUserCancelledTrips = () => {

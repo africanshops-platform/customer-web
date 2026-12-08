@@ -49,6 +49,7 @@ export const API_ENDPOINTS = {
 
 	UPDATE_RESERVATIONS_ON_PAYMENT: '/reservations/update-reservation-on-payment', // (Done => Msvs)
 	CANCEL_USER_RESERVATION: '/reservations/cancel-reservation',
+	CANCEL_PAID_USER_RESERVATION: '/reservations/cancel-and-refund', // reg-166: a PAID stay, up to 48 hours before check-in; the stay price is refunded
 
 	/** ****
 	 * ############FOOD MART APP SERVER_URLs Start Here##############
