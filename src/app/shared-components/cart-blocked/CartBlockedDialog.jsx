@@ -12,6 +12,13 @@ const EXAMPLE = {
 
 const LADDER = ['market', 'LGA', 'state', 'country'];
 
+// Food mart wording (reg-177): a restaurant, not a seller
+const FOOD = {
+	stock: { title: 'Not enough left', lead: 'The restaurant does not have that many portions left.', tips: ['Lower the number in your cart.', 'Or try again later: kitchens restock through the day.'] },
+	unavailable: { title: 'This dish is not available right now', lead: 'The restaurant has paused it, so it cannot be ordered at the moment.', tips: ['Browse other dishes from this restaurant.', 'Come back later: it may return.'] },
+	restaurant: { title: 'Your cart has food from another restaurant', lead: 'One order can only hold dishes from one restaurant.', why: 'Why? Each restaurant cooks and sends its own order, so a cart stays with one kitchen. Nothing was added and nothing was charged.', tips: ['Finish the order you already started.', 'Or clear your cart, then add this dish.'] }
+};
+
 const COPY = {
 	// The wording follows the rule the platform has set: one market, one LGA, one state or one country per cart
 	place: (level) => ({
@@ -92,7 +99,7 @@ function PlaceArt({ reduce }) {
 }
 
 function GenericArt({ kind }) {
-	const icon = { stock: '📦', unavailable: '🛍️', other: '⚠️' }[kind] || '⚠️';
+	const icon = { stock: '📦', unavailable: '🛍️', restaurant: '🍲', other: '⚠️' }[kind] || '⚠️';
 
 	return (
 		<div
@@ -112,7 +119,7 @@ export default function CartBlockedDialog() {
 
 	useEffect(() => onCartBlocked(setInfo), []);
 
-	const entry = COPY[info?.kind] || COPY.other;
+	const entry = (info?.cart === 'food' && FOOD[info?.kind]) || COPY[info?.kind] || COPY.other;
 	const copy = typeof entry === 'function' ? entry(info?.level || 'market') : entry;
 	const close = () => setInfo(null);
 
@@ -196,7 +203,7 @@ export default function CartBlockedDialog() {
 							</button>
 							{info.kind !== 'unavailable' && (
 								<a
-									href="/marketplace/cart"
+									href={info.cartUrl || "/marketplace/cart"}
 									style={{
 										flex: 1,
 										minHeight: 44,
