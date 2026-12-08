@@ -1,15 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from 'react-query';
-import { payBookingFromWalletApi, walletCheckoutStatusApi } from 'app/configs/data/client/RepositoryAuthClient';
-import useGetUsersAccountBalance from 'app/configs/data/server-calls/userwalletaccountdetails/useUserWalletAccountDetails';
+import { AuthApi, payBookingFromWalletApi, walletCheckoutStatusApi } from 'app/configs/data/client/RepositoryAuthClient';
 
 /** Is paying from the wallet on, and what is in the wallet. Reads the server's answer only; fails closed to "off". */
 export function useWalletPayInfo() {
 	const status = useQuery(['__walletCheckoutStatus'], walletCheckoutStatusApi, { staleTime: 15000, refetchInterval: 30000, retry: false, select: (res) => res?.data });
-	const balance = useGetUsersAccountBalance();
+	// The ledger balance in kobo, from the same route the Finance pages use (the old /users/accounts/get-account-details answers 404 on the gateway).
+	const balance = useQuery(['__wallet_pay_balance'], () => AuthApi().get('/fintech-accounts/user/balance?currency=NGN'), {
+		staleTime: 5000,
+		retry: false,
+		select: (res) => res?.data?.payload ?? res?.data?.data ?? res?.data
+	});
 
 	return {
 		enabled: status.data?.enabled === true,
-		balanceKobo: balance.data?.data?.availableBalance ?? balance.data?.availableBalance ?? null,
+		balanceKobo: balance.data?.availableBalance ?? null,
 		loading: status.isLoading || balance.isLoading
 	};
 }
@@ -20,6 +24,7 @@ export function useWalletPayBooking() {
 
 	return useMutation(payBookingFromWalletApi, {
 		onSuccess: () => {
+			client.invalidateQueries(['__wallet_pay_balance']);
 			client.invalidateQueries(['__user_account_balance']);
 		}
 	});
