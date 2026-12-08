@@ -16,6 +16,7 @@ const LADDER = ['market', 'LGA', 'state', 'country'];
 const FOOD = {
 	stock: { title: 'Not enough left', lead: 'The restaurant does not have that many portions left.', tips: ['Lower the number in your cart.', 'Or try again later: kitchens restock through the day.'] },
 	unavailable: { title: 'This dish is not available right now', lead: 'The restaurant has paused it, so it cannot be ordered at the moment.', tips: ['Browse other dishes from this restaurant.', 'Come back later: it may return.'] },
+	soldOut: { title: 'This dish is sold out', lead: 'The restaurant has none left right now.', tips: ['Pick another dish from this restaurant.', 'Or check back later: kitchens restock through the day.'] },
 	restaurant: { title: 'Your cart has food from another restaurant', lead: 'One order can only hold dishes from one restaurant.', why: 'Why? Each restaurant cooks and sends its own order, so a cart stays with one kitchen. Nothing was added and nothing was charged.', tips: ['Finish the order you already started.', 'Or clear your cart, then add this dish.'] }
 };
 
@@ -119,7 +120,8 @@ export default function CartBlockedDialog() {
 
 	useEffect(() => onCartBlocked(setInfo), []);
 
-	const entry = (info?.cart === 'food' && FOOD[info?.kind]) || COPY[info?.kind] || COPY.other;
+	const soldOut = info?.cart === 'food' && /sold out/i.test(info?.reason || '');
+	const entry = (soldOut && FOOD.soldOut) || (info?.cart === 'food' && FOOD[info?.kind]) || COPY[info?.kind] || COPY.other;
 	const copy = typeof entry === 'function' ? entry(info?.level || 'market') : entry;
 	const close = () => setInfo(null);
 
