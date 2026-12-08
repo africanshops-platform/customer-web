@@ -32,6 +32,7 @@ import useCheckoutIntentPay from "../../checkout-intent/useCheckoutIntentPay";
 import useCheckoutFeeQuote from "../../checkout-intent/useCheckoutFeeQuote";
 import { FEE_LABEL, nairaText, payableKobo, payButtonLabel } from "../../checkout-intent/checkoutFee";
 import PaymentProcessingOverlay from "app/shared-components/payment/PaymentProcessingOverlay";
+import PayFromWallet from "app/shared-components/payment/wallet-pay/PayFromWallet";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { useAppSelector } from "app/store/hooks";
 import {
@@ -854,6 +855,20 @@ function ReviewReservation() {
                     </div>
 
                     {/* Payment Button */}
+                    {!singlereservation?.data?.reservation?.isPaid && (
+                      <div className="mb-3">
+                        {/* G1: pay from the wallet (fee Free). Not shown unless the option is on; the card button below stays the fallback. */}
+                        <PayFromWallet
+                          reservationId={reservationId}
+                          amountKobo={cartKobo}
+                          onPaid={() => {
+                            queryClient.invalidateQueries(["__tripById", reservationId]);
+                            navigate(`/bookings/${reservationId}/payment-success`);
+                          }}
+                        />
+                      </div>
+                    )}
+
                     {!singlereservation?.data?.reservation?.isPaid && (
                       <div className="relative">
                         <style>

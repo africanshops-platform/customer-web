@@ -63,6 +63,8 @@ export const API_ENDPOINTS = {
 	CREATE_FOOD_CHECKOUT_INTENT: '/paystack-payment/checkout-intents/food', // F28: the Pay click (server makes or resumes the cart's intent)
 	CREATE_MARKETPLACE_CHECKOUT_INTENT: '/paystack-payment/checkout-intents/marketplace', // F28
 	CREATE_BOOKING_CHECKOUT_INTENT: '/paystack-payment/checkout-intents/booking', // F29 3.4: Pay for a reservation (server prices it)
+	WALLET_CHECKOUT_BOOKING: '/paystack-payment/wallet-checkout/booking', // G1: pay a reservation from the wallet (PIN; the server prices it)
+	WALLET_CHECKOUT_STATUS: '/paystack-payment/wallet-checkout/status', // G1: is the wallet option on
 	CREATE_ENGINEERING_CHECKOUT_INTENT: '/paystack-payment/checkout-intents/engineering', // F29 3.4: Pay a repair invoice (server prices it)
 	CONFIRM_CHECKOUT_INTENT: '/paystack-payment/checkout-intents', // F28: POST <this>/<reference>/confirm
 	CALCULATE_FOOD_CART_SHIPPING: '/buzshipping/calculate-food-cart', // (Done => Msvs)
