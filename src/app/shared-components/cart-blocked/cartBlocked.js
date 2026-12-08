@@ -21,18 +21,20 @@ export function reasonFrom(error) {
 /** Which picture and heading fit the reason. */
 export function kindOf(reason) {
 	if (/different (market|lga|state|country)/i.test(reason)) return 'place';
-	if (/in stock|out of stock|only \d+/i.test(reason)) return 'stock';
+	if (/another (foodmart|restaurant)/i.test(reason)) return 'restaurant';
+	if (/in stock|out of stock|sold out|only \d+/i.test(reason)) return 'stock';
 	if (/not available|unavailable|published|suspended|blocked/i.test(reason)) return 'unavailable';
 
 	return 'other';
 }
 
-export const showCartBlocked = (error) => {
+/** `cart: 'food'` words the pop-up for food and links to the food cart. */
+export const showCartBlocked = (error, { cart = 'market' } = {}) => {
 	const reason = reasonFrom(error);
 	// The server names the level the admin's cart rule is set to: market, LGA, state or country
 	const word = reason.match(/different (market|lga|state|country)/i)?.[1]?.toLowerCase() || 'market';
 	const level = word === 'lga' ? 'LGA' : word;
-	const detail = { reason, kind: kindOf(reason), level, status: error?.response?.status };
+	const detail = { reason, kind: kindOf(reason), level, status: error?.response?.status, cart, cartUrl: cart === 'food' ? '/foodmarts/review-food-cart' : '/marketplace/cart' };
 
 	listeners.forEach((fn) => fn(detail));
 };

@@ -26,6 +26,7 @@ import {
 import { handleApiError as handleNestJSError } from 'app/configs/data/utils/handleApiError';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useNavigate } from 'react-router';
+import { showCartBlocked } from 'app/shared-components/cart-blocked/cartBlocked';
 import { toast } from 'app/shared-components/toast';
 
 /**
@@ -153,12 +154,8 @@ export function useAddToFoodCart() {
 					queryClient.refetchQueries('__foodcart', { force: true });
 				}
 			},
-			onError: (error, _variables, rollback) => {
-				handleApiError(error, {
-					fallbackMessage: 'Failed to add item to cart. Please try again.',
-					onErrorCallback: rollback
-				});
-			}
+			// reg-177: a refused add (sold out, not available, another restaurant's food in the cart) opens the same illustrated pop-up as the marketplace
+			onError: (error) => showCartBlocked(error, { cart: 'food' })
 		}
 	);
 } // (Mcsvs => Done)
@@ -182,18 +179,18 @@ export function useUpdateFoodCartItemQty() {
 	return useMutation(
 		(foodCartItem) => updateUserFoodCartApi(foodCartItem),
 		{
-			onSuccess: (data) => {
+			onSuccess: (data, variables) => {
 				if (data?.data?.success) {
-					toast.success(data?.data?.message || 'Cart updated successfully!');
+					// The count on the stepper is the feedback for + and -; only a removal says so.
+					if (variables?.flag === 'delete') toast.success('Removed from your cart');
 					queryClient.invalidateQueries(['__foodcart']);
 					queryClient.refetchQueries('__foodcart', { force: true });
 				}
 			},
-			onError: (error, _variables, rollback) => {
-				handleApiError(error, {
-					fallbackMessage: 'Failed to update cart quantity. Please try again.',
-					onErrorCallback: rollback
-				});
+			onError: (error) => {
+				// A refused + (only N left) gets the plain pop-up; anything else keeps the usual error message.
+				if (error?.response?.status === 409) showCartBlocked(error, { cart: 'food' });
+				else handleApiError(error, { fallbackMessage: 'Failed to update cart quantity. Please try again.' });
 			}
 		}
 	);
