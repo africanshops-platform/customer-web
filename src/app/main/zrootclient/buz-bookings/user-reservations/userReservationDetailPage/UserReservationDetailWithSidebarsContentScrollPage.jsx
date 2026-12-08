@@ -31,8 +31,10 @@ function UserReservationDetailWithSidebarsContentScrollPage() {
   const daysToGo = differenceInCalendarDays(new Date(reservation.startDate), new Date());
 
   const cancelReservation = () => {
-    if (window.confirm('Are you certain about this? Once cancelled, this action cannot be reversed unless a new reservation is placed.')) {
-      cancelMyReservation.mutate(reservation._id || reservation.id);
+    if (window.confirm(reservation.isPaid
+        ? 'Are you certain about this? Your stay price will be refunded. The VAT and the Transaction fee are not refunded. This cannot be reversed unless you place a new reservation.'
+        : 'Are you certain about this? Once cancelled, this action cannot be reversed unless a new reservation is placed.')) {
+      cancelMyReservation.mutate({ reservationId: reservation._id || reservation.id, isPaid: !!reservation.isPaid });
     }
   };
 
@@ -81,7 +83,7 @@ function UserReservationDetailWithSidebarsContentScrollPage() {
               <button type="button" className="agd-btn danger" onClick={cancelReservation}>Cancel this reservation</button>
             </div>
           ) : (
-            <p>Cancellation is not available. This reservation has passed its cancellation period.</p>
+            <p>Cancellation is not available: it closes 48 hours before check-in, so the host has time to re-let the room. You are expected to take this stay. If something serious has happened, contact support.</p>
           )}
           <p className="agd-note">Reservations are eligible for refund if cancelled more than 48 hours before check-in. The refund is the stay price; the VAT and the Transaction fee are not refunded.</p>
         </Panel>
