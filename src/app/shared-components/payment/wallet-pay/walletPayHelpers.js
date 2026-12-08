@@ -51,3 +51,6 @@ export function receiptView(receipt) {
 		reference: receipt?.reference ?? null
 	};
 }
+
+/** The host needs the guest's contact on a wallet-paid stay too; Pay stays off until all three are filled. */
+export const guestComplete = (g) => !!g && [g.name, g.phone, g.address].every((v) => typeof v === 'string' && v.trim().length > 0);

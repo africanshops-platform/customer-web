@@ -861,6 +861,7 @@ function ReviewReservation() {
                         <PayFromWallet
                           reservationId={reservationId}
                           amountKobo={cartKobo}
+                          guest={{ name, phone, address }}
                           onPaid={() => {
                             queryClient.invalidateQueries(["__tripById", reservationId]);
                             navigate(`/bookings/${reservationId}/payment-success`);
