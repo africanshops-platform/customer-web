@@ -7,7 +7,6 @@ import { useGetUserSingleTrip } from "app/configs/data/server-calls/auth/userapp
 import { useParams } from "react-router";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { useAppSelector } from "app/store/hooks";
-import { formatStayDay } from "src/app/utils/stayDates";
 import PaymentSuccessful from "./PaymentSuccessful";
 
 const container = {
@@ -83,13 +82,7 @@ function ReviewReservationPaymentSucces() {
       }}
     >
       {isPaid ? (
-        <PaymentSuccessful
-          userName={user?.name}
-          reservationId={successPaidReservation?.data?.reservation?.id}
-          checkInDate={formatStayDay(successPaidReservation?.data?.reservation?.startDate)}
-          checkOutDate={formatStayDay(successPaidReservation?.data?.reservation?.endDate)}
-          propertyName={successPaidReservation?.data?.reservation?.listing?.title}
-        />
+        <PaymentSuccessful userName={user?.name} reservation={successPaidReservation?.data?.reservation} />
       ) : (
         <motion.div
           className="max-w-6xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden"
