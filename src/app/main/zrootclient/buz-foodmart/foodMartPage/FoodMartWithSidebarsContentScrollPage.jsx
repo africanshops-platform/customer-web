@@ -1,5 +1,4 @@
 import DirectorySwitch from "../../shared-directory/DirectorySwitch";
-import { useSearchParams } from "react-router-dom";
 import { styled } from "@mui/material/styles";
 import { useEffect, useState, useCallback, useMemo, memo } from "react";
 import useThemeMediaQuery from "@fuse/hooks/useThemeMediaQuery";
@@ -8,7 +7,10 @@ import DemoContent from "./shared-components/DemoContent";
 import DemoSidebar from "./shared-components/DemoSidebar";
 import DemoSidebarRight from "./shared-components/DemoSidebarRight";
 import FusePageSimpleWithMargin from "@fuse/core/FusePageSimple/FusePageSimpleWithMargin";
-import useGetAllFoodMarts from "app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo";
+import { useInfiniteFoodMarts } from "app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo";
+import usePersistentFilters from "src/app/hooks/usePersistentFilters";
+import { PAGE_SIZE } from "app/shared-components/infinite/InfiniteList";
+import { FILTER_DEFAULTS, apiFiltersFrom } from "./foodFilters";
 import useGetUserAppSetting from "app/configs/data/server-calls/auth/userapp/a_userapp_settings/useAppSettingDomain";
 import ServiceStatusLandingPage from "../../aapp-settings-from-admin/ServiceStatusLandingPage";
 import NearMeBar from "../../shared-near/NearMeBar";
@@ -36,61 +38,23 @@ function ActiveFoodMartPage() {
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(!isMobile);
   const [rightSidebarOpen, setRightSidebarOpen] = useState(!isMobile);
 
-  // Filter inputs as the sidebar reports them; the API query is derived from these plus the page.
-  // A search typed on the home page arrives as ?q=
-  const [homeSearch] = useSearchParams();
-  const [filterInputs, setFilterInputs] = useState(() => (homeSearch.get("q") ? { keyword: homeSearch.get("q") } : {}));
-
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(12);
+  // The filters live in the address bar (reload, Back and shared links keep them); the list is an infinite list, 20 per page.
+  const filterState = usePersistentFilters(FILTER_DEFAULTS);
+  const { values: filterValues, setValues: setFilterValues, reset: clearFilters, activeCount } = filterState;
 
   // ── Near me (tracker customer-22; shared with bookings + real estate) ────────────────────────────────────────────
-  const goFirstPage = useCallback(() => setCurrentPage(1), []);
-  const nm = useNearMe(goFirstPage);
+  const nm = useNearMe();
 
   useEffect(() => {
     setLeftSidebarOpen(!isMobile);
     setRightSidebarOpen(!isMobile);
   }, [isMobile]);
 
-  // Map the sidebar's filter names to the listing API's parameters
-  const filters = useMemo(() => {
-    const f = { limit: itemsPerPage, offset: (currentPage - 1) * itemsPerPage };
-    const title = filterInputs.title || filterInputs.keyword;
-    if (title) f.title = title;
-    if (filterInputs.address) f.address = filterInputs.address;
-    if (filterInputs.category) f.foodMartCategory = filterInputs.category;
-    if (filterInputs.operationMode) f.operationMode = filterInputs.operationMode;
-    if (filterInputs.country) f.foodMartCountry = filterInputs.country;
-    if (filterInputs.state) f.foodMartState = filterInputs.state;
-    if (filterInputs.lga) f.foodMartLga = filterInputs.lga;
-    // Near-me adds lat/lng/radiusKm to the same query, so the other filters and the pagination keep working.
-    if (nm.nearParams) Object.assign(f, nm.nearParams);
-    return f;
-  }, [filterInputs, itemsPerPage, currentPage, nm.nearParams]);
+  // Near-me adds lat/lng/radiusKm to the same query, so the other filters keep working.
+  const query = useMemo(() => ({ ...apiFiltersFrom(filterValues), ...(nm.nearParams || {}) }), [filterValues, nm.nearParams]);
+  const { data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteFoodMarts(query, PAGE_SIZE);
 
-  const { data: AllFoodMarts, isLoading, isError } = useGetAllFoodMarts(filters);
-
-  // Stable, so the sidebar is not re-rendered on every page change. A changed filter starts at page 1.
-  const handleFilterChange = useCallback(
-    (newFilters) => {
-      // Choosing a Country / State / LGA / District while near-me is on recentres the search on that region's centre.
-      nm.applyRegion(newFilters.regionCenter);
-      setFilterInputs((prev) => (JSON.stringify(prev) === JSON.stringify(newFilters) ? prev : newFilters));
-      setCurrentPage(1);
-    },
-    [nm.applyRegion],
-  );
-
-  const handlePageChange = useCallback((newPage) => {
-    setCurrentPage(newPage);
-  }, []);
-
-  const handleItemsPerPageChange = useCallback((newItemsPerPage) => {
-    setItemsPerPage(newItemsPerPage);
-    setCurrentPage(1);
-  }, []);
+  const handleRegionCenter = useCallback((center) => nm.applyRegion(center), [nm.applyRegion]);
 
   // Memoize sidebar toggle handlers to prevent re-renders
   const handleLeftSidebarToggle = useCallback(() => {
@@ -110,11 +74,8 @@ function ActiveFoodMartPage() {
   }, []);
 
   // Memoize derived data to avoid recalculation on every render
-  const foodMarts = useMemo(() => AllFoodMarts?.data?.foodmarts, [AllFoodMarts?.data?.foodmarts]);
-  const totalItems = useMemo(
-    () => AllFoodMarts?.data?.pagination?.total || 0,
-    [AllFoodMarts?.data?.pagination?.total],
-  );
+  const foodMarts = useMemo(() => (data?.pages || []).flatMap((pg) => pg?.data?.foodmarts || []), [data]);
+  const totalItems = data?.pages?.[0]?.data?.pagination?.total || 0;
 
   // Memoize header component
   const headerComponent = useMemo(
@@ -150,10 +111,10 @@ function ActiveFoodMartPage() {
           isLoading={isLoading}
           isError={isError}
           totalItems={totalItems}
-          currentPage={currentPage}
-          itemsPerPage={itemsPerPage}
-          onPageChange={handlePageChange}
-          onItemsPerPageChange={handleItemsPerPageChange}
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          fetchNextPage={fetchNextPage}
+          restoreKey={`foodmarts:${JSON.stringify(query)}`}
         />
         </DirectorySwitch>
       </div>
@@ -170,17 +131,17 @@ function ActiveFoodMartPage() {
       isLoading,
       isError,
       totalItems,
-      currentPage,
-      itemsPerPage,
-      handlePageChange,
-      handleItemsPerPageChange,
+      hasNextPage,
+      isFetchingNextPage,
+      fetchNextPage,
+      query,
     ],
   );
 
   // Memoize left sidebar content
   const leftSidebarContentComponent = useMemo(
-    () => <DemoSidebar onFilterChange={handleFilterChange} />,
-    [handleFilterChange],
+    () => <DemoSidebar values={filterValues} onChange={setFilterValues} onClear={clearFilters} onRegionCenter={handleRegionCenter} activeCount={activeCount} />,
+    [filterValues, setFilterValues, clearFilters, handleRegionCenter, activeCount],
   );
 
   // Memoize right sidebar content
