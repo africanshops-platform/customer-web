@@ -9,6 +9,7 @@ import OrderShell, { Fact, OrderHero, OrderState, Panel } from '../../../shared-
 import StayCodesCard from '../StayCodesCard';
 import PropertyChatDialog from './shared-components/PropertyChatDialog';
 import StayMap from './shared-components/DemoSidebarRight';
+import { stayMoney } from '../stayMoney';
 
 /** One stay. */
 function UserReservationDetailWithSidebarsContentScrollPage() {
@@ -26,6 +27,7 @@ function UserReservationDetailWithSidebarsContentScrollPage() {
     );
   }
 
+  const money = stayMoney(reservation);
   const daysToGo = differenceInCalendarDays(new Date(reservation.startDate), new Date());
 
   const cancelReservation = () => {
@@ -48,7 +50,7 @@ function UserReservationDetailWithSidebarsContentScrollPage() {
         state={reservation.isTripFullfiled ? 'Stay fulfilled' : 'Stay not fulfilled'}
         tone={reservation.isTripFullfiled ? 'green' : 'amber'}
         amountLabel="Total"
-        amount={`₦${formatCurrency(reservation.totalPrice)}`}
+        amount={`₦${formatCurrency(money.total)}`}
         steps={[
           { label: 'Check-in', done: !!reservation.isCheckIn, note: reservation.isCheckIn ? 'Checked in' : formatStayDay(reservation.startDate) },
           { label: 'Check-out', done: !!reservation.isCheckOut, note: reservation.isCheckOut ? 'Checked out' : formatStayDay(reservation.endDate) }
@@ -66,7 +68,10 @@ function UserReservationDetailWithSidebarsContentScrollPage() {
 
       <Panel icon="💳" title="Payment">
         <Fact label="Payment method">{reservation.paymentdatas?.paymentMethod || 'Not specified'}</Fact>
-        <Fact label="Total amount paid" strong>₦{formatCurrency(reservation.totalPrice)}</Fact>
+        <Fact label="Stay price">₦{formatCurrency(money.price)}</Fact>
+        <Fact label="VAT (7.5%)">₦{formatCurrency(money.vat)}</Fact>
+        {money.fee > 0 && <Fact label="Transaction fee">₦{formatCurrency(money.fee)}</Fact>}
+        <Fact label="Total amount paid" strong>₦{formatCurrency(money.total)}</Fact>
       </Panel>
 
       {!reservation.isCheckIn && (
@@ -78,7 +83,7 @@ function UserReservationDetailWithSidebarsContentScrollPage() {
           ) : (
             <p>Cancellation is not available. This reservation has passed its cancellation period.</p>
           )}
-          <p className="agd-note">Reservations are eligible for refund if cancelled more than 48 hours before check-in.</p>
+          <p className="agd-note">Reservations are eligible for refund if cancelled more than 48 hours before check-in. The refund is the stay price; the VAT and the Transaction fee are not refunded.</p>
         </Panel>
       )}
 
