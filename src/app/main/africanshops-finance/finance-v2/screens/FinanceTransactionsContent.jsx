@@ -46,10 +46,20 @@ function Row({ tx, tokens, onOpen }) {
       </div>
       <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', borderRadius: 99, padding: '3px 10px', background: bg, color: fg }}>{status}</span>
       <div style={{ fontWeight: 800, minWidth: 120, textAlign: 'right', color: credit ? tokens.success : tokens.danger }}>
-        {credit ? '+' : '−'}{nairaFull(Math.abs(parseFloat(tx?.amount ?? 0)))}
+        {credit ? '+' : '−'}{nairaFull(shownAmount(tx))}
       </div>
     </motion.div>
   );
+}
+
+// A refund's stored amount is the whole escrow; the ledger keeps the VAT back (stored as its fee). Show what actually came back.
+export function shownAmount(tx) {
+  const amount = Math.abs(parseFloat(tx?.amount ?? 0));
+  if (tx?.type === 'ESCROW_REFUND') {
+    const kept = parseFloat(tx?.fee ?? 0) || 0;
+    return kept > 0 && kept < amount ? amount - kept : amount;
+  }
+  return amount;
 }
 
 // F18m: show only the user-facing fee lines (one Transaction fee, stamp duty as its own line); never an itemised split.
@@ -248,7 +258,7 @@ export default function FinanceTransactionsContent() {
             <button type="button" onClick={() => setOpen(null)} style={{ color: tokens.textMuted, fontWeight: 700, background: 'none', border: 0, cursor: 'pointer', marginBottom: 10 }}>✕ Close</button>
             <div style={{ textAlign: 'center', padding: '10px 0 4px' }}>
               <div style={{ width: 76, height: 76, borderRadius: '50%', margin: '0 auto 10px', display: 'grid', placeItems: 'center', fontSize: 30, background: isCredit(tx) ? tokens.successBg : tokens.dangerBg, color: isCredit(tx) ? tokens.success : tokens.danger }}>{isCredit(tx) ? '↓' : '↑'}</div>
-              <h1 style={{ fontSize: 24, margin: '0 0 2px', color: tokens.textPrimary }}>{isCredit(tx) ? '+' : '−'}{nairaFull(Math.abs(parseFloat(tx?.amount ?? 0)))}</h1>
+              <h1 style={{ fontSize: 24, margin: '0 0 2px', color: tokens.textPrimary }}>{isCredit(tx) ? '+' : '−'}{nairaFull(shownAmount(tx))}</h1>
               <p style={{ margin: 0, color: tokens.textSecondary }}>{describeTx(tx).title}</p>
             </div>
             <div style={{ border: `1px dashed ${tokens.borderColor}`, borderRadius: 18, padding: '6px 16px', margin: '16px 0', background: tokens.pageBg }}>
