@@ -277,7 +277,7 @@ function ReviewReservation() {
     <FusePageSimple
       content={
         <>
-          <div className="min-h-screen flex flex-col px-4 md:px-8 lg:mx-200 py-8 md:py-12">
+          <div className="min-h-screen flex flex-col px-4 md:px-8 lg:mx-auto lg:max-w-7xl lg:w-full py-8 md:py-12">
             <div className="flex flex-1 flex-col lg:flex-row gap-6 lg:gap-8">
               {/* Map */}
 
