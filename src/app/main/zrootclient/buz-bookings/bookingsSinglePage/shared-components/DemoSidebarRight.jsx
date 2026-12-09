@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Typography, Card, CardContent } from "@mui/material";
 import { CalendarMonth, VerifiedUser } from "@mui/icons-material";
+import DetailsRight from "../../bookings-components/DetailsRight";
 import StayBookingCard from "./StayBookingCard";
 
 /**
@@ -93,10 +94,27 @@ function DemoSidebarRight(props) {
                 </Typography>
               </div>
             ) : listing ? (
-              <StayBookingCard
-                listing={listing}
-                wholeProps={{ onChangeDate, dateRange, onSubmit, disabled, disabledDates }}
-              />
+              listing?.isRentIndividualRoom ? (
+                // Individual rooms: the room list on the right; a room's "view available dates" opens its own calendar with that room's booked days.
+                <DetailsRight
+                  listing={listing}
+                  locationValue={locationValue}
+                  coordinates={coordinates}
+                  price={price}
+                  totalPrice={totalPrice}
+                  onChangeDate={onChangeDate}
+                  dateRange={dateRange}
+                  onSubmit={onSubmit}
+                  disabled={disabled}
+                  disabledDates={disabledDates}
+                />
+              ) : (
+                // Whole apartment: the calendar is on the right.
+                <StayBookingCard
+                  listing={listing}
+                  wholeProps={{ onChangeDate, dateRange, onSubmit, disabled, disabledDates }}
+                />
+              )
             ) : (
               <div className="p-8 text-center">
                 <Typography
