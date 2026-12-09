@@ -1,3 +1,4 @@
+import { guestsLabel } from "./stayGuests";
 import _ from "@lodash";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -339,6 +340,11 @@ function ReviewReservation() {
                       </div>
                       {singlereservation?.data?.reservation?.bookingPropertyAddress && (
                         <div className="mt-1 text-xs text-white/80">{singlereservation.data.reservation.bookingPropertyAddress}</div>
+                      )}
+                      {guestsLabel(singlereservation?.data?.reservation?.guestCount) && (
+                        <div className="mt-3 ml-2 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold" data-testid="review-guests">
+                          {guestsLabel(singlereservation.data.reservation.guestCount)}
+                        </div>
                       )}
                       {singlereservation?.data?.reservation?.startDate && singlereservation?.data?.reservation?.endDate && (
                         <div className="mt-3 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
