@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Typography, Card, CardContent } from "@mui/material";
 import { CalendarMonth, VerifiedUser } from "@mui/icons-material";
-import DetailsRight from "../../bookings-components/DetailsRight";
+import StayBookingCard from "./StayBookingCard";
 
 /**
  * DemoSidebarRight Component - REDESIGNED
@@ -40,7 +40,7 @@ function DemoSidebarRight(props) {
         <div
           className="p-6 rounded-2xl shadow-lg"
           style={{
-            background: "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)",
+            background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
           }}
         >
           <div className="flex items-center gap-3 mb-3">
@@ -66,7 +66,7 @@ function DemoSidebarRight(props) {
               color: "rgba(255, 255, 255, 0.9)",
             }}
           >
-            Select dates and reserve this property
+            Pick your nights and reserve
           </Typography>
         </div>
       </motion.div>
@@ -93,17 +93,9 @@ function DemoSidebarRight(props) {
                 </Typography>
               </div>
             ) : listing ? (
-              <DetailsRight
+              <StayBookingCard
                 listing={listing}
-                locationValue={locationValue}
-                coordinates={coordinates}
-                price={price}
-                totalPrice={totalPrice}
-                onChangeDate={onChangeDate}
-                dateRange={dateRange}
-                onSubmit={onSubmit}
-                disabled={disabled}
-                disabledDates={disabledDates}
+                wholeProps={{ onChangeDate, dateRange, onSubmit, disabled, disabledDates }}
               />
             ) : (
               <div className="p-8 text-center">

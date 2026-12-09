@@ -277,13 +277,239 @@ function ReviewReservation() {
     <FusePageSimple
       content={
         <>
-          <div className="min-h-screen flex flex-col px-4 md:px-8 lg:mx-auto lg:max-w-7xl lg:w-full py-8 md:py-12">
+          <div className="min-h-screen flex flex-col px-4 md:px-8 lg:mx-auto lg:max-w-[1500px] lg:w-full py-8 md:py-12">
             <div className="flex flex-1 flex-col lg:flex-row gap-6 lg:gap-8">
               {/* Map */}
 
               {/* Main Content */}
 
-              <div className="flex-1 w-full lg:w-2/3">
+              <div className="w-full lg:w-[280px] lg:shrink-0 lg:sticky lg:top-20 lg:self-start">
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.5, delay: 0.2 }}
+                  className="bg-white rounded-2xl shadow-2xl overflow-hidden"
+                  style={{
+                    border: "2px solid rgba(234, 88, 12, 0.15)",
+                  }}
+                >
+                  {/* Header with Gradient */}
+                  <div
+                    className="p-4 sm:p-6"
+                    style={{
+                      background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
+                    }}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0">
+                        <svg
+                          className="w-5 h-5 sm:w-6 sm:h-6 text-white"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
+                          />
+                        </svg>
+                      </div>
+                      <div>
+                        <h2 className="text-lg sm:text-xl font-bold text-white">Booking Summary</h2>
+                        <p className="text-xs sm:text-sm text-white/80">
+                          Review your reservation details
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Booking Details */}
+                  <div className="p-4 sm:p-6 space-y-4">
+                    {/* The stay: its name, address and nights (the reservation carries no photo) */}
+                    <div
+                      className="rounded-xl p-4 text-white"
+                      style={{ background: "linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #ea580c 160%)" }}
+                      data-testid="review-stay"
+                    >
+                      <div className="text-xs font-semibold uppercase tracking-wide text-white/70">Your stay</div>
+                      <div className="mt-1 text-lg font-extrabold leading-snug">
+                        {singlereservation?.data?.reservation?.bookingPropertyName || "Your stay"}
+                      </div>
+                      {singlereservation?.data?.reservation?.bookingPropertyAddress && (
+                        <div className="mt-1 text-xs text-white/80">{singlereservation.data.reservation.bookingPropertyAddress}</div>
+                      )}
+                      {singlereservation?.data?.reservation?.startDate && singlereservation?.data?.reservation?.endDate && (
+                        <div className="mt-3 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
+                          {Math.max(1, differenceInCalendarDays(new Date(singlereservation.data.reservation.endDate), new Date(singlereservation.data.reservation.startDate)))} night(s)
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Check-in/Check-out Dates */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                      <div
+                        className="p-3 sm:p-4 rounded-xl"
+                        style={{
+                          background:
+                            "linear-gradient(135deg, rgba(34, 197, 94, 0.08) 0%, rgba(22, 163, 74, 0.05) 100%)",
+                          border: "1px solid rgba(34, 197, 94, 0.2)",
+                        }}
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          <svg
+                            className="w-4 h-4 text-green-600 flex-shrink-0"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
+                            />
+                          </svg>
+                          <span className="text-xs font-semibold text-gray-600">Check In</span>
+                        </div>
+                        <p className="text-xs sm:text-sm font-bold text-gray-800">
+                          {formatStayDay(singlereservation?.data?.reservation?.startDate)}
+                        </p>
+                      </div>
+
+                      <div
+                        className="p-3 sm:p-4 rounded-xl"
+                        style={{
+                          background:
+                            "linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(220, 38, 38, 0.05) 100%)",
+                          border: "1px solid rgba(239, 68, 68, 0.2)",
+                        }}
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          <svg
+                            className="w-4 h-4 text-red-600 flex-shrink-0"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M13 7l5 5m0 0l-5 5m5-5H6"
+                            />
+                          </svg>
+                          <span className="text-xs font-semibold text-gray-600">Check Out</span>
+                        </div>
+                        <p className="text-xs sm:text-sm font-bold text-gray-800">
+                          {formatStayDay(singlereservation?.data?.reservation?.endDate)}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Price Breakdown */}
+                    <div
+                      className="p-4 rounded-xl space-y-3"
+                      style={{
+                        background:
+                          "linear-gradient(135deg, rgba(249, 115, 22, 0.05) 0%, rgba(234, 88, 12, 0.02) 100%)",
+                        border: "1px solid rgba(234, 88, 12, 0.15)",
+                      }}
+                    >
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600">Subtotal</span>
+                        <span className="font-semibold text-gray-800">
+                          ₦ {formatCurrency(totalPrice)}
+                        </span>
+                      </div>
+
+                      {/* VAT Calculation (7.5% in Nigeria) */}
+                      <div className="flex justify-between text-sm">
+                        <div className="flex items-center gap-2">
+                          <span className="text-gray-600">VAT (7.5%)</span>
+                          <div className="group relative">
+                            <svg
+                              className="w-4 h-4 text-gray-400 cursor-help"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                              />
+                            </svg>
+                            <div className="absolute hidden group-hover:block bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg whitespace-nowrap z-10">
+                              Required for tax compliance
+                            </div>
+                          </div>
+                        </div>
+                        <span className="font-semibold text-gray-800">
+                          ₦ {formatCurrency(totalPrice * 0.075)}
+                        </span>
+                      </div>
+
+                      <div className="h-px bg-gradient-to-r from-transparent via-orange-300 to-transparent" />
+
+                      {/* Total with VAT */}
+                      <div className="flex justify-between items-center pt-2">
+                        <span className="text-lg font-bold text-gray-800">Total</span>
+                        <div className="text-right">
+                          <span
+                            className="text-2xl font-extrabold"
+                            style={{
+                              background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
+                              WebkitBackgroundClip: "text",
+                              WebkitTextFillColor: "transparent",
+                              backgroundClip: "text",
+                            }}
+                          >
+                            ₦ {formatCurrency(totalPrice * 1.075)}
+                          </span>
+                          <p className="text-xs text-gray-500 mt-1">(incl. VAT)</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* reg-166: a stay that starts within 48 hours cannot be cancelled in the app: say so before Pay */}
+                    {!singlereservation?.data?.reservation?.isPaid &&
+                      singlereservation?.data?.reservation?.startDate &&
+                      differenceInCalendarDays(new Date(singlereservation.data.reservation.startDate), new Date()) <= 2 && (
+                        <div className="p-3 rounded-xl text-sm" style={{ background: "rgba(245, 158, 11, 0.1)", border: "1px solid rgba(245, 158, 11, 0.4)" }}>
+                          <strong>This stay starts within 48 hours.</strong> Once you pay, it cannot be cancelled in the app: you are expected to take the stay, so
+                          the host is not left with an empty room.
+                        </div>
+                      )}
+
+                    {/* Promo Code Section */}
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="Promo code"
+                        className="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-orange-500 focus:outline-none transition-colors text-sm"
+                      />
+                      <button
+                        type="button"
+                        className="px-6 py-3 rounded-xl font-semibold text-sm transition-all hover:shadow-md"
+                        style={{
+                          background:
+                            "linear-gradient(135deg, rgba(249, 115, 22, 0.15) 0%, rgba(234, 88, 12, 0.1) 100%)",
+                          color: "#ea580c",
+                          border: "2px solid rgba(234, 88, 12, 0.2)",
+                        }}
+                      >
+                        APPLY
+                      </button>
+                    </div>
+
+                  </div>
+                </motion.div>
+              </div>
+
+              <div className="flex-1 w-full min-w-0">
                 <div className="max-w-5xl mx-auto">
                   {singlereservation?.data?.reservation?.isPaid && (
                     <span className="inline-flex items-center gap-x-1.5 bg-green-500 dark:bg-white/10 text-success h-[45px] px-[14px] text-xs font-medium border border-normal dark:border-white/10 rounded-md sm:justify-center sm:px-0">
@@ -627,233 +853,19 @@ function ReviewReservation() {
                 {/* end of AI build  */}
               </div>
 
-              <div className="w-full lg:w-1/3 lg:sticky lg:top-20 lg:self-start">
+              <div className="w-full lg:w-[360px] lg:shrink-0 lg:sticky lg:top-20 lg:self-start">
                 <motion.div
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.5, delay: 0.2 }}
                   className="bg-white rounded-2xl shadow-2xl overflow-hidden"
-                  style={{
-                    border: "2px solid rgba(234, 88, 12, 0.15)",
-                  }}
+                  style={{ border: "2px solid rgba(234, 88, 12, 0.15)" }}
                 >
-                  {/* Header with Gradient */}
-                  <div
-                    className="p-4 sm:p-6"
-                    style={{
-                      background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-                    }}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0">
-                        <svg
-                          className="w-5 h-5 sm:w-6 sm:h-6 text-white"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
-                          />
-                        </svg>
-                      </div>
-                      <div>
-                        <h2 className="text-lg sm:text-xl font-bold text-white">Booking Summary</h2>
-                        <p className="text-xs sm:text-sm text-white/80">
-                          Review your reservation details
-                        </p>
-                      </div>
-                    </div>
+                  <div className="p-4 flex items-center justify-between" style={{ background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)" }}>
+                    <h2 className="text-lg font-bold text-white">Pay</h2>
+                    <span className="text-xs font-semibold text-white/90">🔒 Secure</span>
                   </div>
-
-                  {/* Booking Details */}
                   <div className="p-4 sm:p-6 space-y-4">
-                    {/* Property Image/Icon */}
-                    <div
-                      className="relative h-40 rounded-xl overflow-hidden"
-                      style={{
-                        background:
-                          "linear-gradient(135deg, rgba(249, 115, 22, 0.1) 0%, rgba(234, 88, 12, 0.05) 100%)",
-                      }}
-                    >
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <svg
-                          className="w-20 h-20 text-orange-400"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={1.5}
-                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                          />
-                        </svg>
-                      </div>
-                    </div>
-
-                    {/* Check-in/Check-out Dates */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                      <div
-                        className="p-3 sm:p-4 rounded-xl"
-                        style={{
-                          background:
-                            "linear-gradient(135deg, rgba(34, 197, 94, 0.08) 0%, rgba(22, 163, 74, 0.05) 100%)",
-                          border: "1px solid rgba(34, 197, 94, 0.2)",
-                        }}
-                      >
-                        <div className="flex items-center gap-2 mb-2">
-                          <svg
-                            className="w-4 h-4 text-green-600 flex-shrink-0"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"
-                            />
-                          </svg>
-                          <span className="text-xs font-semibold text-gray-600">Check In</span>
-                        </div>
-                        <p className="text-xs sm:text-sm font-bold text-gray-800">
-                          {formatStayDay(singlereservation?.data?.reservation?.startDate)}
-                        </p>
-                      </div>
-
-                      <div
-                        className="p-3 sm:p-4 rounded-xl"
-                        style={{
-                          background:
-                            "linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(220, 38, 38, 0.05) 100%)",
-                          border: "1px solid rgba(239, 68, 68, 0.2)",
-                        }}
-                      >
-                        <div className="flex items-center gap-2 mb-2">
-                          <svg
-                            className="w-4 h-4 text-red-600 flex-shrink-0"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M13 7l5 5m0 0l-5 5m5-5H6"
-                            />
-                          </svg>
-                          <span className="text-xs font-semibold text-gray-600">Check Out</span>
-                        </div>
-                        <p className="text-xs sm:text-sm font-bold text-gray-800">
-                          {formatStayDay(singlereservation?.data?.reservation?.endDate)}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Price Breakdown */}
-                    <div
-                      className="p-4 rounded-xl space-y-3"
-                      style={{
-                        background:
-                          "linear-gradient(135deg, rgba(249, 115, 22, 0.05) 0%, rgba(234, 88, 12, 0.02) 100%)",
-                        border: "1px solid rgba(234, 88, 12, 0.15)",
-                      }}
-                    >
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Subtotal</span>
-                        <span className="font-semibold text-gray-800">
-                          ₦ {formatCurrency(totalPrice)}
-                        </span>
-                      </div>
-
-                      {/* VAT Calculation (7.5% in Nigeria) */}
-                      <div className="flex justify-between text-sm">
-                        <div className="flex items-center gap-2">
-                          <span className="text-gray-600">VAT (7.5%)</span>
-                          <div className="group relative">
-                            <svg
-                              className="w-4 h-4 text-gray-400 cursor-help"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                              />
-                            </svg>
-                            <div className="absolute hidden group-hover:block bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg whitespace-nowrap z-10">
-                              Required for tax compliance
-                            </div>
-                          </div>
-                        </div>
-                        <span className="font-semibold text-gray-800">
-                          ₦ {formatCurrency(totalPrice * 0.075)}
-                        </span>
-                      </div>
-
-                      <div className="h-px bg-gradient-to-r from-transparent via-orange-300 to-transparent" />
-
-                      {/* Total with VAT */}
-                      <div className="flex justify-between items-center pt-2">
-                        <span className="text-lg font-bold text-gray-800">Total</span>
-                        <div className="text-right">
-                          <span
-                            className="text-2xl font-extrabold"
-                            style={{
-                              background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-                              WebkitBackgroundClip: "text",
-                              WebkitTextFillColor: "transparent",
-                              backgroundClip: "text",
-                            }}
-                          >
-                            ₦ {formatCurrency(totalPrice * 1.075)}
-                          </span>
-                          <p className="text-xs text-gray-500 mt-1">(incl. VAT)</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* reg-166: a stay that starts within 48 hours cannot be cancelled in the app: say so before Pay */}
-                    {!singlereservation?.data?.reservation?.isPaid &&
-                      singlereservation?.data?.reservation?.startDate &&
-                      differenceInCalendarDays(new Date(singlereservation.data.reservation.startDate), new Date()) <= 2 && (
-                        <div className="p-3 rounded-xl text-sm" style={{ background: "rgba(245, 158, 11, 0.1)", border: "1px solid rgba(245, 158, 11, 0.4)" }}>
-                          <strong>This stay starts within 48 hours.</strong> Once you pay, it cannot be cancelled in the app: you are expected to take the stay, so
-                          the host is not left with an empty room.
-                        </div>
-                      )}
-
-                    {/* Promo Code Section */}
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="Promo code"
-                        className="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-orange-500 focus:outline-none transition-colors text-sm"
-                      />
-                      <button
-                        type="button"
-                        className="px-6 py-3 rounded-xl font-semibold text-sm transition-all hover:shadow-md"
-                        style={{
-                          background:
-                            "linear-gradient(135deg, rgba(249, 115, 22, 0.15) 0%, rgba(234, 88, 12, 0.1) 100%)",
-                          color: "#ea580c",
-                          border: "2px solid rgba(234, 88, 12, 0.2)",
-                        }}
-                      >
-                        APPLY
-                      </button>
-                    </div>
-
                     {/* Payment Button */}
                     {!singlereservation?.data?.reservation?.isPaid && (
                       <div className="mb-3">
@@ -862,6 +874,8 @@ function ReviewReservation() {
                           reservationId={reservationId}
                           amountKobo={cartKobo}
                           guest={{ name, phone, address }}
+                          onTopUp={() => navigate("/africanshops/finance-v2/receive-money")}
+                          onUseCard={() => document.getElementById("pay-by-card")?.scrollIntoView({ behavior: "smooth", block: "center" })}
                           onPaid={() => {
                             queryClient.invalidateQueries(["__tripById", reservationId]);
                             navigate(`/bookings/${reservationId}/payment-success`);
@@ -916,6 +930,7 @@ function ReviewReservation() {
                             overflow: "hidden",
                             textOverflow: "ellipsis",
                           }}
+                          id="pay-by-card"
                           onClick={handlePay}
                           disabled={isPayBlocked || payPhase !== "idle"}
                         >
