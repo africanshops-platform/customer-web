@@ -342,7 +342,7 @@ function ReviewReservation() {
                         <div className="mt-1 text-xs text-white/80">{singlereservation.data.reservation.bookingPropertyAddress}</div>
                       )}
                       {guestsLabel(singlereservation?.data?.reservation?.guestCount) && (
-                        <div className="mt-3 ml-2 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold" data-testid="review-guests">
+                        <div className="mr-2 mt-3 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold" data-testid="review-guests">
                           {guestsLabel(singlereservation.data.reservation.guestCount)}
                         </div>
                       )}
