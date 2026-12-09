@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useUserLocation from "./useUserLocation";
-import { DEFAULT_RADIUS_KM, isValidPoint, toCoordinate } from "./nearby";
+import { DEFAULT_RADIUS_KM, RADIUS_OPTIONS_KM, isValidPoint, toCoordinate } from "./nearby";
 
 const PLACE_RADIUS_KM = 25;
 
@@ -47,12 +47,19 @@ export default function useNearMe(onReset, { autoStart = true } = {}) {
 	const [near, setNear] = useState(fromSearch);
 	const [radiusKm, setRadiusKm] = useState(fromSearch ? PLACE_RADIUS_KM : DEFAULT_RADIUS_KM);
 
+	// Nothing within the radius: the page calls widenIfEmpty() and the search steps 5 > 10 > 25 > 50 by itself instead of
+	// showing an empty list. Choosing a radius yourself turns this off until the next place or location.
+	const autoWiden = useRef(true);
+	const [widenedFrom, setWidenedFrom] = useState(null);
+
 	const useMyLocation = useCallback(async () => {
 		const point = await gps.refresh();
 		if (point) {
 			writeOffFlag(false);
 			setNear({ point, label: "your location", source: "me" });
 			setRadiusKm(DEFAULT_RADIUS_KM);
+			autoWiden.current = true;
+			setWidenedFrom(null);
 			onReset?.();
 		}
 	}, [gps, onReset]);
@@ -61,6 +68,8 @@ export default function useNearMe(onReset, { autoStart = true } = {}) {
 		({ point, label, radiusKm: km }) => {
 			setNear({ point, label, source: "place" });
 			setRadiusKm(km);
+			autoWiden.current = true;
+			setWidenedFrom(null);
 			onReset?.();
 		},
 		[onReset]
@@ -68,11 +77,22 @@ export default function useNearMe(onReset, { autoStart = true } = {}) {
 
 	const changeRadius = useCallback(
 		(km) => {
+			autoWiden.current = false;
+			setWidenedFrom(null);
 			setRadiusKm(km);
 			onReset?.();
 		},
 		[onReset]
 	);
+
+	const widenIfEmpty = useCallback(() => {
+		if (!autoWiden.current) return;
+		const next = RADIUS_OPTIONS_KM.find((km) => km > radiusKm);
+		if (!next) return;
+		setWidenedFrom((from) => from ?? radiusKm);
+		setRadiusKm(next);
+		onReset?.();
+	}, [radiusKm, onReset]);
 
 	const clear = useCallback(() => {
 		writeOffFlag(true);
@@ -104,5 +124,5 @@ export default function useNearMe(onReset, { autoStart = true } = {}) {
 		[near, radiusKm]
 	);
 
-	return { near, radiusKm, gps, useMyLocation, pickPlace, changeRadius, clear, applyRegion, nearParams };
+	return { near, radiusKm, gps, useMyLocation, pickPlace, changeRadius, clear, applyRegion, nearParams, widenIfEmpty, widenedFrom };
 }

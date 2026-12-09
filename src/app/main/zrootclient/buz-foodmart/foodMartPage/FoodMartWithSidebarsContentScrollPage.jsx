@@ -52,7 +52,7 @@ function ActiveFoodMartPage() {
 
   // Near-me adds lat/lng/radiusKm to the same query, so the other filters keep working.
   const query = useMemo(() => ({ ...apiFiltersFrom(filterValues), ...(nm.nearParams || {}) }), [filterValues, nm.nearParams]);
-  const { data, isLoading, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteFoodMarts(query, PAGE_SIZE);
+  const { data, isLoading, isFetching, isError, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteFoodMarts(query, PAGE_SIZE);
 
   const handleRegionCenter = useCallback((center) => nm.applyRegion(center), [nm.applyRegion]);
 
@@ -75,6 +75,13 @@ function ActiveFoodMartPage() {
 
   // Memoize derived data to avoid recalculation on every render
   const foodMarts = useMemo(() => (data?.pages || []).flatMap((pg) => pg?.data?.foodmarts || []), [data]);
+
+  // Near-me found nothing in the radius: widen it step by step rather than leave an empty list (5 > 10 > 25 > 50 km).
+  const { near: nearNow, widenIfEmpty } = nm;
+  useEffect(() => {
+    if (nearNow && !isLoading && !isFetching && !isError && foodMarts.length === 0) widenIfEmpty();
+  }, [nearNow, isLoading, isFetching, isError, foodMarts.length, widenIfEmpty]);
+
   const totalItems = data?.pages?.[0]?.data?.pagination?.total || 0;
 
   // Memoize header component
@@ -96,6 +103,7 @@ function ActiveFoodMartPage() {
           <NearMeBar
             near={nm.near}
             radiusKm={nm.radiusKm}
+            widenedFrom={nm.widenedFrom}
             status={nm.gps.status}
             total={totalItems}
             isLoading={isLoading}
