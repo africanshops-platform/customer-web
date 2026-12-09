@@ -1,10 +1,11 @@
 import DirectorySwitch from "../../shared-directory/DirectorySwitch";
 import { styled } from "@mui/material/styles";
-import { useEffect, useRef, useState, useCallback, useMemo, memo } from "react";
+import { useEffect, useState, useCallback, useMemo, memo } from "react";
 import { useSearchParams } from "react-router-dom";
 import FusePageSimpleWithMargin from "@fuse/core/FusePageSimple/FusePageSimpleWithMargin";
 import useThemeMediaQuery from "@fuse/hooks/useThemeMediaQuery";
-import useGetAllBookingProperties from "app/configs/data/server-calls/auth/userapp/a_bookings/useBookingPropertiesRepo";
+import { useInfiniteBookingProperties } from "app/configs/data/server-calls/auth/userapp/a_bookings/useBookingPropertiesRepo";
+import { PAGE_SIZE } from "app/shared-components/infinite/InfiniteList";
 import useGetUserAppSetting from "app/configs/data/server-calls/auth/userapp/a_userapp_settings/useAppSettingDomain";
 import DemoHeader from "./shared-components/DemoHeader";
 import DemoContent from "./shared-components/DemoContent";
@@ -36,35 +37,16 @@ function ActiveBookingsPage() {
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(!isMobile);
   const [rightSidebarOpen, setRightSidebarOpen] = useState(!isMobile);
 
-  // Pagination lives in the URL (?page=&limit=), not just component state —
-  // otherwise navigating into a single listing and back unmounts/remounts
-  // this page and loses whatever page you were on, always landing back on
-  // page 1. Reading the initial page/limit from the URL means the browser's
-  // own back navigation (which restores the exact previous URL) naturally
-  // restores the exact previous page too, with no extra wiring needed.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialPage = Math.max(1, parseInt(searchParams.get("page"), 10) || 1);
-  const initialItemsPerPage = parseInt(searchParams.get("limit"), 10) || 20;
+  const [searchParams] = useSearchParams();
 
-  // Filter state management. Initialized with limit/offset (not {}) so the
-  // very first fetch, before any filter interaction, also respects the
-  // default page/page-size above — otherwise it silently fell through to
-  // the gateway's own default of 10 regardless of itemsPerPage.
+  // Filters only; the list is infinite (20 per page), so there is no page or offset to keep in the address.
+  // A search typed on the home page arrives as ?q=
   const [filters, setFilters] = useState({
-    limit: initialItemsPerPage,
-    offset: (initialPage - 1) * initialItemsPerPage,
-    // A search typed on the home page arrives as ?q=
     ...(searchParams.get("q") ? { title: searchParams.get("q") } : {}),
   });
 
-  // Pagination state management
-  const [currentPage, setCurrentPage] = useState(initialPage);
-  const [itemsPerPage, setItemsPerPage] = useState(initialItemsPerPage);
-
   // ── Near me (tracker customer-22; shared with real estate + food venues) ───────────────────────────────────────────
-  // goFirstPage is declared below; the hook only calls it from event handlers, so the late binding is safe.
-  const goFirstPageRef = useRef(() => {});
-  const nm = useNearMe(useCallback(() => goFirstPageRef.current(), []));
+  const nm = useNearMe();
 
   useEffect(() => {
     setLeftSidebarOpen(!isMobile);
@@ -74,17 +56,14 @@ function ActiveBookingsPage() {
   // Fetch booking properties with filters
   // Near-me adds lat/lng/radiusKm to the very same query, so every other filter and the pagination keep working.
   const queryFilters = useMemo(() => (nm.nearParams ? { ...filters, ...nm.nearParams } : filters), [filters, nm.nearParams]);
-  const { data: bookingprops, isLoading, isError } = useGetAllBookingProperties(queryFilters);
+  const { data: bookingprops, isLoading, isFetching, isError, hasNextPage, isFetchingNextPage, fetchNextPage } =
+    useInfiniteBookingProperties(queryFilters, PAGE_SIZE);
 
   // Handle filter changes from FilterList component
   const handleFilterChange = useCallback(
     (newFilters) => {
       // Map FilterList filter names to API parameter names
       const apiFilters = {};
-
-      // Pagination parameters
-      apiFilters.limit = itemsPerPage;
-      apiFilters.offset = (currentPage - 1) * itemsPerPage;
 
       // Keyword search (maps to title or slug)
       if (newFilters.keyword) {
@@ -134,47 +113,7 @@ function ActiveBookingsPage() {
       // Update filters state (this will trigger useGetAllBookingProperties to refetch)
       setFilters(apiFilters);
     },
-    [itemsPerPage, currentPage, nm.applyRegion],
-  );
-
-  // Sync pagination changes with filters
-  useEffect(() => {
-    if (Object.keys(filters).length > 0) {
-      setFilters((prevFilters) => ({
-        ...prevFilters,
-        limit: itemsPerPage,
-        offset: (currentPage - 1) * itemsPerPage,
-      }));
-    }
-  }, [currentPage, itemsPerPage]);
-
-  // Handle page change — also mirrored into the URL so back-navigation
-  // (browser back, or into a single listing and back) restores this page.
-  const handlePageChange = useCallback(
-    (newPage) => {
-      setCurrentPage(newPage);
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        next.set("page", String(newPage));
-        return next;
-      });
-    },
-    [setSearchParams],
-  );
-
-  // Handle items per page change
-  const handleItemsPerPageChange = useCallback(
-    (newItemsPerPage) => {
-      setItemsPerPage(newItemsPerPage);
-      setCurrentPage(1); // Reset to first page when changing items per page
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        next.set("limit", String(newItemsPerPage));
-        next.set("page", "1");
-        return next;
-      });
-    },
-    [setSearchParams],
+    [nm.applyRegion],
   );
 
   // Memoize sidebar toggle handlers to prevent re-renders
@@ -194,26 +133,17 @@ function ActiveBookingsPage() {
     setRightSidebarOpen(false);
   }, []);
 
-  // Memoize derived data to avoid recalculation on every render
   const bookingLists = useMemo(
-    () => bookingprops?.data?.bookingLists,
-    [bookingprops?.data?.bookingLists],
+    () => (bookingprops?.pages || []).flatMap((pg) => pg?.data?.bookingLists || []),
+    [bookingprops],
   );
-  const totalItems = useMemo(
-    () => bookingprops?.data?.pagination?.total || 0,
-    [bookingprops?.data?.pagination?.total],
-  );
+  const totalItems = bookingprops?.pages?.[0]?.data?.pagination?.total || 0;
 
-  const goFirstPage = useCallback(() => {
-    setCurrentPage(1);
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set("page", "1");
-      return next;
-    });
-  }, [setSearchParams]);
-
-  goFirstPageRef.current = goFirstPage;
+  // Nothing within the radius: widen it step by step (5 > 10 > 25 > 50 km) and say so, rather than show an empty list.
+  const { near: nearNow, widenIfEmpty } = nm;
+  useEffect(() => {
+    if (nearNow && !isLoading && !isFetching && !isError && bookingLists.length === 0) widenIfEmpty();
+  }, [nearNow, isLoading, isFetching, isError, bookingLists.length, widenIfEmpty]);
 
   // Memoize header component
   const headerComponent = useMemo(
@@ -235,6 +165,7 @@ function ActiveBookingsPage() {
           <NearMeBar
             near={nm.near}
             radiusKm={nm.radiusKm}
+            widenedFrom={nm.widenedFrom}
             status={nm.gps.status}
             total={totalItems}
             isLoading={isLoading}
@@ -250,10 +181,10 @@ function ActiveBookingsPage() {
           isLoading={isLoading}
           isError={isError}
           totalItems={totalItems}
-          currentPage={currentPage}
-          itemsPerPage={itemsPerPage}
-          onPageChange={handlePageChange}
-          onItemsPerPageChange={handleItemsPerPageChange}
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          fetchNextPage={fetchNextPage}
+          restoreKey={`bookings:${JSON.stringify(queryFilters)}`}
         />
         </DirectorySwitch>
       </div>
@@ -270,10 +201,11 @@ function ActiveBookingsPage() {
       isLoading,
       isError,
       totalItems,
-      currentPage,
-      itemsPerPage,
-      handlePageChange,
-      handleItemsPerPageChange,
+      hasNextPage,
+      isFetchingNextPage,
+      fetchNextPage,
+      queryFilters,
+      nm.widenedFrom,
     ],
   );
 

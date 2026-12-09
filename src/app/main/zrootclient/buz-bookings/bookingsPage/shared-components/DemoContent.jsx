@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Typography } from "@mui/material";
 import ClienttErrorPage from "src/app/main/zrootclient/components/ClienttErrorPage";
 import BookingCard from "./BookingCard";
-import PaginationBar from "./PaginationBar";
+import InfiniteList from "app/shared-components/infinite/InfiniteList";
 import ContentLoadingPlaceholder from "./ContentLoadingPlaceholder";
 
 /**
@@ -14,15 +14,11 @@ function DemoContent(props) {
     isError,
     listings,
     totalItems,
-    currentPage,
-    itemsPerPage,
-    onPageChange,
-    onItemsPerPageChange,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    restoreKey,
   } = props;
-
-  // Fallback: if totalItems is not provided by backend, estimate based on listings length
-  // This assumes if we get less than itemsPerPage, we're on the last page
-  const estimatedTotal = totalItems > 0 ? totalItems : listings?.length || 0;
 
   // Show loading placeholder
   if (isLoading) {
@@ -212,17 +208,14 @@ function DemoContent(props) {
           ))}
         </div>
 
-        {/* Pagination Bar */}
-
-        {estimatedTotal > itemsPerPage && (
-          <PaginationBar
-            totalItems={estimatedTotal}
-            currentPage={currentPage}
-            itemsPerPage={itemsPerPage}
-            onPageChange={onPageChange}
-            onItemsPerPageChange={onItemsPerPageChange}
-          />
-        )}
+        <InfiniteList
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          fetchNextPage={fetchNextPage}
+          shown={listings?.length || 0}
+          total={totalItems}
+          restoreKey={restoreKey}
+        />
       </div>
     </div>
   );
