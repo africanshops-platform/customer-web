@@ -16,7 +16,7 @@ import {
   LocationOn,
   BedroomParent,
   Bathtub,
-  SquareFoot,
+  Groups,
   Kitchen,
   LocalLaundryService,
   Tv,
@@ -259,6 +259,17 @@ function SingleListDemoContent(props) {
     );
   }
 
+  // Photos 2 to 5 that really exist (the first is the large one).
+  const photoUrls = (bookingData?.listingImages || []).map((i) => i?.url).filter(Boolean);
+  const extra = photoUrls.slice(1, 5);
+  const spansFor = { 1: ["md:col-span-2 row-span-2"], 2: ["md:col-span-2", "md:col-span-2"], 3: ["md:col-span-1", "md:col-span-1", "md:col-span-2"], 4: ["md:col-span-1", "md:col-span-1", "md:col-span-1", "md:col-span-1"] };
+  const galleryTiles = extra.map((url, i) => ({
+    url,
+    n: i + 2,
+    span: `col-span-2 ${spansFor[extra.length][i]}`,
+    more: i === 3 && photoUrls.length > 5 ? photoUrls.length - 5 : 0,
+  }));
+
   return (
     <div
       className="flex-auto p-8 sm:p-12"
@@ -280,7 +291,7 @@ function SingleListDemoContent(props) {
           onClick={() => setGalleryOpen(true)}
         >
           {/* Main Large Image */}
-          <div className="col-span-4 md:col-span-2 row-span-2 relative group">
+          <div className={`col-span-4 ${galleryTiles.length === 0 ? "md:col-span-4" : "md:col-span-2"} row-span-2 relative group`}>
             <img
               src={bookingData?.listingImages?.[0]?.url || "https://placehold.co/800x600"}
               alt="Main property"
@@ -300,56 +311,22 @@ function SingleListDemoContent(props) {
             </div>
           </div>
 
-          {/* Top Right Image */}
-          <div className="col-span-2 md:col-span-1 relative group">
-            <img
-              src={bookingData?.listingImages?.[1]?.url || "https://placehold.co/400x300"}
-              alt="Property view 2"
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              style={{ minHeight: "245px", maxHeight: "245px" }}
-            />
-          </div>
-
-          <div className="col-span-2 md:col-span-1 relative group">
-            <img
-              src={bookingData?.listingImages?.[2]?.url || "https://placehold.co/400x300"}
-              alt="Property view 3"
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              style={{ minHeight: "245px", maxHeight: "245px" }}
-            />
-          </div>
-
-          {/* Bottom Right Images */}
-          <div className="col-span-2 md:col-span-1 relative group">
-            <img
-              src={bookingData?.listingImages?.[3]?.url || "https://placehold.co/400x300"}
-              alt="Property view 4"
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              style={{ minHeight: "245px", maxHeight: "245px" }}
-            />
-          </div>
-
-          <div className="col-span-2 md:col-span-1 relative group">
-            <img
-              src={bookingData?.listingImages?.[4]?.url || "https://placehold.co/400x300"}
-              alt="Property view 5"
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              style={{ minHeight: "245px", maxHeight: "245px" }}
-            />
-            {bookingData?.listingImages?.length > 5 && (
-              <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                <Typography
-                  sx={{
-                    color: "white",
-                    fontSize: "1.75rem",
-                    fontWeight: 800,
-                  }}
-                >
-                  +{bookingData.listingImages.length - 5} more
-                </Typography>
-              </div>
-            )}
-          </div>
+          {/* The other photos: only the ones that exist, laid out so the grid never has a hole or a grey placeholder tile */}
+          {galleryTiles.map((t) => (
+            <div key={t.url} className={`${t.span} relative group`}>
+              <img
+                src={t.url}
+                alt={`Property view ${t.n}`}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                style={{ minHeight: "245px", maxHeight: "245px" }}
+              />
+              {t.more > 0 && (
+                <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                  <Typography sx={{ color: "white", fontSize: "1.75rem", fontWeight: 800 }}>+{t.more} more</Typography>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </motion.div>
 
@@ -413,7 +390,7 @@ function SingleListDemoContent(props) {
                 <div className="flex items-center gap-2 text-gray-600">
                   <LocationOn sx={{ color: "#ea580c", fontSize: "1.5rem" }} />
                   <Typography sx={{ fontSize: "1.125rem", color: "#6b7280" }}>
-                    {bookingData?.address || "Location not specified"}
+                    {bookingData?.propertyAddress || bookingData?.address || "Location not specified"}
                   </Typography>
                 </div>
               </div>
@@ -496,13 +473,13 @@ function SingleListDemoContent(props) {
 
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-green-100 rounded-xl">
-                  <SquareFoot sx={{ fontSize: "2rem", color: "#10b981" }} />
+                  <Groups sx={{ fontSize: "2rem", color: "#10b981" }} />
                 </div>
                 <div>
                   <Typography sx={{ fontSize: "1.75rem", fontWeight: 800, color: "#111827" }}>
-                    2,400
+                    {bookingData?.guestCount || 0}
                   </Typography>
-                  <Typography sx={{ fontSize: "1rem", color: "#6b7280" }}>Sq Ft</Typography>
+                  <Typography sx={{ fontSize: "1rem", color: "#6b7280" }}>Guests</Typography>
                 </div>
               </div>
 

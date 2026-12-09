@@ -4,11 +4,6 @@ import { FEE_WORD, guestComplete, isPin, nairaFromKobo, PIN_LENGTH, receiptView,
 import PinBoxes from './PinBoxes';
 import { useWalletPayBooking, useWalletPayInfo } from './useWalletPay';
 
-const TOKENS = {
-	card: '#ffffff', border: '#e5e7eb', text: '#111827', soft: '#4b5563', muted: '#6b7280', accent: '#ea580c', accentSoft: '#fff7ed',
-	good: '#15803d', goodSoft: '#f0fdf4', bad: '#b91c1c', badSoft: '#fef2f2'
-};
-
 /**
  * G1 (launch-82): pay a checkout from the AfricanShops wallet. One component for every checkout that offers it (bookings first; food, marketplace and
  * engineering reuse it with their own `onPay`). It shows the wallet and its balance, the fee as Free, asks for the transaction PIN and ends in the receipt.
@@ -17,7 +12,7 @@ const TOKENS = {
  *
  * Props: reservationId (what is paid), guest ({name, phone, address}: sent with the payment, Pay stays off until all three are filled), amountKobo (what the page was told it costs, shown, never sent), onPaid(receipt), onUseCard() / onTopUp() when short.
  */
-export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUseCard, onTopUp, guest, tokens = TOKENS }) {
+export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUseCard, onTopUp, guest }) {
 	const info = useWalletPayInfo();
 	const pay = useWalletPayBooking();
 	const [pin, setPin] = useState('');
@@ -25,6 +20,18 @@ export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUse
 	const [receipt, setReceipt] = useState(null);
 
 	const state = info.loading ? 'LOADING' : walletPayState({ enabled: info.enabled, balanceKobo: info.balanceKobo, amountKobo });
+	if (info.enabled && info.failed) {
+		return (
+			<div data-testid="wallet-unreadable" style={{ borderRadius: 20, padding: 16, color: '#fff', background: 'linear-gradient(135deg,#1f2937,#374151)' }}>
+				<div style={{ fontWeight: 800 }}>We can’t read your wallet right now</div>
+				<div style={{ fontSize: 13, opacity: 0.85, margin: '6px 0 10px' }}>Your money is safe. Try again in a moment, or pay by card.</div>
+				<div style={{ display: 'grid', gridTemplateColumns: onUseCard ? '1fr 1fr' : '1fr', gap: 8 }}>
+					<button type="button" onClick={info.retry} style={lightBtn(true, '#1f2937')}>Try again</button>
+					{onUseCard && <button type="button" onClick={onUseCard} style={lightBtn(false)}>Pay by card</button>}
+				</div>
+			</div>
+		);
+	}
 	if (state === 'UNAVAILABLE') return null; // the option simply is not offered
 
 	const submit = async () => {
@@ -42,69 +49,92 @@ export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUse
 		}
 	};
 
-	const box = { background: tokens.card, border: `1px solid ${tokens.border}`, borderRadius: 18, padding: 16, color: tokens.text };
+	const dropStyle = '@keyframes walletDrop{from{transform:translateY(-24px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){[data-wallet-card]{animation:none!important}}';
+	const card = (bg, shadow) => ({
+		position: 'relative', overflow: 'hidden', borderRadius: 20, padding: 16, color: '#fff', background: bg, boxShadow: shadow,
+		animation: 'walletDrop .6s cubic-bezier(.2,.9,.3,1.2)'
+	});
+	const pill = { display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,.18)', border: '1px solid rgba(255,255,255,.35)', borderRadius: 99, padding: '4px 11px', fontSize: 12, fontWeight: 800 };
+	const strip = { display: 'grid', gridTemplateColumns: '1fr 26px 1fr', alignItems: 'center', background: 'rgba(255,255,255,.12)', borderRadius: 14, padding: '10px 12px', marginTop: 12, textAlign: 'center' };
+	const small = { display: 'block', fontSize: 10.5, letterSpacing: '.06em', opacity: 0.75, fontWeight: 800 };
 
+	// Paid: the same card turns green and shows the real before and after the server returned.
 	if (receipt) {
 		const v = receiptView(receipt);
 
 		return (
-			<div style={{ ...box, background: tokens.goodSoft, borderColor: tokens.good }} data-testid="wallet-receipt">
-				<div style={{ fontWeight: 800, fontSize: 18, color: tokens.good }}>Paid from your wallet</div>
-				<Row label="Amount paid" value={v.paid} bold />
-				<Row label="Transaction fee" value={v.fee} />
-				{v.before && <Row label="Wallet before" value={v.before} />}
-				{v.after && <Row label="Wallet after" value={v.after} />}
+			<div data-wallet-card data-testid="wallet-receipt" style={card('linear-gradient(135deg,#052e16,#166534)', '0 14px 30px rgba(20,83,45,.35)')}>
+				<style>{dropStyle}</style>
+				<span style={pill}>✓ Paid from your AfricanShops Wallet</span>
+				<div style={{ fontSize: 20, fontWeight: 900, margin: '10px 0 2px' }}>{v.paid} paid. Your stay is booked.</div>
+				{v.before && v.after && (
+					<div style={strip}>
+						<div><small style={small}>BEFORE</small><b style={{ fontSize: 16 }}>{v.before}</b></div>
+						<div style={{ fontSize: 18 }}>→</div>
+						<div><small style={small}>NOW</small><b style={{ fontSize: 16 }}>{v.after}</b></div>
+					</div>
+				)}
+				<div style={{ fontSize: 12.5, opacity: 0.85, marginTop: 10 }}>Transaction fee: {v.fee}. Held safely until check-out.</div>
 			</div>
 		);
 	}
 
-	if (state === 'LOADING') return <div style={box}><CircularProgress size={20} /></div>;
+	if (state === 'LOADING') return <div style={{ ...card('linear-gradient(135deg,#0f172a,#1e3a5f)', 'none'), display: 'grid', placeItems: 'center', minHeight: 120 }}><CircularProgress size={22} sx={{ color: '#fff' }} /></div>;
 
 	const short = state === 'SHORT';
+	const after = Number(info.balanceKobo) - Number(amountKobo);
 
-	return (
-		<div style={box} data-testid="wallet-pay">
-			<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-				<div style={{ fontWeight: 800, fontSize: 16 }}>AfricanShops Wallet</div>
-				<span style={{ background: tokens.goodSoft, color: tokens.good, borderRadius: 99, padding: '2px 10px', fontSize: 12, fontWeight: 800 }}>Transaction fee: {FEE_WORD}</span>
-			</div>
-			<Row label="Wallet balance" value={nairaFromKobo(info.balanceKobo)} />
-			<Row label="To pay" value={nairaFromKobo(amountKobo)} bold />
+	// Short: one line of what is missing and two actions.
+	if (short) {
+		const missing = nairaFromKobo(shortfallKobo({ balanceKobo: info.balanceKobo, amountKobo }));
 
-			{short ? (
-				<div style={{ background: tokens.badSoft, color: tokens.bad, borderRadius: 12, padding: 12, marginTop: 10 }} data-testid="wallet-short">
-					<div style={{ fontWeight: 800 }}>Not enough in your wallet</div>
-					<div style={{ fontSize: 13, marginTop: 2 }}>You need {nairaFromKobo(shortfallKobo({ balanceKobo: info.balanceKobo, amountKobo }))} more.</div>
-					<div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-						{onTopUp && <button type="button" onClick={onTopUp} style={btn(tokens, true)}>Top up by bank transfer</button>}
-						{onUseCard && <button type="button" onClick={onUseCard} style={btn(tokens, false)}>Pay by card</button>}
-					</div>
+		return (
+			<div data-wallet-card data-testid="wallet-pay" style={card('linear-gradient(135deg,#450a0a,#991b1b 70%,#ea580c 150%)', '0 18px 36px rgba(127,29,29,.4)')}>
+				<style>{dropStyle}</style>
+				<span style={pill}>💳 Your AfricanShops Wallet</span>
+				<div style={{ fontSize: 30, fontWeight: 900, margin: '10px 0 2px', letterSpacing: -0.5 }}>{nairaFromKobo(info.balanceKobo)}</div>
+				<div style={{ fontSize: 12, opacity: 0.8 }}>Your wallet balance right now</div>
+				<div data-testid="wallet-short" style={{ background: 'rgba(255,255,255,.14)', borderRadius: 12, padding: '10px 12px', marginTop: 12, fontSize: 13.5, fontWeight: 700 }}>
+					⚠ Short by {missing}. This stay needs {nairaFromKobo(amountKobo)}.
 				</div>
-			) : (
-				<>
-					<div style={{ fontSize: 12, fontWeight: 700, color: tokens.soft, margin: '12px 0 6px' }}>Transaction PIN</div>
-					<PinBoxes value={pin} onChange={setPin} length={PIN_LENGTH} disabled={pay.isLoading} border={tokens.border} accent={tokens.accent} />
-					{!guestComplete(guest) && <div style={{ color: '#92400e', fontSize: 13, marginTop: 8 }}>Fill in your name, phone number and address above first.</div>}
-					{error && <div role="alert" style={{ color: tokens.bad, fontSize: 13, marginTop: 8 }}>{error}</div>}
-					<button type="button" onClick={submit} disabled={!isPin(pin) || pay.isLoading || !guestComplete(guest)} style={{ ...btn(tokens, true), width: '100%', marginTop: 12, opacity: !isPin(pin) || pay.isLoading || !guestComplete(guest) ? 0.6 : 1 }}>
-						{pay.isLoading ? 'Paying…' : `Pay ${nairaFromKobo(amountKobo)} from wallet`}
-					</button>
-				</>
-			)}
-		</div>
-	);
-}
+				<div style={{ display: 'grid', gridTemplateColumns: onTopUp && onUseCard ? '1fr 1fr' : '1fr', gap: 8, marginTop: 10 }}>
+					{onTopUp && <button type="button" onClick={onTopUp} style={lightBtn(true, '#991b1b')}>Top up {missing}</button>}
+					{onUseCard && <button type="button" onClick={onUseCard} style={lightBtn(false)}>Pay by card</button>}
+				</div>
+			</div>
+		);
+	}
 
-function Row({ label, value, bold }) {
+	const ready = isPin(pin) && !pay.isLoading && guestComplete(guest);
+
 	return (
-		<div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', fontSize: 14, fontWeight: bold ? 800 : 600 }}>
-			<span style={{ color: '#4b5563' }}>{label}</span>
-			<span>{value}</span>
+		<div data-wallet-card data-testid="wallet-pay" style={card('linear-gradient(135deg,#0f172a 0%,#1e3a5f 55%,#ea580c 140%)', '0 18px 36px rgba(15,23,42,.35)')}>
+			<style>{dropStyle}</style>
+			<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+				<span style={pill}>💳 Pulled from your AfricanShops Wallet</span>
+				<span style={{ background: '#16a34a', borderRadius: 99, padding: '4px 10px', fontSize: 11, fontWeight: 900, whiteSpace: 'nowrap' }}>Transaction fee: {FEE_WORD}</span>
+			</div>
+			<div style={{ fontSize: 30, fontWeight: 900, margin: '10px 0 2px', letterSpacing: -0.5 }}>{nairaFromKobo(info.balanceKobo)}</div>
+			<div style={{ fontSize: 12, opacity: 0.8 }}>Your wallet balance right now</div>
+			<div style={strip}>
+				<div><small style={small}>NOW</small><b style={{ fontSize: 16 }}>{nairaFromKobo(info.balanceKobo)}</b></div>
+				<div style={{ fontSize: 18 }}>→</div>
+				<div><small style={small}>AFTER YOU PAY</small><b style={{ fontSize: 16 }}>{nairaFromKobo(after)}</b></div>
+			</div>
+			<div style={{ fontSize: 12.5, opacity: 0.85, marginTop: 8 }}>To pay {nairaFromKobo(amountKobo)}</div>
+
+			<div style={{ fontSize: 12, fontWeight: 700, opacity: 0.9, margin: '12px 0 6px' }}>Transaction PIN</div>
+			<PinBoxes value={pin} onChange={setPin} length={PIN_LENGTH} disabled={pay.isLoading} border="rgba(255,255,255,.4)" accent="#fdba74" dark />
+			{!guestComplete(guest) && <div style={{ color: '#fed7aa', fontSize: 13, marginTop: 8 }}>Fill in your name, phone number and address first.</div>}
+			{error && <div role="alert" style={{ background: 'rgba(254,226,226,.95)', color: '#991b1b', borderRadius: 10, padding: '8px 10px', fontSize: 13, marginTop: 8, fontWeight: 700 }}>{error}</div>}
+			<button type="button" onClick={submit} disabled={!ready} style={{ ...lightBtn(true, '#c2410c'), width: '100%', marginTop: 12, opacity: ready ? 1 : 0.55, cursor: ready ? 'pointer' : 'not-allowed' }}>
+				{pay.isLoading ? 'Paying…' : `Pay ${nairaFromKobo(amountKobo)} from wallet`}
+			</button>
 		</div>
 	);
 }
 
-const btn = (t, primary) => ({
-	border: primary ? 'none' : `1.5px solid ${t.accent}`, background: primary ? t.accent : '#fff', color: primary ? '#fff' : t.accent,
-	borderRadius: 99, padding: '11px 16px', fontWeight: 800, fontSize: 14, cursor: 'pointer'
+const lightBtn = (primary, color = '#fff') => ({
+	border: primary ? 'none' : '1.5px solid rgba(255,255,255,.7)', background: primary ? '#fff' : 'transparent', color: primary ? color : '#fff',
+	borderRadius: 12, padding: '11px 12px', fontWeight: 900, fontSize: 14, cursor: 'pointer'
 });
