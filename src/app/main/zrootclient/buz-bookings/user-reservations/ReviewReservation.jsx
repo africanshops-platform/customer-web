@@ -862,6 +862,8 @@ function ReviewReservation() {
                           reservationId={reservationId}
                           amountKobo={cartKobo}
                           guest={{ name, phone, address }}
+                          onTopUp={() => navigate("/africanshops/finance-v2/receive-money")}
+                          onUseCard={() => document.getElementById("pay-by-card")?.scrollIntoView({ behavior: "smooth", block: "center" })}
                           onPaid={() => {
                             queryClient.invalidateQueries(["__tripById", reservationId]);
                             navigate(`/bookings/${reservationId}/payment-success`);
@@ -916,6 +918,7 @@ function ReviewReservation() {
                             overflow: "hidden",
                             textOverflow: "ellipsis",
                           }}
+                          id="pay-by-card"
                           onClick={handlePay}
                           disabled={isPayBlocked || payPhase !== "idle"}
                         >
