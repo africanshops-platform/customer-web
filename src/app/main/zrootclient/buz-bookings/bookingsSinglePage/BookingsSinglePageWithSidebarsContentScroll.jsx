@@ -251,12 +251,13 @@ function ActiveBookingsSinglePage() {
     () => (
       <DemoSidebar
         merchantData={merchantInfo}
+        shopId={merchantId}
         coordinates={coordinates}
         propertyName={propertyTitle}
         propertyAddress={propertyAddress}
       />
     ),
-    [merchantInfo, coordinates, propertyTitle, propertyAddress],
+    [merchantInfo, merchantId, coordinates, propertyTitle, propertyAddress],
   );
 
   // Memoize right sidebar content
