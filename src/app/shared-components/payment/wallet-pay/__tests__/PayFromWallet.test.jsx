@@ -5,8 +5,8 @@ import * as hooks from '../useWalletPay';
 jest.mock('../useWalletPay');
 
 const G = { name: 'Ada', phone: '+234800', address: '1 Rd' };
-const setup = ({ enabled = true, balanceKobo = '10000000', loading = false, mutate } = {}) => {
-	hooks.useWalletPayInfo.mockReturnValue({ enabled, balanceKobo, loading });
+const setup = ({ enabled = true, balanceKobo = '10000000', loading = false, failed = false, mutate } = {}) => {
+	hooks.useWalletPayInfo.mockReturnValue({ enabled, balanceKobo, loading, failed, retry: jest.fn() });
 	const mutateAsync = mutate ?? jest.fn().mockResolvedValue({ data: { status: 'BOOKED', amountKobo: 7095000, feeLabel: 'Free', walletBalanceBeforeKobo: '10000000', walletBalanceAfterKobo: '2905000', reference: 'BKW-r1' } });
 	hooks.useWalletPayBooking.mockReturnValue({ mutateAsync, isLoading: false });
 
@@ -91,5 +91,18 @@ describe('PayFromWallet (G1)', () => {
 		typePin('123456');
 		expect(screen.getByRole('button', { name: /from wallet/ })).toBeDisabled();
 		expect(screen.getByText(/Fill in your name, phone number and address/)).toBeInTheDocument();
+	});
+
+	it('a person with no wallet yet (balance 0) sees the short card with Top up, not nothing', () => {
+		setup({ balanceKobo: '0' });
+		render(<PayFromWallet reservationId="r1" amountKobo={7095000} guest={G} onTopUp={() => {}} onUseCard={() => {}} />);
+		expect(screen.getByTestId('wallet-short')).toHaveTextContent('Short by ₦70,950.00');
+	});
+
+	it('a failed balance read says so and offers a retry', () => {
+		setup({ balanceKobo: null, failed: true });
+		render(<PayFromWallet reservationId="r1" amountKobo={7095000} guest={G} onUseCard={() => {}} />);
+		expect(screen.getByTestId('wallet-unreadable')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: /Try again/ })).toBeInTheDocument();
 	});
 });

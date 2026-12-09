@@ -20,6 +20,18 @@ export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUse
 	const [receipt, setReceipt] = useState(null);
 
 	const state = info.loading ? 'LOADING' : walletPayState({ enabled: info.enabled, balanceKobo: info.balanceKobo, amountKobo });
+	if (info.enabled && info.failed) {
+		return (
+			<div data-testid="wallet-unreadable" style={{ borderRadius: 20, padding: 16, color: '#fff', background: 'linear-gradient(135deg,#1f2937,#374151)' }}>
+				<div style={{ fontWeight: 800 }}>We can’t read your wallet right now</div>
+				<div style={{ fontSize: 13, opacity: 0.85, margin: '6px 0 10px' }}>Your money is safe. Try again in a moment, or pay by card.</div>
+				<div style={{ display: 'grid', gridTemplateColumns: onUseCard ? '1fr 1fr' : '1fr', gap: 8 }}>
+					<button type="button" onClick={info.retry} style={lightBtn(true, '#1f2937')}>Try again</button>
+					{onUseCard && <button type="button" onClick={onUseCard} style={lightBtn(false)}>Pay by card</button>}
+				</div>
+			</div>
+		);
+	}
 	if (state === 'UNAVAILABLE') return null; // the option simply is not offered
 
 	const submit = async () => {

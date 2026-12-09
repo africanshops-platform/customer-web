@@ -11,10 +11,17 @@ export function useWalletPayInfo() {
 		select: (res) => res?.data?.payload ?? res?.data?.data ?? res?.data
 	});
 
+	// A person who has never funded a wallet has none yet: the server answers 404, which reads as an empty wallet (so the card offers Top up),
+	// not as a failure. Any other failure is a failure: the card says so and offers a retry.
+	const noWallet = balance.error?.response?.status === 404;
+	const failed = balance.isError && !noWallet;
+
 	return {
 		enabled: status.data?.enabled === true,
-		balanceKobo: balance.data?.availableBalance ?? null,
-		loading: status.isLoading || balance.isLoading
+		balanceKobo: noWallet ? '0' : (balance.data?.availableBalance ?? null),
+		loading: status.isLoading || balance.isLoading,
+		failed,
+		retry: () => balance.refetch()
 	};
 }
 
