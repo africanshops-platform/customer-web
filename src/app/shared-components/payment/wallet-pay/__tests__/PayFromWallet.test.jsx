@@ -5,8 +5,8 @@ import * as hooks from '../useWalletPay';
 jest.mock('../useWalletPay');
 
 const G = { name: 'Ada', phone: '+234800', address: '1 Rd' };
-const setup = ({ enabled = true, balanceKobo = '10000000', loading = false, mutate } = {}) => {
-	hooks.useWalletPayInfo.mockReturnValue({ enabled, balanceKobo, loading });
+const setup = ({ enabled = true, balanceKobo = '10000000', loading = false, failed = false, mutate } = {}) => {
+	hooks.useWalletPayInfo.mockReturnValue({ enabled, balanceKobo, loading, failed, retry: jest.fn() });
 	const mutateAsync = mutate ?? jest.fn().mockResolvedValue({ data: { status: 'BOOKED', amountKobo: 7095000, feeLabel: 'Free', walletBalanceBeforeKobo: '10000000', walletBalanceAfterKobo: '2905000', reference: 'BKW-r1' } });
 	hooks.useWalletPayBooking.mockReturnValue({ mutateAsync, isLoading: false });
 
@@ -25,8 +25,11 @@ describe('PayFromWallet (G1)', () => {
 	it('shows the balance, the fee as Free, and keeps Pay off until a 6 digit PIN is typed', () => {
 		setup();
 		render(<PayFromWallet reservationId="r1" amountKobo={7095000} guest={G} />);
+		expect(screen.getByText(/Pulled from your AfricanShops Wallet/)).toBeInTheDocument();
 		expect(screen.getByText(/Transaction fee: Free/)).toBeInTheDocument();
-		expect(screen.getByText('₦100,000.00')).toBeInTheDocument();
+		expect(screen.getAllByText('₦100,000.00').length).toBeGreaterThan(0);
+		// the balance after paying is shown before the PIN is typed
+		expect(screen.getByText('₦29,050.00')).toBeInTheDocument();
 		const button = screen.getByRole('button', { name: /Pay ₦70,950.00 from wallet/ });
 		expect(button).toBeDisabled();
 		typePin('12ab34');
@@ -44,8 +47,9 @@ describe('PayFromWallet (G1)', () => {
 		fireEvent.click(screen.getByRole('button', { name: /from wallet/ }));
 		await waitFor(() => expect(screen.getByTestId('wallet-receipt')).toBeInTheDocument());
 		expect(mutateAsync).toHaveBeenCalledWith({ reservationId: 'r1', transactionPin: '123456', name: 'Ada', phone: '+234800', address: '1 Rd' });
-		expect(screen.getByText('Free')).toBeInTheDocument();
-		expect(screen.getByText('₦29,050.00')).toBeInTheDocument();
+		expect(screen.getByTestId('wallet-receipt')).toHaveTextContent('BEFORE');
+		expect(screen.getByTestId('wallet-receipt')).toHaveTextContent('₦100,000.00');
+		expect(screen.getByTestId('wallet-receipt')).toHaveTextContent('₦29,050.00');
 		expect(onPaid).toHaveBeenCalledTimes(1);
 	});
 
@@ -54,9 +58,9 @@ describe('PayFromWallet (G1)', () => {
 		const onTopUp = jest.fn();
 		const onUseCard = jest.fn();
 		render(<PayFromWallet reservationId="r1" amountKobo={7095000} guest={G} onTopUp={onTopUp} onUseCard={onUseCard} />);
-		expect(screen.getByTestId('wallet-short')).toHaveTextContent('₦60,950.00 more');
+		expect(screen.getByTestId('wallet-short')).toHaveTextContent('Short by ₦60,950.00');
 		expect(screen.queryByLabelText('Transaction PIN digit 1')).toBeNull();
-		fireEvent.click(screen.getByRole('button', { name: /Top up by bank transfer/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Top up ₦60,950.00/ }));
 		fireEvent.click(screen.getByRole('button', { name: /Pay by card/ }));
 		expect(onTopUp).toHaveBeenCalled();
 		expect(onUseCard).toHaveBeenCalled();
@@ -87,5 +91,18 @@ describe('PayFromWallet (G1)', () => {
 		typePin('123456');
 		expect(screen.getByRole('button', { name: /from wallet/ })).toBeDisabled();
 		expect(screen.getByText(/Fill in your name, phone number and address/)).toBeInTheDocument();
+	});
+
+	it('a person with no wallet yet (balance 0) sees the short card with Top up, not nothing', () => {
+		setup({ balanceKobo: '0' });
+		render(<PayFromWallet reservationId="r1" amountKobo={7095000} guest={G} onTopUp={() => {}} onUseCard={() => {}} />);
+		expect(screen.getByTestId('wallet-short')).toHaveTextContent('Short by ₦70,950.00');
+	});
+
+	it('a failed balance read says so and offers a retry', () => {
+		setup({ balanceKobo: null, failed: true });
+		render(<PayFromWallet reservationId="r1" amountKobo={7095000} guest={G} onUseCard={() => {}} />);
+		expect(screen.getByTestId('wallet-unreadable')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: /Try again/ })).toBeInTheDocument();
 	});
 });

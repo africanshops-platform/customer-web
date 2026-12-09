@@ -24,7 +24,7 @@ import {
 	getRcsFoodMartMenuItemsApi
 } from 'app/configs/data/client/RepositoryClient';
 import { handleApiError as handleNestJSError } from 'app/configs/data/utils/handleApiError';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from 'react-query';
 import { useNavigate } from 'react-router';
 import { showCartBlocked } from 'app/shared-components/cart-blocked/cartBlocked';
 import { toast } from 'app/shared-components/toast';
@@ -97,6 +97,52 @@ const handleApiError = (error, options = {}) => {
 export default function useGetAllFoodMarts(filters = {}) {
 	return useQuery(['__foodmarts', filters], () => getAllFoodMarts(filters), { keepPreviousData: true });
 } // (Mcsvs => Done)
+
+
+/**
+ * reg-184: the restaurant list as an infinite list, 20 per page, cursor paging (offset while near-me ranks by distance).
+ * `filters` are the API parameters (title, foodMartCategory, openNow, minRating, sort, lat/lng ...); a changed filter starts again at page 1.
+ */
+export function useInfiniteFoodMarts(filters = {}, limit = 20) {
+	const near = filters.lat !== undefined && filters.lng !== undefined;
+
+	return useInfiniteQuery(
+		['__foodmartsInfinite', filters, limit],
+		({ pageParam }) => getAllFoodMarts({ ...filters, limit, ...(pageParam || {}) }),
+		{
+			staleTime: 20000,
+			getNextPageParam: (last, all) => {
+				const p = last?.data?.pagination;
+				if (!p) return undefined;
+				if (near) {
+					// near-me pages by distance rank: offset paging, and "more" is whatever is left of the total
+					const loaded = all.reduce((n, pg) => n + (pg?.data?.foodmarts?.length || 0), 0);
+
+					return loaded < (p.total || 0) ? { offset: loaded } : undefined;
+				}
+
+				return p.hasMore && p.nextCursor ? { cursor: p.nextCursor } : undefined;
+			}
+		}
+	);
+}
+
+/** reg-184: the dish list of one restaurant as an infinite list (category, fulfilment, available-only, sort; cursor paging). */
+export function useInfiniteRcsMenu(martId, filters = {}, limit = 20) {
+	return useInfiniteQuery(
+		['__foodmartRcsMenuInfinite', martId, filters, limit],
+		({ pageParam }) => getRcsFoodMartMenuItemsApi(martId, { ...filters, limit, ...(pageParam || {}) }),
+		{
+			enabled: Boolean(martId),
+			staleTime: 20000,
+			getNextPageParam: (last) => {
+				const p = last?.data?.pagination;
+
+				return p?.hasMore && p.nextCursor ? { cursor: p.nextCursor } : undefined;
+			}
+		}
+	);
+}
 
 /** *2) Get single food-mart-SHOP/RCS */
 export function useGetMartMenu(martId) {
