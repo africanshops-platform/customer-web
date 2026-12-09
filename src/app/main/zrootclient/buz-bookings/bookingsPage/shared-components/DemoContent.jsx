@@ -163,27 +163,13 @@ function DemoContent(props) {
       }}
     >
       <div className="flex flex-col">
-        {/* Header Section */}
-        <div className="mb-8">
-          <Typography
-            variant="h4"
-            sx={{
-              fontWeight: 800,
-              color: "#1f2937",
-              marginBottom: "8px",
-              fontSize: "2rem",
-            }}
-          >
-            Available Properties
+        {/* Header: what this list is, with the real count */}
+        <div className="mb-12 flex items-baseline justify-between flex-wrap gap-4">
+          <Typography variant="h5" sx={{ fontWeight: 900, color: "#1f2937" }}>
+            Stays
           </Typography>
-          <Typography
-            variant="body1"
-            sx={{
-              color: "#6b7280",
-              fontSize: "1.125rem",
-            }}
-          >
-            Find your perfect accommodation from our curated listings
+          <Typography variant="body2" sx={{ color: "#78716c", fontWeight: 700 }}>
+            {totalItems > 0 ? `${totalItems} ${totalItems === 1 ? "stay" : "stays"}` : ""}
           </Typography>
         </div>
 
