@@ -11,6 +11,8 @@ import {
 import { Calender } from "../../bookings-components/calender";
 import RoomDetailsModal from "../../bookings-components/property-rooms/RoomDetailsModal";
 import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
+import { maxGuests, clampGuests } from "../../user-reservations/stayGuests";
+import GuestStepper from "../../user-reservations/GuestStepper";
 import { stayBreakdown, overlapsTaken } from "../stayBooking";
 
 const naira = (n) => `₦${formatCurrency(n)}`;
@@ -23,6 +25,7 @@ const todayRange = () => ({ startDate: new Date(), endDate: new Date(), key: "se
  * is shown. A whole-property listing (no rooms) uses the page's own dates and reserve.
  */
 function StayBookingCard({ listing, wholeProps }) {
+  const [guests, setGuests] = useState(1);
   const navigate = useNavigate();
   const user = useAppSelector(selectUser);
   const rooms = listing?.isRentIndividualRoom ? listing?.rooms || [] : [];
@@ -49,6 +52,8 @@ function StayBookingCard({ listing, wholeProps }) {
   const unit = roomMode ? room?.price : listing?.price;
   const b = stayBreakdown(unit, dates?.startDate, dates?.endDate);
   const clash = overlapsTaken(dates?.startDate, dates?.endDate, taken);
+  const guestMax = maxGuests(roomMode, listing?.guestCount);
+  const guestN = clampGuests(guests, guestMax);
   const canReserve = b.nights >= 1 && !clash && !(roomMode ? reserving : wholeProps?.disabled);
 
   const reserve = () => {
@@ -57,7 +62,7 @@ function StayBookingCard({ listing, wholeProps }) {
       return;
     }
     if (!roomMode) {
-      wholeProps?.onSubmit?.();
+      wholeProps?.onSubmit?.({ guestCount: guestN });
       return;
     }
     reserveRoom({
@@ -69,6 +74,7 @@ function StayBookingCard({ listing, wholeProps }) {
       bookingPropertyAddress: listing.propertyAddress,
       roomOnPropertyId: room.id,
       merchantId: listing.shop,
+      guestCount: guestN,
     });
   };
 
@@ -111,6 +117,10 @@ function StayBookingCard({ listing, wholeProps }) {
           </div>
         </div>
       )}
+
+      <div className="px-16 pb-8">
+        <GuestStepper value={guestN} max={guestMax} onChange={setGuests} isRoom={roomMode} />
+      </div>
 
       <div className="px-8">
         <Calender
