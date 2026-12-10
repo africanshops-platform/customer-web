@@ -469,11 +469,11 @@ const CartSummaryAndPay = ({
 
         {/* Payment Buttons */}
         <div className="space-y-3">
-          <PaymentProcessingOverlay open={walletBusy} />
           <PaymentChoice options={paymentOptions} selected={methodOfPay} onSelect={onSelectPayment} cartKobo={grandTotal * 100} cardFeeKobo={feeQuote.feeKobo} />
           {/* reg-170: pay from the wallet (free). Offered once the form is complete; one debit, one escrow per item. The card option below stays. */}
           {methodOfPay === "WALLET" && cartSessionPayload?.id && !isPayDisabled && payPhase === "idle" && (
             <PayFromWallet
+              modal
               onBusyChange={setWalletBusy}
               kind="MARKETPLACE"
               reservationId={cartSessionPayload.id}

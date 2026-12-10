@@ -381,11 +381,11 @@ function FoodCartSummaryAndPay({
         {/* Payment buttons */}
         <div className="space-y-3">
 
-          <PaymentProcessingOverlay open={walletBusy} />
           <PaymentChoice options={paymentOptions} selected={methodOfPay} onSelect={onSelectPayment} cartKobo={grandTotal * 100} cardFeeKobo={feeQuote.feeKobo} />
           {/* reg-170: pay from the wallet (free). Offered once the form is complete; the card option below stays. */}
           {methodOfPay === "WALLET" && cartSession?.id && !isFormIncomplete && !feeQuote.isFetching && (
             <PayFromWallet
+              modal
               onBusyChange={setWalletBusy}
               kind="FOOD"
               reservationId={cartSession.id}
