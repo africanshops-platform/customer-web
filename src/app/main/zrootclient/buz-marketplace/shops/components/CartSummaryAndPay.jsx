@@ -60,6 +60,7 @@ const CartSummaryAndPay = ({
 
   // State for calculated delivery fee
   const [deliveryFee, setDeliveryFee] = useState(0);
+  const [walletBusy, setWalletBusy] = useState(false); // reg-170: the full-screen cover while a wallet payment runs
   const [deliveryMode, setDeliveryMode] = useState("");
   const [deliveryError, setDeliveryError] = useState(null);
 
@@ -465,16 +466,19 @@ const CartSummaryAndPay = ({
 
         {/* Payment Buttons */}
         <div className="space-y-3">
+          <PaymentProcessingOverlay open={walletBusy} />
           {/* reg-170: pay from the wallet (free). Offered once the form is complete; one debit, one escrow per item. The card option below stays. */}
           {cartSessionPayload?.id && !isPayDisabled && payPhase === "idle" && (
             <PayFromWallet
+              onBusyChange={setWalletBusy}
               kind="MARKETPLACE"
               reservationId={cartSessionPayload.id}
               amountKobo={grandTotal * 100}
               getOrder={() => buildOrderBase()}
               onPaid={(receipt) => {
-                // The cart is refreshed only when the page moves on, so the green receipt is not unmounted while the person reads it.
-                setTimeout(() => { queryClient.invalidateQueries(["__cart"]); navigate(receipt?.orderId ? `/marketplace/order/${receipt.orderId}/payment-success` : "/marketplace/user/orders", { state: { deliveryCode: null } }); }, 2500);
+                                // Straight to the order's success screen; the cart is refreshed as the page moves on.
+                queryClient.invalidateQueries(["__cart"]);
+                navigate(receipt?.orderId ? `/marketplace/order/${receipt.orderId}/payment-success` : "/marketplace/user/orders", { state: { deliveryCode: null } });
               }}
             />
           )}

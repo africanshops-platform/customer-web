@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import CircularProgress from '@mui/material/CircularProgress';
 import { FEE_WORD, guestComplete, isPin, nairaFromKobo, PIN_LENGTH, receiptView, shortfallKobo, walletPayErrorMessage, walletPayState } from './walletPayHelpers';
 import PinBoxes from './PinBoxes';
@@ -12,7 +12,7 @@ import { useWalletPayBooking, useWalletPayEngineering, useWalletPayFood, useWall
  *
  * Props: reservationId (what is paid), guest ({name, phone, address}: sent with the payment, Pay stays off until all three are filled), amountKobo (what the page was told it costs, shown, never sent), onPaid(receipt), onUseCard() / onTopUp() when short.
  */
-export default function PayFromWallet({ kind = 'BOOKING', reservationId, getOrder, amountKobo, onPaid, onUseCard, onTopUp, guest }) {
+export default function PayFromWallet({ kind = 'BOOKING', reservationId, getOrder, onBusyChange, amountKobo, onPaid, onUseCard, onTopUp, guest }) {
 	const info = useWalletPayInfo();
 	const payStay = useWalletPayBooking();
 	const payRepair = useWalletPayEngineering();
@@ -24,6 +24,17 @@ export default function PayFromWallet({ kind = 'BOOKING', reservationId, getOrde
 	const [pin, setPin] = useState('');
 	const [error, setError] = useState('');
 	const [receipt, setReceipt] = useState(null);
+	const [working, setWorking] = useState(false);
+	const alive = useRef(true);
+	useEffect(() => {
+		alive.current = true;
+
+		return () => { alive.current = false; };
+	}, []);
+	// The page covers the whole screen while paying and until it moves on, so nothing else can be clicked.
+	useEffect(() => {
+		onBusyChange?.(working || receipt !== null);
+	}, [working, receipt, onBusyChange]);
 
 	const state = info.loading ? 'LOADING' : walletPayState({ enabled: info.enabled, balanceKobo: info.balanceKobo, amountKobo });
 	if (info.enabled && info.failed) {
@@ -40,20 +51,35 @@ export default function PayFromWallet({ kind = 'BOOKING', reservationId, getOrde
 	}
 	if (state === 'UNAVAILABLE') return null; // the option simply is not offered
 
+	const send = (cartOrder) =>
+		kind === 'ENGINEERING'
+			? payRepair.mutateAsync({ bookingId: reservationId, transactionPin: pin })
+			: kind === 'FOOD'
+				? payFood.mutateAsync({ cartSessionId: reservationId, order: cartOrder, transactionPin: pin })
+				: kind === 'MARKETPLACE'
+					? payMarket.mutateAsync({ cartSessionId: reservationId, order: cartOrder, transactionPin: pin })
+					: payStay.mutateAsync({ reservationId, transactionPin: pin, name: guest?.name?.trim() ?? '', phone: guest?.phone?.trim() ?? '', address: guest?.address?.trim() ?? '' });
+
 	const submit = async () => {
 		setError('');
+		// Food and marketplace: the page builds the same order the card Pay sends (reservationId is the cart session); the server prices it again.
+		const isCart = kind === 'FOOD' || kind === 'MARKETPLACE';
+		const cartOrder = isCart ? getOrder?.() : null;
+		if (isCart && !cartOrder) return; // nothing to send
+		setWorking(true);
 		try {
-			// Food and marketplace: the page builds the same order the card Pay sends (reservationId is the cart session); the server prices it again.
-			const cartOrder = kind === 'FOOD' || kind === 'MARKETPLACE' ? getOrder?.() : null;
-			if ((kind === 'FOOD' || kind === 'MARKETPLACE') && !cartOrder) return; // nothing to send
-			const res =
-				kind === 'ENGINEERING'
-					? await payRepair.mutateAsync({ bookingId: reservationId, transactionPin: pin })
-					: kind === 'FOOD'
-						? await payFood.mutateAsync({ cartSessionId: reservationId, order: cartOrder, transactionPin: pin })
-						: kind === 'MARKETPLACE'
-							? await payMarket.mutateAsync({ cartSessionId: reservationId, order: cartOrder, transactionPin: pin })
-							: await payStay.mutateAsync({ reservationId, transactionPin: pin, name: guest?.name?.trim() ?? '', phone: guest?.phone?.trim() ?? '', address: guest?.address?.trim() ?? '' });
+			let res;
+			// "Your payment was taken, we are placing your order" (503): the money is already held, so asking again only finishes the order and never debits twice.
+			// Ask a few more times while the cover is up, with the PIN kept only in this call, before telling the person to look at their orders.
+			for (let attempt = 0; ; attempt += 1) {
+				try {
+					res = await send(cartOrder);
+					break;
+				} catch (e) {
+					if (!(isCart && e?.response?.status === 503 && attempt < 5 && alive.current)) throw e;
+					await new Promise((r) => { setTimeout(r, 3000); });
+				}
+			}
 			setPin('');
 			const data = res?.data ?? res;
 			setReceipt(data);
@@ -62,6 +88,8 @@ export default function PayFromWallet({ kind = 'BOOKING', reservationId, getOrde
 			setPin('');
 			if (e?.cancelled) return; // the person closed the authenticator box: nothing happened
 			setError(walletPayErrorMessage(e));
+		} finally {
+			if (alive.current) setWorking(false);
 		}
 	};
 
@@ -121,7 +149,7 @@ export default function PayFromWallet({ kind = 'BOOKING', reservationId, getOrde
 		);
 	}
 
-	const ready = isPin(pin) && !pay.isLoading && (!needsGuest || guestComplete(guest));
+	const ready = isPin(pin) && !pay.isLoading && !working && (!needsGuest || guestComplete(guest));
 
 	return (
 		<div data-wallet-card data-testid="wallet-pay" style={card('linear-gradient(135deg,#0f172a 0%,#1e3a5f 55%,#ea580c 140%)', '0 18px 36px rgba(15,23,42,.35)')}>
@@ -144,7 +172,7 @@ export default function PayFromWallet({ kind = 'BOOKING', reservationId, getOrde
 			{needsGuest && !guestComplete(guest) && <div style={{ color: '#fed7aa', fontSize: 13, marginTop: 8 }}>Fill in your name, phone number and address first.</div>}
 			{error && <div role="alert" style={{ background: 'rgba(254,226,226,.95)', color: '#991b1b', borderRadius: 10, padding: '8px 10px', fontSize: 13, marginTop: 8, fontWeight: 700 }}>{error}</div>}
 			<button type="button" onClick={submit} disabled={!ready} style={{ ...lightBtn(true, '#c2410c'), width: '100%', marginTop: 12, opacity: ready ? 1 : 0.55, cursor: ready ? 'pointer' : 'not-allowed' }}>
-				{pay.isLoading ? 'Paying…' : `Pay ${nairaFromKobo(amountKobo)} from wallet`}
+				{pay.isLoading || working ? 'Paying…' : `Pay ${nairaFromKobo(amountKobo)} from wallet`}
 			</button>
 		</div>
 	);
