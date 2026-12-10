@@ -448,6 +448,9 @@ export const createBookingCheckoutIntentApi = ({ cartSessionId, order }) =>
 /** G1: pay a reservation from the wallet. Only WHICH reservation and the PIN; the server prices it. A needed authenticator code is handled by the shared step-up retry (header), not here. */
 export const payBookingFromWalletApi = ({ reservationId, transactionPin, name, phone, address }) =>
 	AuthApi().post(`${API_ENDPOINTS.WALLET_CHECKOUT_BOOKING}`, { reservationId, transactionPin, name, phone, address });
+/** reg-170: pay a repair invoice from the wallet. Only WHICH booking and the PIN; the server reads the invoice and the workshop. */
+export const payEngineeringFromWalletApi = ({ bookingId, transactionPin }) =>
+	AuthApi().post(`${API_ENDPOINTS.WALLET_CHECKOUT_ENGINEERING}`, { bookingId, transactionPin });
 export const walletCheckoutStatusApi = () => AuthApi().get(`${API_ENDPOINTS.WALLET_CHECKOUT_STATUS}`);
 export const createEngineeringCheckoutIntentApi = ({ cartSessionId }) =>
 	AuthApi().post(`${API_ENDPOINTS.CREATE_ENGINEERING_CHECKOUT_INTENT}`, { bookingId: cartSessionId });

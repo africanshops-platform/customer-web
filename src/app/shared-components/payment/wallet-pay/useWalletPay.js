@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from 'react-query';
-import { AuthApi, payBookingFromWalletApi, walletCheckoutStatusApi } from 'app/configs/data/client/RepositoryAuthClient';
+import { AuthApi, payBookingFromWalletApi, payEngineeringFromWalletApi, walletCheckoutStatusApi } from 'app/configs/data/client/RepositoryAuthClient';
 
 /** Is paying from the wallet on, and what is in the wallet. Reads the server's answer only; fails closed to "off". */
 export function useWalletPayInfo() {
@@ -30,6 +30,18 @@ export function useWalletPayBooking() {
 	const client = useQueryClient();
 
 	return useMutation(payBookingFromWalletApi, {
+		onSuccess: () => {
+			client.invalidateQueries(['__wallet_pay_balance']);
+			client.invalidateQueries(['__user_account_balance']);
+		}
+	});
+}
+
+/** reg-170: pays a repair invoice. Same rules: the PIN, no money-shaped field from the page, a needed authenticator code handled by the shared client. */
+export function useWalletPayEngineering() {
+	const client = useQueryClient();
+
+	return useMutation(payEngineeringFromWalletApi, {
 		onSuccess: () => {
 			client.invalidateQueries(['__wallet_pay_balance']);
 			client.invalidateQueries(['__user_account_balance']);
