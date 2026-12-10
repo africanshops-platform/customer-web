@@ -4,13 +4,18 @@ import { useRequestRefundForUserCancelledReservation } from "app/configs/data/se
 import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
 
 import { formatStayDay } from "src/app/utils/stayDates";
+import { confirm } from "app/shared-components/confirm";
 const CancelledReservationCard = ({ placedReservation }) => {
   const requestReservation = useRequestRefundForUserCancelledReservation();
 
-  const requestRefund = (cancelledResercationId) => {
-    if (window.confirm("Requesting a refund?")) {
-      requestReservation.mutate(cancelledResercationId);
-    }
+  const requestRefund = async (cancelledResercationId) => {
+    const ok = await confirm({
+      title: "Request a refund?",
+      message: "We will review it and tell you the result.",
+      confirmText: "Yes, request",
+      tone: "warning"
+    });
+    if (ok) requestReservation.mutate(cancelledResercationId);
   };
 
   return (
