@@ -106,3 +106,34 @@ describe('PayFromWallet (G1)', () => {
 		expect(screen.getByRole('button', { name: /Try again/ })).toBeInTheDocument();
 	});
 });
+
+describe('PayFromWallet for a repair invoice (reg-170)', () => {
+	const setupRepair = (mutate) => {
+		hooks.useWalletPayInfo.mockReturnValue({ enabled: true, balanceKobo: '5000000', loading: false, failed: false, retry: jest.fn() });
+		const repair = mutate ?? jest.fn().mockResolvedValue({ data: { status: 'BOOKED', bookingId: 'b1', amountKobo: 1500000, feeLabel: 'Free', walletBalanceBeforeKobo: '5000000', walletBalanceAfterKobo: '3500000' } });
+		const stay = jest.fn();
+		hooks.useWalletPayEngineering.mockReturnValue({ mutateAsync: repair, isLoading: false });
+		hooks.useWalletPayBooking.mockReturnValue({ mutateAsync: stay, isLoading: false });
+
+		return { repair, stay };
+	};
+
+	it('needs no guest details, sends only the booking and the PIN, and shows the receipt', async () => {
+		const { repair, stay } = setupRepair();
+		const onPaid = jest.fn();
+		render(<PayFromWallet kind="ENGINEERING" reservationId="b1" amountKobo={1500000} onPaid={onPaid} />);
+		expect(screen.queryByText(/Fill in your name/)).toBeNull();
+		typePin('123456');
+		fireEvent.click(screen.getByRole('button', { name: /from wallet/ }));
+		await waitFor(() => expect(screen.getByTestId('wallet-receipt')).toBeInTheDocument());
+		expect(repair).toHaveBeenCalledWith({ bookingId: 'b1', transactionPin: '123456' });
+		expect(stay).not.toHaveBeenCalled();
+		expect(onPaid).toHaveBeenCalledTimes(1);
+	});
+
+	it('a stay still needs the guest details', () => {
+		setupRepair();
+		render(<PayFromWallet reservationId="r1" amountKobo={1500000} />);
+		expect(screen.getByText(/Fill in your name/)).toBeInTheDocument();
+	});
+});

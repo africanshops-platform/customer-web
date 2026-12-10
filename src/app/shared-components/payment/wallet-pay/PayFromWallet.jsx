@@ -2,7 +2,7 @@ import { useState } from 'react';
 import CircularProgress from '@mui/material/CircularProgress';
 import { FEE_WORD, guestComplete, isPin, nairaFromKobo, PIN_LENGTH, receiptView, shortfallKobo, walletPayErrorMessage, walletPayState } from './walletPayHelpers';
 import PinBoxes from './PinBoxes';
-import { useWalletPayBooking, useWalletPayInfo } from './useWalletPay';
+import { useWalletPayBooking, useWalletPayEngineering, useWalletPayInfo } from './useWalletPay';
 
 /**
  * G1 (launch-82): pay a checkout from the AfricanShops wallet. One component for every checkout that offers it (bookings first; food, marketplace and
@@ -12,9 +12,13 @@ import { useWalletPayBooking, useWalletPayInfo } from './useWalletPay';
  *
  * Props: reservationId (what is paid), guest ({name, phone, address}: sent with the payment, Pay stays off until all three are filled), amountKobo (what the page was told it costs, shown, never sent), onPaid(receipt), onUseCard() / onTopUp() when short.
  */
-export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUseCard, onTopUp, guest }) {
+export default function PayFromWallet({ kind = 'BOOKING', reservationId, amountKobo, onPaid, onUseCard, onTopUp, guest }) {
 	const info = useWalletPayInfo();
-	const pay = useWalletPayBooking();
+	const payStay = useWalletPayBooking();
+	const payRepair = useWalletPayEngineering();
+	const pay = kind === 'ENGINEERING' ? payRepair : payStay;
+	// A repair needs no guest details (the workshop already knows the customer); a stay does (the host needs them).
+	const needsGuest = kind === 'BOOKING';
 	const [pin, setPin] = useState('');
 	const [error, setError] = useState('');
 	const [receipt, setReceipt] = useState(null);
@@ -37,7 +41,10 @@ export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUse
 	const submit = async () => {
 		setError('');
 		try {
-			const res = await pay.mutateAsync({ reservationId, transactionPin: pin, name: guest?.name?.trim() ?? '', phone: guest?.phone?.trim() ?? '', address: guest?.address?.trim() ?? '' });
+			const res =
+				kind === 'ENGINEERING'
+					? await payRepair.mutateAsync({ bookingId: reservationId, transactionPin: pin })
+					: await payStay.mutateAsync({ reservationId, transactionPin: pin, name: guest?.name?.trim() ?? '', phone: guest?.phone?.trim() ?? '', address: guest?.address?.trim() ?? '' });
 			setPin('');
 			const data = res?.data ?? res;
 			setReceipt(data);
@@ -105,7 +112,7 @@ export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUse
 		);
 	}
 
-	const ready = isPin(pin) && !pay.isLoading && guestComplete(guest);
+	const ready = isPin(pin) && !pay.isLoading && (!needsGuest || guestComplete(guest));
 
 	return (
 		<div data-wallet-card data-testid="wallet-pay" style={card('linear-gradient(135deg,#0f172a 0%,#1e3a5f 55%,#ea580c 140%)', '0 18px 36px rgba(15,23,42,.35)')}>
@@ -125,7 +132,7 @@ export default function PayFromWallet({ reservationId, amountKobo, onPaid, onUse
 
 			<div style={{ fontSize: 12, fontWeight: 700, opacity: 0.9, margin: '12px 0 6px' }}>Transaction PIN</div>
 			<PinBoxes value={pin} onChange={setPin} length={PIN_LENGTH} disabled={pay.isLoading} border="rgba(255,255,255,.4)" accent="#fdba74" dark />
-			{!guestComplete(guest) && <div style={{ color: '#fed7aa', fontSize: 13, marginTop: 8 }}>Fill in your name, phone number and address first.</div>}
+			{needsGuest && !guestComplete(guest) && <div style={{ color: '#fed7aa', fontSize: 13, marginTop: 8 }}>Fill in your name, phone number and address first.</div>}
 			{error && <div role="alert" style={{ background: 'rgba(254,226,226,.95)', color: '#991b1b', borderRadius: 10, padding: '8px 10px', fontSize: 13, marginTop: 8, fontWeight: 700 }}>{error}</div>}
 			<button type="button" onClick={submit} disabled={!ready} style={{ ...lightBtn(true, '#c2410c'), width: '100%', marginTop: 12, opacity: ready ? 1 : 0.55, cursor: ready ? 'pointer' : 'not-allowed' }}>
 				{pay.isLoading ? 'Paying…' : `Pay ${nairaFromKobo(amountKobo)} from wallet`}
