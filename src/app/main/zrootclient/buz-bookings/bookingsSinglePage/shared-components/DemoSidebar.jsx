@@ -16,7 +16,7 @@ function DemoSidebar({ merchantData, coordinates, propertyName, propertyAddress,
     >
       {/* Merchant Profile Section - 60% */}
       <div className="flex-[6] overflow-y-auto mb-4">
-        <MerchantProfile merchantData={merchantData} />
+        <MerchantProfile merchantData={merchantData} shopId={shopId} />
         <HostFeed shopId={shopId} />
       </div>
 
