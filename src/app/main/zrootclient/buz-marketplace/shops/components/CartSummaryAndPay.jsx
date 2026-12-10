@@ -8,6 +8,7 @@ import {
 import { useMarketplaceCheckoutReadiness, useCheckoutProcessingStyle } from "app/configs/data/server-calls/auth/paystack-payments/usePaystackPaymentsRepo";
 import { createMarketplaceCheckoutIntentApi } from "app/configs/data/client/RepositoryAuthClient";
 import useCheckoutIntentPay from "../../../checkout-intent/useCheckoutIntentPay";
+import PaymentChoice from "app/shared-components/payment/PaymentChoice";
 import PayFromWallet from "app/shared-components/payment/wallet-pay/PayFromWallet";
 import useCheckoutFeeQuote from "../../../checkout-intent/useCheckoutFeeQuote";
 import { FEE_LABEL, nairaText, payableKobo } from "../../../checkout-intent/checkoutFee";
@@ -42,6 +43,8 @@ const PLACEHOLDER_TAX_RATES = {
 const CartSummaryAndPay = ({
   cartSessionPayload,
   methodOfPay,
+  paymentOptions = [],
+  onSelectPayment = () => {},
   name,
   phone,
   address,
@@ -467,8 +470,9 @@ const CartSummaryAndPay = ({
         {/* Payment Buttons */}
         <div className="space-y-3">
           <PaymentProcessingOverlay open={walletBusy} />
+          <PaymentChoice options={paymentOptions} selected={methodOfPay} onSelect={onSelectPayment} cartKobo={grandTotal * 100} cardFeeKobo={feeQuote.feeKobo} />
           {/* reg-170: pay from the wallet (free). Offered once the form is complete; one debit, one escrow per item. The card option below stays. */}
-          {cartSessionPayload?.id && !isPayDisabled && payPhase === "idle" && (
+          {methodOfPay === "WALLET" && cartSessionPayload?.id && !isPayDisabled && payPhase === "idle" && (
             <PayFromWallet
               onBusyChange={setWalletBusy}
               kind="MARKETPLACE"

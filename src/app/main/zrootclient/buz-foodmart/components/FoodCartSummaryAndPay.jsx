@@ -10,6 +10,7 @@ import {
 } from "app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo";
 import { useFoodCheckoutReadiness, useCheckoutProcessingStyle } from "app/configs/data/server-calls/auth/paystack-payments/usePaystackPaymentsRepo";
 import { createFoodCheckoutIntentApi } from "app/configs/data/client/RepositoryAuthClient";
+import PaymentChoice from "app/shared-components/payment/PaymentChoice";
 import PayFromWallet from "app/shared-components/payment/wallet-pay/PayFromWallet";
 import useCheckoutIntentPay from "../../checkout-intent/useCheckoutIntentPay";
 import useCheckoutFeeQuote from "../../checkout-intent/useCheckoutFeeQuote";
@@ -37,6 +38,8 @@ function FoodCartSummaryAndPay({
   cartSession,
   intemsInCart,
   methodOfPay,
+  paymentOptions = [],
+  onSelectPayment = () => {},
   name,
   phone,
   address,
@@ -379,8 +382,9 @@ function FoodCartSummaryAndPay({
         <div className="space-y-3">
 
           <PaymentProcessingOverlay open={walletBusy} />
+          <PaymentChoice options={paymentOptions} selected={methodOfPay} onSelect={onSelectPayment} cartKobo={grandTotal * 100} cardFeeKobo={feeQuote.feeKobo} />
           {/* reg-170: pay from the wallet (free). Offered once the form is complete; the card option below stays. */}
-          {cartSession?.id && !isFormIncomplete && !feeQuote.isFetching && (
+          {methodOfPay === "WALLET" && cartSession?.id && !isFormIncomplete && !feeQuote.isFetching && (
             <PayFromWallet
               onBusyChange={setWalletBusy}
               kind="FOOD"

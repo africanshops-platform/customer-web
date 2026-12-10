@@ -180,7 +180,7 @@ function FoodCartReview() {
   const [selectedPaymentOption, setSelectedPaymentOption] = useState("");
   const payments = usePaymentOptions(knownPayments);
   // A way to pay that has just been switched off must not stay selected.
-  const selectedStillOffered = !selectedPaymentOption || payments.some((p) => p.available && p.keycode === selectedPaymentOption);
+  const selectedStillOffered = !selectedPaymentOption || payments.some((p) => (p.available && p.keycode === selectedPaymentOption) || selectedPaymentOption === "WALLET");
   useEffect(() => {
     if (!selectedStillOffered) setSelectedPaymentOption("");
   }, [selectedStillOffered]);
@@ -680,121 +680,7 @@ function FoodCartReview() {
                     </div>
                   </motion.div>
 
-                  {/* ── Section 4: Payment Method ── */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className="bg-white rounded-2xl shadow-lg overflow-hidden"
-                    style={{ border: "2px solid rgba(234,88,12,0.1)" }}
-                  >
-                    <SectionHeader
-                      icon={
-                        <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                        </svg>
-                      }
-                      title="Payment Method"
-                      subtitle="Choose how you'd like to pay for your food order"
-                    />
-
-                    <div className="p-4 sm:p-6 space-y-3">
-                      {!payments.some((p) => p.available) && (
-                        <p className="text-sm font-semibold text-red-600">Payments are temporarily unavailable. Please try again later.</p>
-                      )}
-                      {payments.map((payment) => (
-                        <motion.div
-                          key={payment.keycode}
-                          whileHover={{ scale: 1.01 }}
-                          whileTap={{ scale: 0.99 }}
-                          aria-disabled={!payment.available}
-                          style={payment.available ? undefined : { opacity: 0.45, filter: "grayscale(1)", cursor: "not-allowed" }}
-                          onClick={() => payment.available && setSelectedPaymentOption(payment.keycode)}
-                          className="p-4 rounded-xl cursor-pointer transition-all duration-200"
-                          style={{
-                            background:
-                              selectedPaymentOption === payment.keycode
-                                ? "linear-gradient(135deg, rgba(249,115,22,0.08) 0%, rgba(234,88,12,0.05) 100%)"
-                                : "rgba(249,250,251,0.5)",
-                            border:
-                              selectedPaymentOption === payment.keycode
-                                ? "2px solid rgba(234,88,12,0.3)"
-                                : "2px solid rgba(229,231,235,1)",
-                          }}
-                        >
-                          <div className="flex items-center gap-4">
-                            {/* Custom radio */}
-                            <div
-                              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                                selectedPaymentOption === payment.keycode ? "border-orange-600" : "border-gray-300"
-                              }`}
-                            >
-                              {selectedPaymentOption === payment.keycode && (
-                                <motion.div
-                                  initial={{ scale: 0 }}
-                                  animate={{ scale: 1 }}
-                                  className="w-3 h-3 rounded-full"
-                                  style={{ background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)" }}
-                                />
-                              )}
-                            </div>
-
-                            {/* Icon */}
-                            <div
-                              className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                                selectedPaymentOption === payment.keycode ? "bg-orange-100" : "bg-gray-100"
-                              }`}
-                            >
-                              <svg
-                                  className={`w-5 h-5 ${selectedPaymentOption === payment.keycode ? "text-orange-600" : "text-gray-600"}`}
-                                  fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                >
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                                </svg>
-                            </div>
-
-                            {/* Label */}
-                            <div className="flex-1">
-                              <h3 className={`text-sm sm:text-base font-bold ${selectedPaymentOption === payment.keycode ? "text-orange-600" : "text-gray-800"}`}>
-                                {payment.type}{payment.note && <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-xs font-bold text-gray-600">{payment.note}</span>}
-                              </h3>
-                              <p className="text-xs sm:text-sm text-gray-600 mt-0.5">{payment.shortbio}</p>
-                            </div>
-
-                            {/* Tick */}
-                            {selectedPaymentOption === payment.keycode && (
-                              <motion.div
-                                initial={{ scale: 0, rotate: -180 }}
-                                animate={{ scale: 1, rotate: 0 }}
-                                transition={{ type: "spring", stiffness: 200 }}
-                              >
-                                <svg className="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                              </motion.div>
-                            )}
-                          </div>
-                        </motion.div>
-                      ))}
-
-                      {!selectedPaymentOption && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="p-4 rounded-xl flex items-start gap-3 mt-2"
-                          style={{
-                            background: "linear-gradient(135deg, rgba(239,68,68,0.08) 0%, rgba(220,38,38,0.05) 100%)",
-                            border: "1px solid rgba(239,68,68,0.2)",
-                          }}
-                        >
-                          <svg className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                          </svg>
-                          <p className="text-sm text-red-700 font-semibold">Please select a payment method to continue</p>
-                        </motion.div>
-                      )}
-                    </div>
-                  </motion.div>
+                  {/* The ways to pay now live in the order summary on the right, next to what each costs (reg-170). */}
 
                   {/* ── Section 5: Terms & Conditions ── */}
                   <motion.div
@@ -826,14 +712,16 @@ function FoodCartReview() {
 
                 {/* ─── RIGHT: Order Summary + Map (sticky) ─── */}
                 <div className="w-full lg:w-[30%] lg:sticky lg:top-20 lg:self-start">
-                  <div className="flex flex-col gap-4 lg:gap-6 lg:h-[calc(100vh-120px)]">
+                  <div className="flex flex-col gap-4 lg:gap-6">
                     {/* Payment Summary — 40% height on desktop */}
-                    <div className="lg:h-[40%] lg:min-h-[350px] lg:max-h-[500px]">
+                    <div>
                       {/* FoodCartSummaryAndPay */}
                       <FoodCartSummaryAndPay
                         cartSession={cartSession}
                         intemsInCart={cartProducts}
                         methodOfPay={selectedPaymentOption}
+                        paymentOptions={payments}
+                        onSelectPayment={setSelectedPaymentOption}
                         name={name}
                         phone={phone}
                         address={address}
@@ -851,7 +739,7 @@ function FoodCartReview() {
                     </div>
 
                     {/* Pickup Location Map — 60% height on desktop */}
-                    <div className="lg:h-[60%] lg:min-h-[450px] min-h-[400px]">
+                    <div className="lg:h-[420px] min-h-[360px]">
                       {exactPoint?.lat && exactPoint?.lng ? (
                         <motion.div
                           initial={{ opacity: 0, y: 20 }}
