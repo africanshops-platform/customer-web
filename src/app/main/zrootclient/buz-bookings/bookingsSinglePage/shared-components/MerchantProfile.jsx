@@ -1,7 +1,6 @@
 import { Typography, Avatar, Button, Chip, Divider } from "@mui/material";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { hostPagePath } from "../../hostPage/hostStays";
 import {
   VerifiedUser,
   Star,
@@ -13,6 +12,7 @@ import {
 } from "@mui/icons-material";
 import { formatDateUtil } from "src/app/main/vendors-shop/PosUtils";
 import { navigateToMainDomain, navigateToMerchantSubdomain } from "src/app/utils/subdomainUtils";
+import { hostPagePath } from "../../hostPage/hostStays";
 
 /**
  * MerchantProfile Component
