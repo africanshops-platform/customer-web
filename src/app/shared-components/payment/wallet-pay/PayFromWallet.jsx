@@ -2,7 +2,7 @@ import { useState } from 'react';
 import CircularProgress from '@mui/material/CircularProgress';
 import { FEE_WORD, guestComplete, isPin, nairaFromKobo, PIN_LENGTH, receiptView, shortfallKobo, walletPayErrorMessage, walletPayState } from './walletPayHelpers';
 import PinBoxes from './PinBoxes';
-import { useWalletPayBooking, useWalletPayEngineering, useWalletPayInfo } from './useWalletPay';
+import { useWalletPayBooking, useWalletPayEngineering, useWalletPayFood, useWalletPayInfo, useWalletPayMarketplace } from './useWalletPay';
 
 /**
  * G1 (launch-82): pay a checkout from the AfricanShops wallet. One component for every checkout that offers it (bookings first; food, marketplace and
@@ -12,11 +12,13 @@ import { useWalletPayBooking, useWalletPayEngineering, useWalletPayInfo } from '
  *
  * Props: reservationId (what is paid), guest ({name, phone, address}: sent with the payment, Pay stays off until all three are filled), amountKobo (what the page was told it costs, shown, never sent), onPaid(receipt), onUseCard() / onTopUp() when short.
  */
-export default function PayFromWallet({ kind = 'BOOKING', reservationId, amountKobo, onPaid, onUseCard, onTopUp, guest }) {
+export default function PayFromWallet({ kind = 'BOOKING', reservationId, getOrder, amountKobo, onPaid, onUseCard, onTopUp, guest }) {
 	const info = useWalletPayInfo();
 	const payStay = useWalletPayBooking();
 	const payRepair = useWalletPayEngineering();
-	const pay = kind === 'ENGINEERING' ? payRepair : payStay;
+	const payFood = useWalletPayFood();
+	const payMarket = useWalletPayMarketplace();
+	const pay = kind === 'ENGINEERING' ? payRepair : kind === 'FOOD' ? payFood : kind === 'MARKETPLACE' ? payMarket : payStay;
 	// A repair needs no guest details (the workshop already knows the customer); a stay does (the host needs them).
 	const needsGuest = kind === 'BOOKING';
 	const [pin, setPin] = useState('');
@@ -41,10 +43,17 @@ export default function PayFromWallet({ kind = 'BOOKING', reservationId, amountK
 	const submit = async () => {
 		setError('');
 		try {
+			// Food and marketplace: the page builds the same order the card Pay sends (reservationId is the cart session); the server prices it again.
+			const cartOrder = kind === 'FOOD' || kind === 'MARKETPLACE' ? getOrder?.() : null;
+			if ((kind === 'FOOD' || kind === 'MARKETPLACE') && !cartOrder) return; // nothing to send
 			const res =
 				kind === 'ENGINEERING'
 					? await payRepair.mutateAsync({ bookingId: reservationId, transactionPin: pin })
-					: await payStay.mutateAsync({ reservationId, transactionPin: pin, name: guest?.name?.trim() ?? '', phone: guest?.phone?.trim() ?? '', address: guest?.address?.trim() ?? '' });
+					: kind === 'FOOD'
+						? await payFood.mutateAsync({ cartSessionId: reservationId, order: cartOrder, transactionPin: pin })
+						: kind === 'MARKETPLACE'
+							? await payMarket.mutateAsync({ cartSessionId: reservationId, order: cartOrder, transactionPin: pin })
+							: await payStay.mutateAsync({ reservationId, transactionPin: pin, name: guest?.name?.trim() ?? '', phone: guest?.phone?.trim() ?? '', address: guest?.address?.trim() ?? '' });
 			setPin('');
 			const data = res?.data ?? res;
 			setReceipt(data);
@@ -73,7 +82,7 @@ export default function PayFromWallet({ kind = 'BOOKING', reservationId, amountK
 			<div data-wallet-card data-testid="wallet-receipt" style={card('linear-gradient(135deg,#052e16,#166534)', '0 14px 30px rgba(20,83,45,.35)')}>
 				<style>{dropStyle}</style>
 				<span style={pill}>✓ Paid from your AfricanShops Wallet</span>
-				<div style={{ fontSize: 20, fontWeight: 900, margin: '10px 0 2px' }}>{v.paid} paid. Your stay is booked.</div>
+				<div style={{ fontSize: 20, fontWeight: 900, margin: '10px 0 2px' }}>{v.paid} paid. {WORDS[kind]?.done ?? 'Your stay is booked.'}</div>
 				{v.before && v.after && (
 					<div style={strip}>
 						<div><small style={small}>BEFORE</small><b style={{ fontSize: 16 }}>{v.before}</b></div>
@@ -81,7 +90,7 @@ export default function PayFromWallet({ kind = 'BOOKING', reservationId, amountK
 						<div><small style={small}>NOW</small><b style={{ fontSize: 16 }}>{v.after}</b></div>
 					</div>
 				)}
-				<div style={{ fontSize: 12.5, opacity: 0.85, marginTop: 10 }}>Transaction fee: {v.fee}. Held safely until check-out.</div>
+				<div style={{ fontSize: 12.5, opacity: 0.85, marginTop: 10 }}>Transaction fee: {v.fee}. {WORDS[kind]?.held ?? 'Held safely until check-out.'}</div>
 			</div>
 		);
 	}
@@ -102,7 +111,7 @@ export default function PayFromWallet({ kind = 'BOOKING', reservationId, amountK
 				<div style={{ fontSize: 30, fontWeight: 900, margin: '10px 0 2px', letterSpacing: -0.5 }}>{nairaFromKobo(info.balanceKobo)}</div>
 				<div style={{ fontSize: 12, opacity: 0.8 }}>Your wallet balance right now</div>
 				<div data-testid="wallet-short" style={{ background: 'rgba(255,255,255,.14)', borderRadius: 12, padding: '10px 12px', marginTop: 12, fontSize: 13.5, fontWeight: 700 }}>
-					⚠ Short by {missing}. This stay needs {nairaFromKobo(amountKobo)}.
+					⚠ Short by {missing}. {WORDS[kind]?.need ?? 'This stay needs'} {nairaFromKobo(amountKobo)}.
 				</div>
 				<div style={{ display: 'grid', gridTemplateColumns: onTopUp && onUseCard ? '1fr 1fr' : '1fr', gap: 8, marginTop: 10 }}>
 					{onTopUp && <button type="button" onClick={onTopUp} style={lightBtn(true, '#991b1b')}>Top up {missing}</button>}
@@ -140,6 +149,11 @@ export default function PayFromWallet({ kind = 'BOOKING', reservationId, amountK
 		</div>
 	);
 }
+
+const WORDS = {
+	FOOD: { done: 'Your order is placed.', held: 'Held safely until your food is delivered.', need: 'This order needs' },
+	MARKETPLACE: { done: 'Your order is placed.', held: 'Held safely until your items are delivered.', need: 'This order needs' }
+};
 
 const lightBtn = (primary, color = '#fff') => ({
 	border: primary ? 'none' : '1.5px solid rgba(255,255,255,.7)', background: primary ? '#fff' : 'transparent', color: primary ? color : '#fff',

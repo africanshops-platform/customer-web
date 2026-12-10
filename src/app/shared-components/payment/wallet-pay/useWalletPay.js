@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from 'react-query';
-import { AuthApi, payBookingFromWalletApi, payEngineeringFromWalletApi, walletCheckoutStatusApi } from 'app/configs/data/client/RepositoryAuthClient';
+import { AuthApi, payBookingFromWalletApi, payEngineeringFromWalletApi, payFoodFromWalletApi, payMarketplaceFromWalletApi, walletCheckoutStatusApi } from 'app/configs/data/client/RepositoryAuthClient';
 
 /** Is paying from the wallet on, and what is in the wallet. Reads the server's answer only; fails closed to "off". */
 export function useWalletPayInfo() {
@@ -42,6 +42,29 @@ export function useWalletPayEngineering() {
 	const client = useQueryClient();
 
 	return useMutation(payEngineeringFromWalletApi, {
+		onSuccess: () => {
+			client.invalidateQueries(['__wallet_pay_balance']);
+			client.invalidateQueries(['__user_account_balance']);
+		}
+	});
+}
+
+/** reg-170: pays a food cart / a marketplace cart. Same rules as the others. */
+export function useWalletPayFood() {
+	const client = useQueryClient();
+
+	return useMutation(payFoodFromWalletApi, {
+		onSuccess: () => {
+			client.invalidateQueries(['__wallet_pay_balance']);
+			client.invalidateQueries(['__user_account_balance']);
+		}
+	});
+}
+
+export function useWalletPayMarketplace() {
+	const client = useQueryClient();
+
+	return useMutation(payMarketplaceFromWalletApi, {
 		onSuccess: () => {
 			client.invalidateQueries(['__wallet_pay_balance']);
 			client.invalidateQueries(['__user_account_balance']);

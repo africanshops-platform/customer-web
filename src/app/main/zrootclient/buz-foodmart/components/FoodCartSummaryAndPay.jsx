@@ -10,6 +10,7 @@ import {
 } from "app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo";
 import { useFoodCheckoutReadiness, useCheckoutProcessingStyle } from "app/configs/data/server-calls/auth/paystack-payments/usePaystackPaymentsRepo";
 import { createFoodCheckoutIntentApi } from "app/configs/data/client/RepositoryAuthClient";
+import PayFromWallet from "app/shared-components/payment/wallet-pay/PayFromWallet";
 import useCheckoutIntentPay from "../../checkout-intent/useCheckoutIntentPay";
 import useCheckoutFeeQuote from "../../checkout-intent/useCheckoutFeeQuote";
 import { FEE_LABEL, nairaText, payableKobo } from "../../checkout-intent/checkoutFee";
@@ -375,6 +376,20 @@ function FoodCartSummaryAndPay({
 
         {/* Payment buttons */}
         <div className="space-y-3">
+
+          {/* reg-170: pay from the wallet (free). Offered once the form is complete; the card option below stays. */}
+          {cartSession?.id && !isFormIncomplete && !feeQuote.isFetching && (
+            <PayFromWallet
+              kind="FOOD"
+              reservationId={cartSession.id}
+              amountKobo={grandTotal * 100}
+              getOrder={() => buildOrderBase()}
+              onPaid={(receipt) => {
+                // The cart is refreshed only when the page moves on, so the green receipt is not unmounted while the person reads it.
+                setTimeout(() => { queryClient.invalidateQueries(["__foodcart"]); navigate(receipt?.orderId ? `/foodmarts/${receipt.orderId}/payment-success` : "/foodmarts/user/food-orders", { state: { deliveryCode: null } }); }, 2500);
+              }}
+            />
+          )}
 
           {/* Paystack */}
           {methodOfPay === "PAYSTACK" && (
