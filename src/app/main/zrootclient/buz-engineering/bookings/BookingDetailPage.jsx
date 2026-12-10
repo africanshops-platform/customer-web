@@ -16,6 +16,7 @@ import { usePaystackPayment } from "react-paystack";
 import { useQueryClient } from "react-query";
 import { createEngineeringCheckoutIntentApi } from "app/configs/data/client/RepositoryAuthClient";
 import useCheckoutIntentPay from "../../checkout-intent/useCheckoutIntentPay";
+import { PayFromWallet } from "app/shared-components/payment/wallet-pay";
 import useCheckoutFeeQuote from "../../checkout-intent/useCheckoutFeeQuote";
 import { FEE_LABEL, nairaText, payableKobo, payButtonLabel } from "../../checkout-intent/checkoutFee";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
@@ -154,6 +155,21 @@ function PayInvoiceSection({ booking, repairJob, user }) {
       <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
         <ReceiptLongIcon sx={{ fontSize: "1.15rem", color: "#ea580c" }} /> Pay this invoice to start work
       </h3>
+      {/* reg-170: pay from the wallet (free: no Transaction fee). Offered only when the server says the option is on and payments are ready; the card button stays below. */}
+      {!notReady && invoiceKobo > 0 && (
+        <div className="mb-3">
+          <PayFromWallet
+            kind="ENGINEERING"
+            reservationId={booking.id}
+            amountKobo={invoiceKobo}
+            onPaid={() => {
+              toast.success("Paid from your wallet — the shop can now start work.");
+              queryClient.invalidateQueries(["__myBooking", booking.id]);
+              queryClient.invalidateQueries("__myBookings");
+            }}
+          />
+        </div>
+      )}
       <button
         type="button"
         className="w-full py-3 sm:py-4 rounded-xl font-bold text-sm sm:text-base transition-all duration-300"
