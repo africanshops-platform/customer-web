@@ -1,5 +1,6 @@
 import { Typography, Avatar, Button, Chip, Divider } from "@mui/material";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import {
   VerifiedUser,
   Star,
@@ -11,12 +12,14 @@ import {
 } from "@mui/icons-material";
 import { formatDateUtil } from "src/app/main/vendors-shop/PosUtils";
 import { navigateToMainDomain, navigateToMerchantSubdomain } from "src/app/utils/subdomainUtils";
+import { hostPagePath } from "../../hostPage/hostStays";
 
 /**
  * MerchantProfile Component
  * Displays merchant/host information for the property
  */
-function MerchantProfile({ merchantData }) {
+function MerchantProfile({ merchantData, shopId }) {
+  const hostPath = hostPagePath(shopId);
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -212,6 +215,16 @@ function MerchantProfile({ merchantData }) {
               {merchantData?.shopbio}
             </Typography>
           </div>
+        )}
+
+        {hostPath && (
+          <Link
+            to={hostPath}
+            data-testid="host-page-link"
+            style={{ display: "inline-block", marginBottom: 12, fontWeight: 800, color: "#ea580c" }}
+          >
+            See the host's page, posts and other stays ›
+          </Link>
         )}
 
         {/* <Divider sx={{ my: 3 }} /> */}
