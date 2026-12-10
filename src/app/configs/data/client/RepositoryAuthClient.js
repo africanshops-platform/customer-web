@@ -451,6 +451,11 @@ export const payBookingFromWalletApi = ({ reservationId, transactionPin, name, p
 /** reg-170: pay a repair invoice from the wallet. Only WHICH booking and the PIN; the server reads the invoice and the workshop. */
 export const payEngineeringFromWalletApi = ({ bookingId, transactionPin }) =>
 	AuthApi().post(`${API_ENDPOINTS.WALLET_CHECKOUT_ENGINEERING}`, { bookingId, transactionPin });
+/** reg-170: a food or marketplace cart. The cart session, the same order the card Pay sends (the server prices it again, trusting none of its figures) and the PIN. */
+export const payFoodFromWalletApi = ({ cartSessionId, order, transactionPin }) =>
+	AuthApi().post(`${API_ENDPOINTS.WALLET_CHECKOUT_FOOD}`, { cartSessionId, order, transactionPin });
+export const payMarketplaceFromWalletApi = ({ cartSessionId, order, transactionPin }) =>
+	AuthApi().post(`${API_ENDPOINTS.WALLET_CHECKOUT_MARKETPLACE}`, { cartSessionId, order, transactionPin });
 export const walletCheckoutStatusApi = () => AuthApi().get(`${API_ENDPOINTS.WALLET_CHECKOUT_STATUS}`);
 export const createEngineeringCheckoutIntentApi = ({ cartSessionId }) =>
 	AuthApi().post(`${API_ENDPOINTS.CREATE_ENGINEERING_CHECKOUT_INTENT}`, { bookingId: cartSessionId });

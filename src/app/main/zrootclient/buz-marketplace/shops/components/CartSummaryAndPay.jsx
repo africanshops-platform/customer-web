@@ -8,6 +8,7 @@ import {
 import { useMarketplaceCheckoutReadiness, useCheckoutProcessingStyle } from "app/configs/data/server-calls/auth/paystack-payments/usePaystackPaymentsRepo";
 import { createMarketplaceCheckoutIntentApi } from "app/configs/data/client/RepositoryAuthClient";
 import useCheckoutIntentPay from "../../../checkout-intent/useCheckoutIntentPay";
+import PayFromWallet from "app/shared-components/payment/wallet-pay/PayFromWallet";
 import useCheckoutFeeQuote from "../../../checkout-intent/useCheckoutFeeQuote";
 import { FEE_LABEL, nairaText, payableKobo } from "../../../checkout-intent/checkoutFee";
 import PaymentCheckingLoader from "../../../checkout-intent/PaymentCheckingLoader";
@@ -464,6 +465,20 @@ const CartSummaryAndPay = ({
 
         {/* Payment Buttons */}
         <div className="space-y-3">
+          {/* reg-170: pay from the wallet (free). Offered once the form is complete; one debit, one escrow per item. The card option below stays. */}
+          {cartSessionPayload?.id && !isPayDisabled && payPhase === "idle" && (
+            <PayFromWallet
+              kind="MARKETPLACE"
+              reservationId={cartSessionPayload.id}
+              amountKobo={grandTotal * 100}
+              getOrder={() => buildOrderBase()}
+              onPaid={(receipt) => {
+                // The cart is refreshed only when the page moves on, so the green receipt is not unmounted while the person reads it.
+                setTimeout(() => { queryClient.invalidateQueries(["__cart"]); navigate(receipt?.orderId ? `/marketplace/order/${receipt.orderId}/payment-success` : "/marketplace/user/orders", { state: { deliveryCode: null } }); }, 2500);
+              }}
+            />
+          )}
+
           {/* Paystack Payment */}
           {methodOfPay === "PAYSTACK" && (
             <div className="relative">
