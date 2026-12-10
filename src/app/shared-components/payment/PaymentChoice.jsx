@@ -31,7 +31,7 @@ export default function PaymentChoice({ options = [], selected, onSelect, cartKo
 		card?.available && {
 			code: 'PAYSTACK',
 			icon: '💳',
-			title: 'Pay with card or bank',
+			title: 'Pay with Paystack',
 			pay: nairaFromKobo(cardTotal),
 			chips: Number(cardFeeKobo) > 0 ? [{ text: `Includes ${nairaFromKobo(cardFeeKobo)} Transaction fee`, tone: 'gray' }] : [],
 			line: 'Fast and secure, through Paystack',

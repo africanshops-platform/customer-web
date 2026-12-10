@@ -37,6 +37,6 @@ describe('PaymentChoice (reg-170)', () => {
 		wallet({ enabled: false });
 		render(<PaymentChoice options={OPTIONS} selected="PAYSTACK" onSelect={jest.fn()} cartKobo={415300} cardFeeKobo={0} />);
 		expect(screen.queryByText('AfricanShops Wallet')).toBeNull();
-		expect(screen.getByText('Pay with card or bank')).toBeInTheDocument();
+		expect(screen.getByText('Pay with Paystack')).toBeInTheDocument();
 	});
 });
