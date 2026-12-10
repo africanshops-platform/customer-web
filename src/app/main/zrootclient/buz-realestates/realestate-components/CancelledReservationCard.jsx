@@ -2,14 +2,19 @@ import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
 import { Button, Typography } from "@mui/material";
 import { useRequestRefundForUserCancelledReservation } from "app/configs/data/server-calls/auth/userapp/a_bookings/use-reservations";
 import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
+import { confirm } from "app/shared-components/confirm";
 
 const CancelledReservationCard = ({ placedReservation }) => {
   const requestReservation = useRequestRefundForUserCancelledReservation();
 
-  const requestRefund = (cancelledResercationId) => {
-    if (window.confirm("Requesting a refund?")) {
-      requestReservation.mutate(cancelledResercationId);
-    }
+  const requestRefund = async (cancelledResercationId) => {
+    const ok = await confirm({
+      title: "Request a refund?",
+      message: "We will review it and tell you the result.",
+      confirmText: "Yes, request",
+      tone: "warning"
+    });
+    if (ok) requestReservation.mutate(cancelledResercationId);
   };
 
   return (
