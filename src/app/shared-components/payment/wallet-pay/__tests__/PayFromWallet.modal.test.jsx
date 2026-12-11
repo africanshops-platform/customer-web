@@ -48,4 +48,30 @@ describe('PayFromWallet as a modal (reg-170)', () => {
 		fireEvent.click(screen.getByLabelText('Close'));
 		expect(screen.getByTestId('wallet-open')).toBeInTheDocument();
 	});
+
+	it('works the same for a stay and a repair: a button, then a blocking dialog that confirms with the right call', async () => {
+		const stay = jest.fn().mockResolvedValue({ data: { ...RECEIPT, orderId: undefined, reservationId: 'r1' } });
+		const repair = jest.fn().mockResolvedValue({ data: { ...RECEIPT, orderId: undefined, bookingId: 'b1' } });
+		hooks.useWalletPayBooking.mockReturnValue({ mutateAsync: stay, isLoading: false });
+		hooks.useWalletPayEngineering.mockReturnValue({ mutateAsync: repair, isLoading: false });
+
+		const onStay = jest.fn();
+		const first = render(<PayFromWallet modal reservationId="r1" amountKobo={372500} guest={{ name: 'Ada Demo', phone: '+2348000000000', address: '1 Test Road' }} onPaid={onStay} />);
+		fireEvent.click(screen.getByTestId('wallet-open'));
+		typePin('123456');
+		fireEvent.click(screen.getByRole('button', { name: /Pay .* from wallet/ }));
+		await waitFor(() => expect(onStay).toHaveBeenCalled());
+		expect(stay).toHaveBeenCalledWith(expect.objectContaining({ reservationId: 'r1', transactionPin: '123456', name: 'Ada Demo' }));
+		expect(screen.getByTestId('wallet-loading')).toBeInTheDocument();
+		first.unmount();
+
+		const onRepair = jest.fn();
+		render(<PayFromWallet modal kind="ENGINEERING" reservationId="b1" amountKobo={372500} onPaid={onRepair} />);
+		fireEvent.click(screen.getByTestId('wallet-open'));
+		typePin('123456');
+		fireEvent.click(screen.getByRole('button', { name: /Pay .* from wallet/ }));
+		await waitFor(() => expect(onRepair).toHaveBeenCalled());
+		expect(repair).toHaveBeenCalledTimes(1);
+		expect(screen.getByTestId('wallet-loading')).toBeInTheDocument();
+	});
 });
