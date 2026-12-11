@@ -42,6 +42,8 @@ import {
   getStateByCountryId,
 } from "app/configs/data/client/clientToApiRoutes";
 import MyAddresses from "../../buz-bookings/user-reservations/MyAddresses";
+import AddressFields from "../../shared/AddressFields";
+import { addressLineProblem } from "../../shared/address";
 import TermsAndConditionsPreview from "./components/TermsAndConditionsPreview";
 import InfoLamp from "src/app/shared-components/InfoLamp";
 import useNearestPickup from "../../buz-bookings/user-reservations/useNearestPickup";
@@ -86,10 +88,12 @@ const schema = z.object({
     .string()
     .nonempty("You must enter a phone for reaching you")
     .min(5, "The phone number must be at least 5 characters"),
-  address: z
-    .string()
-    .nonempty("You must enter an address as regulated by the government")
-    .min(5, "The address must be at least 5 characters"),
+  // reg-204: house or plot number, street and city or area, joined into one line
+  address: z.string().superRefine((line, ctx) => {
+    const problem = addressLineProblem(line);
+
+    if (problem) ctx.addIssue({ code: z.ZodIssueCode.custom, message: problem });
+  }),
   orderCountryDestination: z.string().nonempty("You must enter a country for this order"),
   orderStateProvinceDestination: z
     .string()
@@ -532,58 +536,14 @@ function CartReview() {
                           )}
                         />
 
-                        {/* Address Field */}
+                        {/* reg-204: House / plot no., Street, City or area and a landmark; the form still holds the one joined line */}
                         <Controller
                           name="address"
                           control={control}
                           render={({ field }) => (
-                            <TextField
-                              {...field}
-                              required
-                              label="Complete Address"
-                              id="address"
-                              variant="outlined"
-                              fullWidth
-                              multiline
-                              rows={3}
-                              error={!!errors.address}
-                              helperText={
-                                errors?.address?.message || "Include street, city for verification"
-                              }
-                              InputProps={{
-                                startAdornment: (
-                                  <svg
-                                    className="w-5 h-5 text-gray-400 mr-2 mt-2"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                                    />
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                                    />
-                                  </svg>
-                                ),
-                              }}
-                              sx={{
-                                "& .MuiOutlinedInput-root": {
-                                  "&:hover fieldset": {
-                                    borderColor: "#f97316",
-                                  },
-                                  "&.Mui-focused fieldset": {
-                                    borderColor: "#ea580c",
-                                  },
-                                },
-                              }}
-                            />
+                            <>
+                              <AddressFields value={field.value} onChange={(line) => field.onChange(line)} idPrefix="address" />
+                            </>
                           )}
                         />
 
