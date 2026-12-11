@@ -10,6 +10,7 @@ import {
 } from "app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo";
 import { useFoodCheckoutReadiness, useCheckoutProcessingStyle } from "app/configs/data/server-calls/auth/paystack-payments/usePaystackPaymentsRepo";
 import { createFoodCheckoutIntentApi } from "app/configs/data/client/RepositoryAuthClient";
+import PaymentChoice from "app/shared-components/payment/PaymentChoice";
 import PayFromWallet from "app/shared-components/payment/wallet-pay/PayFromWallet";
 import useCheckoutIntentPay from "../../checkout-intent/useCheckoutIntentPay";
 import useCheckoutFeeQuote from "../../checkout-intent/useCheckoutFeeQuote";
@@ -37,6 +38,8 @@ function FoodCartSummaryAndPay({
   cartSession,
   intemsInCart,
   methodOfPay,
+  paymentOptions = [],
+  onSelectPayment = () => {},
   name,
   phone,
   address,
@@ -58,6 +61,7 @@ function FoodCartSummaryAndPay({
 
   const queryClient = useQueryClient();
   const [deliveryFee, setDeliveryFee] = useState(0);
+  const [walletBusy, setWalletBusy] = useState(false); // reg-170: the full-screen cover while a wallet payment runs
   const [deliveryError, setDeliveryError] = useState(null);
   const [deliveryDetail, setDeliveryDetail] = useState(null);
   const { mutate: calculateFoodCartShipping, isLoading: deliveryLoading } =
@@ -377,16 +381,20 @@ function FoodCartSummaryAndPay({
         {/* Payment buttons */}
         <div className="space-y-3">
 
+          <PaymentChoice options={paymentOptions} selected={methodOfPay} onSelect={onSelectPayment} cartKobo={grandTotal * 100} cardFeeKobo={feeQuote.feeKobo} />
           {/* reg-170: pay from the wallet (free). Offered once the form is complete; the card option below stays. */}
-          {cartSession?.id && !isFormIncomplete && !feeQuote.isFetching && (
+          {methodOfPay === "WALLET" && cartSession?.id && !isFormIncomplete && !feeQuote.isFetching && (
             <PayFromWallet
+              modal
+              onBusyChange={setWalletBusy}
               kind="FOOD"
               reservationId={cartSession.id}
               amountKobo={grandTotal * 100}
               getOrder={() => buildOrderBase()}
               onPaid={(receipt) => {
-                // The cart is refreshed only when the page moves on, so the green receipt is not unmounted while the person reads it.
-                setTimeout(() => { queryClient.invalidateQueries(["__foodcart"]); navigate(receipt?.orderId ? `/foodmarts/${receipt.orderId}/payment-success` : "/foodmarts/user/food-orders", { state: { deliveryCode: null } }); }, 2500);
+                                // Straight to the order's success screen; the cart is refreshed as the page moves on.
+                queryClient.invalidateQueries(["__foodcart"]);
+                navigate(receipt?.orderId ? `/foodmarts/${receipt.orderId}/payment-success` : "/foodmarts/user/food-orders", { state: { deliveryCode: null } });
               }}
             />
           )}

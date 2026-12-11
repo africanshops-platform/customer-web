@@ -5,36 +5,16 @@ import { Button } from "@mui/material";
 import FuseLoading from "@fuse/core/FuseLoading";
 import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
 import { useLocation, useParams } from "react-router";
-import { DeliveryCodeSuccessCard } from "../buz-marketplace/components/DeliveryCodeCard";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { useAppSelector } from "app/store/hooks";
-import { formatCurrency, formatDateUtil } from "src/app/main/vendors-shop/PosUtils";
-import { CheckCircle, DeliveryDining } from "@mui/icons-material";
+import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
 import {
   useCreateTableReservation,
   useEligibleTablesForOrder,
   useGetAuthUserFoodOrdersAndItems,
 } from "app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo";
+import FoodOrderPlaced from "./FoodOrderPlaced";
 
-// Confetti colours — warm food-brand palette
-const CONFETTI_COLORS = [
-  "bg-orange-500",
-  "bg-orange-600",
-  "bg-yellow-500",
-  "bg-amber-500",
-  "bg-orange-400",
-  "bg-yellow-600",
-  "bg-red-400",
-];
-
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { delayChildren: 0.3, staggerChildren: 0.2 },
-  },
-};
 
 const itemVariants = {
   hidden: { y: 20, opacity: 0 },
@@ -176,327 +156,6 @@ function TableReservationOffer({ orderId }) {
         </div>
       )}
     </motion.div>
-  );
-}
-
-/**
- * Success state — full-screen celebration with food order details
- */
-function FoodOrderSuccess({ userName, orderId, orderDate, totalAmount, itemCount, userEmail, foodMartName, deliveryCode, isDelivery }) {
-  return (
-    <div className="w-full flex items-center justify-center">
-      <motion.div
-        className="max-w-6xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden"
-        style={{ minHeight: "70vh" }}
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {/* Raining confetti */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-          {[...Array(50)].map((_, i) => {
-            const shapes = ["rounded-full", "rounded-sm", "rounded"];
-            const shape = shapes[i % shapes.length];
-            const sizes = ["w-4 h-4", "w-5 h-5", "w-6 h-6"];
-            const size = sizes[Math.floor(Math.random() * sizes.length)];
-            return (
-              <motion.div
-                key={i}
-                className={`absolute ${size} ${CONFETTI_COLORS[i % CONFETTI_COLORS.length]} ${shape} shadow-lg`}
-                style={{ left: `${Math.random() * 100}%`, opacity: 0.8 }}
-                initial={{ y: -50, rotate: 0, scale: 0.8 }}
-                animate={{
-                  y: "110vh",
-                  rotate: [0, 180, 360, 540],
-                  scale: [0.8, 1, 0.9, 1],
-                  x: [0, Math.random() * 50 - 25, 0],
-                }}
-                transition={{
-                  duration: Math.random() * 4 + 3,
-                  repeat: Infinity,
-                  delay: Math.random() * 3,
-                  ease: "linear",
-                }}
-              />
-            );
-          })}
-        </div>
-
-        <div className="flex flex-col md:flex-row h-full relative z-10">
-          {/* ── LEFT: Content ── */}
-          <div className="md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
-            <div className="max-w-lg mx-auto md:mx-0 md:pl-8">
-
-              {/* Success heading */}
-              <motion.div variants={itemVariants}>
-                <div className="flex items-center gap-3 mb-6">
-                  <div
-                    className="rounded-full p-3"
-                    style={{
-                      background: "linear-gradient(135deg, rgba(249,115,22,0.15) 0%, rgba(234,88,12,0.1) 100%)",
-                    }}
-                  >
-                    <CheckCircle sx={{ fontSize: "2.5rem", color: "#ea580c" }} />
-                  </div>
-                  <h1 className="text-3xl md:text-4xl font-bold text-gray-800">Order Confirmed!</h1>
-                </div>
-              </motion.div>
-
-              <motion.div variants={itemVariants}>
-                <p className="text-gray-600 mb-2 text-lg">
-                  Your food order is in — thanks for choosing{" "}
-                  <span className="font-semibold text-orange-600">Africanshops</span>
-                  {userName ? `, ${userName}` : ""}!
-                </p>
-                <p className="text-gray-600 mb-6">
-                  {foodMartName
-                    ? `${foodMartName} has received your order and the kitchen is getting to work.`
-                    : "The restaurant has received your order and the kitchen is getting to work."}{" "}
-                  Sit tight — your meal is on its way!
-                </p>
-              </motion.div>
-
-              {/* Order progress tracker */}
-              <motion.div variants={itemVariants} className="mb-8">
-                <div className="flex items-center justify-between mb-4">
-                  {[
-                    { label: "Order placed", icon: <CheckCircle sx={{ fontSize: "1.25rem", color: "white" }} /> },
-                    { label: "Kitchen confirmed", icon: <CheckCircle sx={{ fontSize: "1.25rem", color: "white" }} /> },
-                    { label: "On its way", icon: <DeliveryDining sx={{ fontSize: "1.25rem", color: "white" }} /> },
-                  ].map((step, idx, arr) => (
-                    <div key={step.label} className="flex items-center flex-1">
-                      <div className="flex flex-col items-center">
-                        <div
-                          className="w-10 h-10 rounded-full flex items-center justify-center mb-2"
-                          style={{ background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)" }}
-                        >
-                          {step.icon}
-                        </div>
-                        <span className="text-xs text-gray-600 text-center">{step.label}</span>
-                      </div>
-                      {idx < arr.length - 1 && (
-                        <div
-                          className="flex-1 h-1 mx-2 mb-5"
-                          style={{ background: "linear-gradient(90deg, #f97316 0%, #ea580c 100%)" }}
-                        />
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-
-              {/* Order summary card */}
-              {(orderId || orderDate || totalAmount || itemCount) && (
-                <motion.div
-                  variants={itemVariants}
-                  className="rounded-lg p-5 mb-6"
-                  style={{
-                    background: "linear-gradient(135deg, rgba(249,115,22,0.08) 0%, rgba(234,88,12,0.05) 100%)",
-                    border: "2px solid rgba(249,115,22,0.2)",
-                  }}
-                >
-                  <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
-                    <DeliveryDining sx={{ fontSize: "1.25rem", color: "#ea580c" }} />
-                    Order Summary
-                  </h3>
-                  {orderId && (
-                    <p className="text-sm text-gray-600 mb-2">
-                      <span className="font-medium">Order ID:</span> #{orderId}
-                    </p>
-                  )}
-                  {orderDate && (
-                    <p className="text-sm text-gray-600 mb-2">
-                      <span className="font-medium">Placed:</span> {orderDate}
-                    </p>
-                  )}
-                  {itemCount > 0 && (
-                    <p className="text-sm text-gray-600 mb-2">
-                      <span className="font-medium">Items:</span> {itemCount} {itemCount === 1 ? "item" : "items"}
-                    </p>
-                  )}
-                  {totalAmount > 0 && (
-                    <p className="text-sm text-gray-700 font-semibold">
-                      <span className="font-medium">Total Paid:</span> ₦{totalAmount?.toLocaleString()}
-                    </p>
-                  )}
-                </motion.div>
-              )}
-
-              {isDelivery && (
-                <DeliveryCodeSuccessCard
-                  code={deliveryCode}
-                  orderViewPath={`/foodmarts/user/food-orders/${orderId}/view`}
-                  who="the restaurant's rider"
-                />
-              )}
-
-              {orderId && <TableReservationOffer orderId={orderId} />}
-
-              {/* Email notice */}
-              {userEmail && (
-                <motion.div
-                  variants={itemVariants}
-                  className="p-4 rounded-xl mb-6"
-                  style={{ background: "rgba(59,130,246,0.05)", border: "1px solid rgba(59,130,246,0.2)" }}
-                >
-                  <div className="flex items-start gap-3">
-                    <svg className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                    <div>
-                      <p className="text-sm font-semibold text-gray-800 mb-1">Confirmation sent</p>
-                      <p className="text-xs text-gray-600">
-                        An invoice and order receipt has been sent to{" "}
-                        <span className="font-medium">{userEmail}</span>
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-
-              {/* Action buttons */}
-              <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-3">
-                <Button
-                  variant="contained"
-                  component={NavLinkAdapter}
-                  to="/foodmarts/user/food-orders"
-                  sx={{
-                    background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-                    textTransform: "none",
-                    px: 4,
-                    py: 1.5,
-                    fontWeight: 600,
-                    "&:hover": {
-                      background: "linear-gradient(135deg, #ea580c 0%, #c2410c 100%)",
-                      boxShadow: "0 8px 20px rgba(234,88,12,0.4)",
-                    },
-                  }}
-                >
-                  View My Orders
-                </Button>
-                <Button
-                  variant="outlined"
-                  component={NavLinkAdapter}
-                  to="/foodmarts/listings"
-                  sx={{
-                    textTransform: "none",
-                    borderColor: "#d1d5db",
-                    color: "#374151",
-                    px: 4,
-                    py: 1.5,
-                    fontWeight: 600,
-                    "&:hover": { borderColor: "#9ca3af", backgroundColor: "#f9fafb" },
-                  }}
-                >
-                  Browse Restaurants
-                </Button>
-              </motion.div>
-
-              <motion.div variants={itemVariants} className="mt-6">
-                <p className="text-sm text-gray-500">
-                  Warm Regards,
-                  <br />
-                  <span className="font-semibold text-gray-700">The Africanshops Team</span>
-                </p>
-              </motion.div>
-            </div>
-          </div>
-
-          {/* ── RIGHT: Illustration ── */}
-          <div
-            className="md:w-1/2 flex items-center justify-center p-8 md:p-12 relative overflow-hidden"
-            style={{
-              background: "linear-gradient(135deg, rgba(254,243,226,0.8) 0%, rgba(253,186,116,0.5) 100%)",
-            }}
-          >
-            {/* Background confetti */}
-            <div className="absolute inset-0 pointer-events-none">
-              {[...Array(20)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  className={`absolute w-3 h-3 ${CONFETTI_COLORS[i % CONFETTI_COLORS.length]} rounded-sm opacity-60`}
-                  style={{ left: `${Math.random() * 100}%`, top: `${Math.random() * 100}%` }}
-                  animate={{ y: [0, -20, 0], rotate: [0, 180, 360], scale: [1, 1.2, 1] }}
-                  transition={{ duration: Math.random() * 2 + 2, repeat: Infinity, delay: Math.random() * 2 }}
-                />
-              ))}
-            </div>
-
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.5, duration: 0.5 }}
-              className="relative z-10 w-full flex items-center justify-center"
-            >
-              {/* Food delivery illustration */}
-              <svg className="w-full max-w-md h-auto drop-shadow-2xl" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-                {/* Plate */}
-                <motion.g initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.7, duration: 0.5 }}>
-                  <ellipse cx="200" cy="300" rx="120" ry="18" fill="#fed7aa" opacity="0.5" />
-                  <ellipse cx="200" cy="270" rx="110" ry="110" fill="#fff7ed" stroke="#ea580c" strokeWidth="3" />
-                  <ellipse cx="200" cy="270" rx="90" ry="90" fill="#fef3e2" stroke="#f97316" strokeWidth="1.5" strokeDasharray="6 4" />
-                  {/* Steam lines */}
-                  {[160, 200, 240].map((x, i) => (
-                    <motion.path
-                      key={i}
-                      d={`M${x} 170 Q${x + 10} 155 ${x} 140 Q${x - 10} 125 ${x} 110`}
-                      stroke="#fdba74"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      fill="none"
-                      animate={{ opacity: [0.2, 0.8, 0.2], y: [0, -6, 0] }}
-                      transition={{ duration: 2 + i * 0.4, repeat: Infinity, delay: i * 0.3 }}
-                    />
-                  ))}
-                </motion.g>
-
-                {/* Checkmark circle */}
-                <motion.g
-                  initial={{ scale: 0, rotate: -45 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{ delay: 1, type: "spring", stiffness: 200 }}
-                >
-                  <circle cx="200" cy="270" r="55" fill="#ea580c" />
-                  <motion.path
-                    d="M175 270 L193 288 L228 253"
-                    stroke="white"
-                    strokeWidth="8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    fill="none"
-                    initial={{ pathLength: 0 }}
-                    animate={{ pathLength: 1 }}
-                    transition={{ delay: 1.2, duration: 0.5 }}
-                  />
-                </motion.g>
-
-                {/* Sparkles */}
-                {[...Array(8)].map((_, i) => {
-                  const angle = (i * Math.PI * 2) / 8;
-                  const x = 200 + Math.cos(angle) * 110;
-                  const y = 270 + Math.sin(angle) * 95;
-                  return (
-                    <motion.g
-                      key={i}
-                      initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: [0, 1, 0], opacity: [0, 1, 0] }}
-                      transition={{ delay: 1.3 + i * 0.1, duration: 1, repeat: Infinity, repeatDelay: 1 }}
-                    >
-                      <path
-                        d={`M${x} ${y} L${x + 8} ${y} M${x + 4} ${y - 4} L${x + 4} ${y + 4}`}
-                        stroke="#f97316"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                      />
-                    </motion.g>
-                  );
-                })}
-              </svg>
-            </motion.div>
-          </div>
-        </div>
-      </motion.div>
-    </div>
   );
 }
 
@@ -713,16 +372,14 @@ function FoodmartOrderPaymenSucces() {
       }}
     >
       {isPaid ? (
-        <FoodOrderSuccess
+        <FoodOrderPlaced
           userName={user?.name}
+          order={foodOrder}
           orderId={foodOrder?.id || orderId}
-          orderDate={foodOrder?.createdAt ? formatDateUtil(foodOrder.createdAt) : null}
-          totalAmount={foodOrder?.totalPrice ?? null}
-          itemCount={foodOrder?.foodOrderItems?.length ?? null}
           userEmail={user?.email}
-          foodMartName={null}
           deliveryCode={deliveryCode}
           isDelivery={(foodOrder?.orderType ?? "DELIVERY") === "DELIVERY"}
+          offer={<TableReservationOffer orderId={foodOrder?.id || orderId} />}
         />
       ) : (
         <FoodOrderFailed userName={user?.name} />
