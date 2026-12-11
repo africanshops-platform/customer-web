@@ -48,7 +48,7 @@ const btn = (primary) => ({ display: 'block', textAlign: 'center', border: prima
  * reg-170: the food-order-placed screen, drawn like the stay-booked one: the check draws itself, a falling shower, a ticket with the items, the reference and what
  * was paid, what happens next and the next steps. Everything shown is already on the order; the platform fee is never itemised (one Transaction fee, Free from the wallet).
  */
-export default function FoodOrderPlaced({ userName, order, orderId, userEmail, deliveryCode, isDelivery, offer }) {
+export default function FoodOrderPlaced({ userName, order, orderId, userEmail, deliveryCode, isDelivery, offer, cardFeeKobo = 0 }) {
 	const still = useReducedMotion();
 	const [copied, setCopied] = useState(false);
 	const first = String(userName || 'there').split(' ')[0];
@@ -58,9 +58,12 @@ export default function FoodOrderPlaced({ userName, order, orderId, userEmail, d
 	const itemsPrice = Number(order?.itemsPrice ?? 0);
 	const shipping = Number(order?.shippingPrice ?? 0);
 	const vat = Number(order?.taxPrice ?? 0);
-	const total = Number(order?.totalPrice ?? 0);
+	// The order keeps its total WITHOUT the card's Transaction fee, so the fee the checkout quoted (passed along on the card path) is shown and added here.
+	const cardFee = wallet ? 0 : Math.max(0, Number(cardFeeKobo || 0)) / 100;
+	const total = Number(order?.totalPrice ?? 0) + cardFee;
 	const fee = Math.max(0, total - itemsPrice - shipping - vat);
-	const money = (n) => `₦${formatCurrency(n)}`;
+	// Whole naira, except an amount with kobo (a card fee) which must read exactly as charged.
+	const money = (n) => (Math.round(n * 100) % 100 === 0 ? `₦${formatCurrency(n)}` : `₦${Number(n).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 	const copy = async () => {
 		try {
 			await navigator.clipboard.writeText(ref);
