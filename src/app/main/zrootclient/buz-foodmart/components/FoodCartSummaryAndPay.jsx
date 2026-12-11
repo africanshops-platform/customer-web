@@ -8,7 +8,7 @@ import {
   usePayAndPlaceFoodOrder,
   useCalculateFoodCartShipping,
 } from "app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo";
-import { useFoodCheckoutReadiness, useCheckoutProcessingStyle } from "app/configs/data/server-calls/auth/paystack-payments/usePaystackPaymentsRepo";
+import { useFoodCheckoutReadiness } from "app/configs/data/server-calls/auth/paystack-payments/usePaystackPaymentsRepo";
 import { createFoodCheckoutIntentApi } from "app/configs/data/client/RepositoryAuthClient";
 import PaymentChoice from "app/shared-components/payment/PaymentChoice";
 import PayFromWallet from "app/shared-components/payment/wallet-pay/PayFromWallet";
@@ -74,7 +74,6 @@ function FoodCartSummaryAndPay({
   const [paymentFailedPermanently, setPaymentFailedPermanently] = useState(false);
   const readiness = useFoodCheckoutReadiness();
   // Admin setting (founder 2026-11-18): "overlay" covers the page until the payment is verified; "inline" keeps the loader in this card.
-  const processingStyle = useCheckoutProcessingStyle();
 
   // Build subtotal from cart items
   const checkItemsArray = (intemsInCart || []).map((el) => ({
@@ -423,11 +422,8 @@ function FoodCartSummaryAndPay({
                       ? "Checking your payment..."
                       : `🔒 Pay ₦${nairaText(payKobo)}`}
               </button>
-              {/* Overlay style: the same full-screen "Processing Payment..." cover the hotel booking shows, plus the three steps, until the order exists and we move on. */}
-              <PaymentProcessingOverlay open={processingStyle === "overlay" && payPhase === "confirming"} stage={payStage} />
-              {payPhase === "confirming" && processingStyle !== "overlay" && (
-                <PaymentCheckingLoader stage={payPhase === "unsure" ? "unsure" : payStage} testId="food-pay-confirming" />
-              )}
+              {/* The same full-screen "Processing Payment..." cover the hotel booking shows, plus the three steps, until the order exists and we move on (founder, 11 Dec 2026: always the full cover, not the inline loader). */}
+              <PaymentProcessingOverlay open={payPhase === "confirming"} stage={payStage} />
               {payPhase === "pending" && (
                 <>
                 <PaymentCheckingLoader stage={payPhase === "unsure" ? "unsure" : payStage} testId="food-pay-pending-loader" />
