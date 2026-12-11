@@ -488,7 +488,7 @@ function FoodCartReview() {
                       <Controller
                         name="address"
                         control={control}
-                        render={({ field }) => <AddressFields value={field.value} onChange={(line) => field.onChange(line)} idPrefix="address" />}
+                        render={({ field }) => <AddressFields value={field.value} onChange={(line) => field.onChange(line)} idPrefix="address" withLandmark={false} />}
                       />
 
                       {/* Info note */}

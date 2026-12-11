@@ -47,3 +47,14 @@ describe('AddressFields (reg-204)', () => {
 		expect(screen.getByText('Use a number, or start with Plot, No, Block or Flat')).toBeInTheDocument();
 	});
 });
+
+describe('AddressFields without a landmark box (food checkout has its own)', () => {
+	it('hides the landmark field and still joins the other three', () => {
+		const spy = jest.fn();
+
+		render(<AddressFields value="" onChange={spy} withLandmark={false} />);
+		expect(screen.queryByTestId('address-landmark')).toBeNull();
+		fireEvent.change(screen.getByTestId('address-house'), { target: { value: '12' } });
+		expect(spy).toHaveBeenLastCalledWith('12');
+	});
+});
