@@ -17,10 +17,13 @@ import { useQueryClient } from "react-query";
 import { createEngineeringCheckoutIntentApi } from "app/configs/data/client/RepositoryAuthClient";
 import useCheckoutIntentPay from "../../checkout-intent/useCheckoutIntentPay";
 import { PayFromWallet } from "app/shared-components/payment/wallet-pay";
+import PaymentChoice from "app/shared-components/payment/PaymentChoice";
+import usePaymentOptions from "app/shared-components/payment/usePaymentOptions";
 import useCheckoutFeeQuote from "../../checkout-intent/useCheckoutFeeQuote";
 import { FEE_LABEL, nairaText, payableKobo, payButtonLabel } from "../../checkout-intent/checkoutFee";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import PaymentProcessingOverlay from "app/shared-components/payment/PaymentProcessingOverlay";
+import { showsConfirmCover } from "../../checkout-intent/checkoutIntentFlow";
 import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import {
@@ -104,6 +107,9 @@ function PayInvoiceSection({ booking, repairJob, user }) {
   // F29 3.4: the server reads the invoice itself and adds the customer-paid Transaction fee when a policy is on; the page names only the booking.
   const feeQuote = useCheckoutFeeQuote(invoiceKobo);
   const payKobo = payableKobo(invoiceKobo, feeQuote.feeKobo);
+  // reg-170: the ways to pay sit under the title, each saying what it costs; the chosen one opens its own Pay area (the wallet one is a blocking dialog).
+  const [method, setMethod] = useState("");
+  const payments = usePaymentOptions([]);
   const legacyPay = usePaystackPayment({
     reference: `EB${booking.id}`,
     email: user?.email,
@@ -151,17 +157,22 @@ function PayInvoiceSection({ booking, repairJob, user }) {
   return (
     <div className="bg-white rounded-2xl shadow-sm p-5">
       {/* Card charged, confirming with the server: the same "Processing Payment..." cover the hotel booking shows. Held until the booking reads as paid so the Pay button never flashes back. */}
-      <PaymentProcessingOverlay open={verifyPayment.isLoading || (verifyPayment.isSuccess && !booking.isPaid)} />
+      <PaymentProcessingOverlay open={verifyPayment.isLoading || showsConfirmCover(payPhase) || (verifyPayment.isSuccess && !booking.isPaid)} />
       <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
         <ReceiptLongIcon sx={{ fontSize: "1.15rem", color: "#ea580c" }} /> Pay this invoice to start work
       </h3>
-      {/* reg-170: pay from the wallet (free: no Transaction fee). Offered only when the server says the option is on and payments are ready; the card button stays below. */}
       {!notReady && invoiceKobo > 0 && (
-        <div className="mb-3">
+        <PaymentChoice options={payments} selected={method} onSelect={setMethod} cartKobo={invoiceKobo} cardFeeKobo={feeQuote.feeKobo} />
+      )}
+      {/* reg-170: pay from the wallet (free: no Transaction fee), in a dialog that blocks the page until the shop is told. */}
+      {!notReady && invoiceKobo > 0 && method === "WALLET" && (
+        <div className="mt-3">
           <PayFromWallet
+            modal
             kind="ENGINEERING"
             reservationId={booking.id}
             amountKobo={invoiceKobo}
+            onUseCard={() => setMethod("PAYSTACK")}
             onPaid={() => {
               toast.success("Paid from your wallet — the shop can now start work.");
               queryClient.invalidateQueries(["__myBooking", booking.id]);
@@ -170,23 +181,25 @@ function PayInvoiceSection({ booking, repairJob, user }) {
           />
         </div>
       )}
-      <button
-        type="button"
-        className="w-full py-3 sm:py-4 rounded-xl font-bold text-sm sm:text-base transition-all duration-300"
-        style={{
-          background: notReady || verifyPayment.isLoading
-            ? "linear-gradient(135deg, #fed7aa 0%, #fdba74 100%)"
-            : "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
-          color: notReady || verifyPayment.isLoading ? "#9ca3af" : "white",
-          border: "none",
-          cursor: notReady || verifyPayment.isLoading ? "not-allowed" : "pointer",
-        }}
-        onClick={handlePay}
-        disabled={notReady || verifyPayment.isLoading || feeQuote.isFetching || payPhase !== "idle"}
-      >
-        {payButtonLabel(payPhase, `🔒 Pay ${formatNaira(payKobo)}`)}
-      </button>
-      {feeQuote.feeKobo > 0 && (
+      {method === "PAYSTACK" && (
+        <button
+          type="button"
+          className="mt-3 w-full py-3 sm:py-4 rounded-xl font-bold text-sm sm:text-base transition-all duration-300"
+          style={{
+            background: notReady || verifyPayment.isLoading
+              ? "linear-gradient(135deg, #fed7aa 0%, #fdba74 100%)"
+              : "linear-gradient(135deg, #f97316 0%, #ea580c 100%)",
+            color: notReady || verifyPayment.isLoading ? "#9ca3af" : "white",
+            border: "none",
+            cursor: notReady || verifyPayment.isLoading ? "not-allowed" : "pointer",
+          }}
+          onClick={handlePay}
+          disabled={notReady || verifyPayment.isLoading || feeQuote.isFetching || payPhase !== "idle"}
+        >
+          {payButtonLabel(payPhase, `🔒 Pay ${formatNaira(payKobo)}`)}
+        </button>
+      )}
+      {method === "PAYSTACK" && feeQuote.feeKobo > 0 && (
         <Typography variant="caption" className="mt-2 block text-center" sx={{ color: "#6b7280" }}>
           Includes a ₦{nairaText(feeQuote.feeKobo)} {FEE_LABEL.toLowerCase()}
         </Typography>
