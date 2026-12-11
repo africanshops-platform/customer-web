@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { Backdrop, CircularProgress, Typography } from "@mui/material";
 import { STEP_LABELS, WORDS, stepStates } from "app/main/zrootclient/checkout-intent/PaymentCheckingLoader";
@@ -17,7 +18,9 @@ const STEP_RING = { active: "#ea580c", todo: "#6b7280" };
 function PaymentProcessingOverlay({ open = false, stage }) {
   const words = stage ? WORDS[stage] || WORDS.checking : null;
   const steps = stage ? stepStates(stage) : null;
-  return (
+  // Drawn on the page body, outside every section: a section with its own stacking context (a transform, an animation wrapper) would otherwise
+  // let the checkout map sit above the cover (reg-194, found live 11 Dec).
+  const cover = (
     <Backdrop
       sx={{
         zIndex: (theme) => theme.zIndex.modal + 1000,
@@ -258,6 +261,7 @@ function PaymentProcessingOverlay({ open = false, stage }) {
       </motion.div>
     </Backdrop>
   );
+  return typeof document === "undefined" ? cover : createPortal(cover, document.body);
 }
 
 export default PaymentProcessingOverlay;

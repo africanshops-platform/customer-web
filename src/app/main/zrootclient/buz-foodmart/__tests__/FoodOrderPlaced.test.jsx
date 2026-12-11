@@ -33,4 +33,19 @@ describe('FoodOrderPlaced', () => {
 		expect(screen.queryByTestId('code-card')).toBeNull();
 		expect(screen.getByText('Ready for you to collect')).toBeInTheDocument();
 	});
+
+	it('a card order shows the Transaction fee that was charged and adds it to the total (the order itself keeps the total without it)', () => {
+		const card = { ...ORDER, paymentMethod: 'PAYSTACK', itemsPrice: 1354, shippingPrice: 1950, taxPrice: 102, totalPrice: 3406 };
+		show(card, { cardFeeKobo: 15847 });
+		expect(screen.getByText('₦158.47')).toBeInTheDocument();
+		expect(screen.getByText('₦3,564.47')).toBeInTheDocument();
+		expect(screen.queryByText('Free')).toBeNull();
+		expect(screen.getByText('✓ Payment received')).toBeInTheDocument();
+	});
+
+	it('a wallet order ignores any fee passed in and stays Free', () => {
+		show(ORDER, { cardFeeKobo: 15847 });
+		expect(screen.getByText('Free')).toBeInTheDocument();
+		expect(screen.getByText('₦4,153')).toBeInTheDocument();
+	});
 });

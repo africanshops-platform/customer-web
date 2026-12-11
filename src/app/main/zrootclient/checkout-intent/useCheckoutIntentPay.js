@@ -90,12 +90,22 @@ export default function useCheckoutIntentPay({ cartKey, createIntentApi, buildOr
 		// otherwise it stays as it is: the banner already says what to do, and a reload resumes from the saved reference
 	};
 
+	// One Pay at a time: a second tap while the first is still creating the payment, or while its window is open, must not open a second window.
+	const payBusy = useRef(false);
+
 	const openPaystack = (intent) => {
 		new PaystackPop().resumeTransaction(intent.accessCode, {
-			onSuccess: () => runConfirm(intent.reference, { paidInPopup: true }),
+			onSuccess: () => {
+				payBusy.current = false;
+				return runConfirm(intent.reference, { paidInPopup: true });
+			},
 			// A closed window is NOT proof of no payment (a "network error" can hide a paid one): ask the server before saying anything.
-			onCancel: () => runConfirm(intent.reference, { silentWaiting: true }),
+			onCancel: () => {
+				payBusy.current = false;
+				return runConfirm(intent.reference, { silentWaiting: true });
+			},
 			onError: (err) => {
+				payBusy.current = false;
 				toast.error(err?.message || 'We could not open the payment window. Please try again.');
 				setPayPhase('idle');
 			}
@@ -104,12 +114,17 @@ export default function useCheckoutIntentPay({ cartKey, createIntentApi, buildOr
 
 	const handlePay = async () => {
 		const c = latest.current;
-		if (!c.canPay()) return;
+		if (!c.canPay() || payBusy.current) return;
+		payBusy.current = true;
+		let windowOpen = false;
 		setPayPhase('starting');
 		try {
 			const res = await c.createIntentApi({ cartSessionId: c.cartKey, order: buildIntentOrder(c.buildOrder()) });
 			const next = describeIntent(res?.data);
-			if (next.step === 'OPEN') return openPaystack(next);
+			if (next.step === 'OPEN') {
+				windowOpen = true; // the window's own callbacks release the lock
+				return openPaystack(next);
+			}
 			if (next.step === 'CONFIRM') return runConfirm(next.reference); // already paid: never open Paystack again
 			toast.error('We could not start the payment. Please try again.');
 			setPayPhase('idle');
@@ -122,6 +137,8 @@ export default function useCheckoutIntentPay({ cartKey, createIntentApi, buildOr
 			if (error?.response?.status === 409) c.onCartRefresh?.(); // the server moved the customer to a new cart session
 			toast.error(error?.response?.data?.message || 'We could not start the payment. Please try again.');
 			setPayPhase('idle');
+		} finally {
+			if (!windowOpen) payBusy.current = false;
 		}
 	};
 
