@@ -33,6 +33,7 @@ import useCheckoutIntentPay from "../../checkout-intent/useCheckoutIntentPay";
 import useCheckoutFeeQuote from "../../checkout-intent/useCheckoutFeeQuote";
 import { FEE_LABEL, nairaText, payableKobo, payButtonLabel } from "../../checkout-intent/checkoutFee";
 import PaymentProcessingOverlay from "app/shared-components/payment/PaymentProcessingOverlay";
+import { showsConfirmCover } from "../../checkout-intent/checkoutIntentFlow";
 import PayFromWallet from "app/shared-components/payment/wallet-pay/PayFromWallet";
 import PaymentChoice from "app/shared-components/payment/PaymentChoice";
 import usePaymentOptions from "app/shared-components/payment/usePaymentOptions";
@@ -1108,7 +1109,7 @@ function ReviewReservation() {
           />
 
           {/* Payment Processing Backdrop */}
-          <PaymentProcessingOverlay open={verifyPayment?.isLoading || false} />
+          <PaymentProcessingOverlay open={verifyPayment?.isLoading || showsConfirmCover(payPhase)} />
 
           {/* Payment Close Warning Dialog */}
           <Dialog

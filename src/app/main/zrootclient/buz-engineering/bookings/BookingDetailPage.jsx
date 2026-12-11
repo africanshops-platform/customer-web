@@ -23,6 +23,7 @@ import useCheckoutFeeQuote from "../../checkout-intent/useCheckoutFeeQuote";
 import { FEE_LABEL, nairaText, payableKobo, payButtonLabel } from "../../checkout-intent/checkoutFee";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import PaymentProcessingOverlay from "app/shared-components/payment/PaymentProcessingOverlay";
+import { showsConfirmCover } from "../../checkout-intent/checkoutIntentFlow";
 import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import {
@@ -156,7 +157,7 @@ function PayInvoiceSection({ booking, repairJob, user }) {
   return (
     <div className="bg-white rounded-2xl shadow-sm p-5">
       {/* Card charged, confirming with the server: the same "Processing Payment..." cover the hotel booking shows. Held until the booking reads as paid so the Pay button never flashes back. */}
-      <PaymentProcessingOverlay open={verifyPayment.isLoading || (verifyPayment.isSuccess && !booking.isPaid)} />
+      <PaymentProcessingOverlay open={verifyPayment.isLoading || showsConfirmCover(payPhase) || (verifyPayment.isSuccess && !booking.isPaid)} />
       <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
         <ReceiptLongIcon sx={{ fontSize: "1.15rem", color: "#ea580c" }} /> Pay this invoice to start work
       </h3>
