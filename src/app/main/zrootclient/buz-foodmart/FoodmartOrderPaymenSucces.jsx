@@ -327,7 +327,9 @@ function FoodmartOrderPaymenSucces() {
   const user = useAppSelector(selectUser);
   const { orderId } = useParams();
   // Passed once from checkout; a refresh loses it on purpose (only a hash is stored) — the order page can issue a new one.
-  const deliveryCode = useLocation().state?.deliveryCode ?? null;
+  const routeState = useLocation().state;
+  const deliveryCode = routeState?.deliveryCode ?? null;
+  const cardFeeKobo = routeState?.cardFeeKobo ?? 0;
 
   const { data: orderData, isLoading, isError } = useGetAuthUserFoodOrdersAndItems(orderId);
   // The backend returns the order under `rcs_order` (see
@@ -378,6 +380,7 @@ function FoodmartOrderPaymenSucces() {
           orderId={foodOrder?.id || orderId}
           userEmail={user?.email}
           deliveryCode={deliveryCode}
+          cardFeeKobo={cardFeeKobo}
           isDelivery={(foodOrder?.orderType ?? "DELIVERY") === "DELIVERY"}
           offer={<TableReservationOffer orderId={foodOrder?.id || orderId} />}
         />

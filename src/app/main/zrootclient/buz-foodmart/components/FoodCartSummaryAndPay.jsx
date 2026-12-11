@@ -215,7 +215,7 @@ function FoodCartSummaryAndPay({
       queryClient.invalidateQueries(["__foodcart"]);
       queryClient.refetchQueries("__foodcart", { force: true });
       // The delivery code is on screen only when this page places the order; when the webhook does, it is emailed.
-      navigate(orderId ? `/foodmarts/${orderId}/payment-success` : "/foodmarts/user/food-orders", { state: { deliveryCode: null } });
+      navigate(orderId ? `/foodmarts/${orderId}/payment-success` : "/foodmarts/user/food-orders", { state: { deliveryCode: null, cardFeeKobo: feeQuote.feeKobo } });
     },
     onCartRefresh: () => queryClient.invalidateQueries(["__foodcart"]),
     canPay: () => !isFormIncomplete,
