@@ -33,7 +33,10 @@ import useCheckoutIntentPay from "../../checkout-intent/useCheckoutIntentPay";
 import useCheckoutFeeQuote from "../../checkout-intent/useCheckoutFeeQuote";
 import { FEE_LABEL, nairaText, payableKobo, payButtonLabel } from "../../checkout-intent/checkoutFee";
 import PaymentProcessingOverlay from "app/shared-components/payment/PaymentProcessingOverlay";
+import { showsConfirmCover } from "../../checkout-intent/checkoutIntentFlow";
 import PayFromWallet from "app/shared-components/payment/wallet-pay/PayFromWallet";
+import PaymentChoice from "app/shared-components/payment/PaymentChoice";
+import usePaymentOptions from "app/shared-components/payment/usePaymentOptions";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { useAppSelector } from "app/store/hooks";
 import {
@@ -116,6 +119,9 @@ function ReviewReservation() {
   // Transaction fee when a policy is on, and the one Paystack transaction is reopened (never recreated) on a second Pay.
   const cartKobo = Math.round(totalPrice * 1.075 * 100);
   const feeQuote = useCheckoutFeeQuote(cartKobo);
+  // reg-170: the ways to pay sit in the summary, each saying what it costs; the chosen one opens its own Pay area (the wallet one is a blocking dialog).
+  const [method, setMethod] = useState("");
+  const payments = usePaymentOptions([]);
   const payKobo = payableKobo(cartKobo, feeQuote.feeKobo);
 
   const onSuccess = async (paystackResponse) => {
@@ -875,22 +881,28 @@ function ReviewReservation() {
                     {/* Payment Button */}
                     {!singlereservation?.data?.reservation?.isPaid && (
                       <div className="mb-3">
-                        {/* G1: pay from the wallet (fee Free). Not shown unless the option is on; the card button below stays the fallback. */}
-                        <PayFromWallet
-                          reservationId={reservationId}
-                          amountKobo={cartKobo}
-                          guest={{ name, phone, address }}
-                          onTopUp={() => navigate("/africanshops/finance-v2/receive-money")}
-                          onUseCard={() => document.getElementById("pay-by-card")?.scrollIntoView({ behavior: "smooth", block: "center" })}
-                          onPaid={() => {
-                            queryClient.invalidateQueries(["__tripById", reservationId]);
-                            navigate(`/bookings/${reservationId}/payment-success`);
-                          }}
-                        />
+                        <PaymentChoice options={payments} selected={method} onSelect={setMethod} cartKobo={cartKobo} cardFeeKobo={feeQuote.feeKobo} />
+                        {/* G1: pay from the wallet (fee Free), in a dialog that blocks the page until the booking is confirmed. */}
+                        {method === "WALLET" && (
+                          <div className="mt-3">
+                            <PayFromWallet
+                              modal
+                              reservationId={reservationId}
+                              amountKobo={cartKobo}
+                              guest={{ name, phone, address }}
+                              onTopUp={() => navigate("/africanshops/finance-v2/receive-money")}
+                              onUseCard={() => setMethod("PAYSTACK")}
+                              onPaid={() => {
+                                queryClient.invalidateQueries(["__tripById", reservationId]);
+                                navigate(`/bookings/${reservationId}/payment-success`);
+                              }}
+                            />
+                          </div>
+                        )}
                       </div>
                     )}
 
-                    {!singlereservation?.data?.reservation?.isPaid && (
+                    {!singlereservation?.data?.reservation?.isPaid && method === "PAYSTACK" && (
                       <div className="relative">
                         <style>
                           {`
@@ -1097,7 +1109,7 @@ function ReviewReservation() {
           />
 
           {/* Payment Processing Backdrop */}
-          <PaymentProcessingOverlay open={verifyPayment?.isLoading || false} />
+          <PaymentProcessingOverlay open={verifyPayment?.isLoading || showsConfirmCover(payPhase)} />
 
           {/* Payment Close Warning Dialog */}
           <Dialog
