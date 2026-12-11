@@ -10,7 +10,7 @@ const LINE = '#eadfce';
 const SHOWER = ['#f97316', '#ea580c', '#facc15', '#fb923c', '#f59e0b', '#15803d'];
 
 /** Falling celebration shower, the same as the stay-booked screen. Positions are fixed per mount. */
-function Shower() {
+export function Shower() {
 	const drops = useMemo(
 		() => Array.from({ length: 44 }, (_, i) => ({ left: `${(i * 37 + Math.random() * 20) % 100}%`, size: 8 + Math.round(Math.random() * 7), color: SHOWER[i % SHOWER.length], dur: 4 + Math.random() * 4, delay: Math.random() * 6, round: i % 3 === 0 })),
 		[]
@@ -30,7 +30,7 @@ function Shower() {
 	);
 }
 
-function Check({ still }) {
+export function Check({ still }) {
 	return (
 		<svg viewBox="0 0 104 104" width="104" height="104" aria-hidden="true">
 			<motion.circle cx="52" cy="52" r="48" fill="none" stroke={O} strokeWidth="6" strokeLinecap="round" transform="rotate(-90 52 52)" initial={{ pathLength: still ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.9, delay: 0.1 }} />
@@ -39,10 +39,10 @@ function Check({ still }) {
 	);
 }
 
-const rise = (still, delay) => ({ initial: still ? false : { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, delay: still ? 0 : delay } });
-const card = { border: `1px solid ${LINE}`, borderRadius: 20, background: '#fff' };
-const label = { color: '#6b6358', textTransform: 'uppercase', letterSpacing: '.08em', fontSize: 11, fontWeight: 700 };
-const btn = (primary) => ({ display: 'block', textAlign: 'center', border: primary ? 0 : `1px solid ${LINE}`, borderRadius: 14, padding: '14px', fontWeight: 800, fontSize: 15, cursor: 'pointer', textDecoration: 'none', color: primary ? '#fff' : '#1f1a14', background: primary ? `linear-gradient(135deg, ${O2}, ${O})` : '#fff', boxShadow: primary ? '0 10px 22px rgba(234,88,12,.3)' : 'none' });
+export const rise = (still, delay) => ({ initial: still ? false : { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, delay: still ? 0 : delay } });
+export const card = { border: `1px solid ${LINE}`, borderRadius: 20, background: '#fff' };
+export const label = { color: '#6b6358', textTransform: 'uppercase', letterSpacing: '.08em', fontSize: 11, fontWeight: 700 };
+export const btn = (primary) => ({ display: 'block', textAlign: 'center', border: primary ? 0 : `1px solid ${LINE}`, borderRadius: 14, padding: '14px', fontWeight: 800, fontSize: 15, cursor: 'pointer', textDecoration: 'none', color: primary ? '#fff' : '#1f1a14', background: primary ? `linear-gradient(135deg, ${O2}, ${O})` : '#fff', boxShadow: primary ? '0 10px 22px rgba(234,88,12,.3)' : 'none' });
 
 /**
  * reg-170: the food-order-placed screen, drawn like the stay-booked one: the check draws itself, a falling shower, a ticket with the items, the reference and what
