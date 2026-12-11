@@ -36,6 +36,8 @@ import FoodDeliveryTimePicker from "./components/FoodDeliveryTimePicker";
 import DeliveryPointPanel from "./components/DeliveryPointPanel";
 import { locateDestinationApi } from "app/configs/data/client/clientToApiRoutes";
 import { useGetUserAddresses, useCreateUserAddress } from "app/configs/data/server-calls/auth/userapp/a_bookings/use-addresses";
+import AddressFields from "../shared/AddressFields";
+import { addressLineProblem } from "../shared/address";
 import MyAddresses from "../buz-bookings/user-reservations/MyAddresses";
 import { formatCurrency } from "../../vendors-shop/PosUtils";
 import { selectUser } from "../../../auth/user/store/userSlice";
@@ -63,10 +65,12 @@ const schema = z.object({
     .string()
     .min(1, "You must enter a phone number for delivery contact")
     .min(5, "Phone number must be at least 5 characters"),
-  address: z
-    .string()
-    .min(1, "You must enter a delivery address")
-    .min(5, "Address must be at least 5 characters"),
+  // reg-204: house or plot number, street and city or area, joined into one line
+  address: z.string().superRefine((line, ctx) => {
+    const problem = addressLineProblem(line);
+
+    if (problem) ctx.addIssue({ code: z.ZodIssueCode.custom, message: problem });
+  }),
   orderCountryDestination: z.string().min(1, "You must select a country for this order"),
   orderStateProvinceDestination: z.string().min(1, "You must select a state for this order"),
   orderLgaDestination: z.string().min(1, "You must select an L.G.A / County for this order"),
@@ -480,24 +484,11 @@ function FoodCartReview() {
                         )}
                       />
 
-                      {/* Address */}
+                      {/* Address: reg-204 House / plot no., Street, City or area and a landmark; the form still holds the one joined line */}
                       <Controller
                         name="address"
                         control={control}
-                        render={({ field }) => (
-                          <TextField
-                            {...field}
-                            required
-                            label="Delivery Address"
-                            variant="outlined"
-                            fullWidth
-                            multiline
-                            rows={3}
-                            error={!!errors.address}
-                            helperText={errors?.address?.message || "Include street, area, and city"}
-                            sx={inputSx}
-                          />
-                        )}
+                        render={({ field }) => <AddressFields value={field.value} onChange={(line) => field.onChange(line)} idPrefix="address" />}
                       />
 
                       {/* Info note */}
