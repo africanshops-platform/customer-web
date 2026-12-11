@@ -107,3 +107,14 @@ describe('pending payment memory', () => {
 		expect(() => clearPendingPayment(broken)).not.toThrow();
 	});
 });
+
+describe('showsConfirmCover', () => {
+	const { showsConfirmCover } = require('../checkoutIntentFlow');
+	it('keeps the full-screen cover up while confirming and while the server is still checking', () => {
+		expect(showsConfirmCover('confirming')).toBe(true);
+		expect(showsConfirmCover('pending')).toBe(true);
+	});
+	it('does not cover the page when idle, starting, unsure or failed (those show their own state or message)', () => {
+		['idle', 'starting', 'unsure', 'failed'].forEach((p) => expect(showsConfirmCover(p)).toBe(false));
+	});
+});

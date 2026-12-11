@@ -103,3 +103,11 @@ export function clearPendingPayment(storage = globalThis.localStorage) {
 		/* nothing to clear */
 	}
 }
+
+/**
+ * True while a card payment is being confirmed with the server (confirming) or the server is still checking it (pending): the full-screen "Processing
+ * Payment..." cover stays up for both, so the customer never sees only a button label change. 'unsure' and 'failed' show their own message instead.
+ */
+export function showsConfirmCover(payPhase) {
+	return payPhase === 'confirming' || payPhase === 'pending';
+}
