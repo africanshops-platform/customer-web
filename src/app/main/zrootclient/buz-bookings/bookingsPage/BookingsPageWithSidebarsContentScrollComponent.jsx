@@ -175,7 +175,7 @@ function ActiveBookingsPage() {
             onClear={nm.clear}
           />
         </div>
-        <DirectorySwitch itemsLabel="Listings">
+        <DirectorySwitch vertical="bookings" itemsLabel="Listings">
           <DemoContent
           listings={bookingLists}
           isLoading={isLoading}
