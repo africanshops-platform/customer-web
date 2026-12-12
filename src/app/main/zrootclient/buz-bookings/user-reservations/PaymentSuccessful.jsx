@@ -128,7 +128,7 @@ function PaymentSuccessful({ userName = 'Guest', reservation }) {
 							{inside48 ? (
 								<><b>Starts within 48 hours.</b> This stay cannot be cancelled in the app: you are expected to take it, so the host is not left with an empty room.</>
 							) : (
-								<><b>Changing plans?</b> You can cancel until 48 hours before check-in. The stay price comes back to you; the VAT and the Transaction fee are not refunded.</>
+								<><b>Changing plans?</b> You can cancel until 48 hours before check-in. The stay price and the VAT come back to you; the Transaction fee is not refunded.</>
 							)}
 						</motion.div>
 						<motion.div {...rise(still, 1.85)} style={{ display: 'grid', gap: 10 }}>
