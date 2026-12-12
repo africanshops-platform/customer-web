@@ -78,6 +78,18 @@ function StayBookingCard({ listing, wholeProps }) {
     });
   };
 
+  // reg-160: a stay rented by the room that has no rooms yet cannot be booked; say so instead of showing an empty, dead card.
+  if (listing?.isRentIndividualRoom && rooms.length === 0) {
+    return (
+      <div data-testid="stay-no-rooms" className="bg-white rounded-2xl border border-neutral-200 px-16 py-20" style={{ boxShadow: "0 10px 30px rgba(0,0,0,.08)" }}>
+        <Typography sx={{ fontSize: "1.1rem", fontWeight: 900, color: "#111827", mb: 0.5 }}>No rooms available yet</Typography>
+        <Typography sx={{ fontSize: 13.5, color: "#57534e" }}>
+          This host has not added bookable rooms to this stay. Check back soon, or look at other stays.
+        </Typography>
+      </div>
+    );
+  }
+
   return (
     <div data-testid="stay-booking-card" className="bg-white rounded-2xl border border-neutral-200 overflow-hidden" style={{ boxShadow: "0 10px 30px rgba(0,0,0,.08)" }}>
       <div className="px-16 pt-16 pb-8">
