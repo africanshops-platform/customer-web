@@ -113,7 +113,7 @@ function ActiveFoodMartPage() {
             onClear={nm.clear}
           />
         </div>
-        <DirectorySwitch itemsLabel="Listings">
+        <DirectorySwitch vertical="food" itemsLabel="Listings">
           <DemoContent
           foodMarts={foodMarts}
           isLoading={isLoading}

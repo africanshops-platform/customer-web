@@ -190,7 +190,7 @@ function ActiveMarketplacePage() {
   // Memoize content component
   const contentComponent = useMemo(
     () => (
-      <DirectorySwitch itemsLabel="Items" markets>
+      <DirectorySwitch vertical="marketplace" itemsLabel="Items" markets>
           <DemoContentProduct
         products={products}
         isLoading={isLoading}

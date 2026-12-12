@@ -12,7 +12,7 @@ import './directory.css';
  * The Items | Shops | Markets switch above a service's list (reg-109). `children` is the list itself; the other two
  * sides search the public directory by name. The side and the typed name are kept in the address (?view=shops&find=mama), so reload and Back return to them.
  */
-function DirectorySwitch({ itemsLabel = 'Listings', markets = false, shopsPanel = null, shopsCount, stickyTop = null, toolbar = null, children }) {
+function DirectorySwitch({ vertical, itemsLabel = 'Listings', markets = false, shopsPanel = null, shopsCount, stickyTop = null, toolbar = null, children }) {
 	const [params, setParams] = useSearchParams();
 	const view = params.get('view') || 'items';
 	const words = params.get('find') || '';
@@ -23,7 +23,7 @@ function DirectorySwitch({ itemsLabel = 'Listings', markets = false, shopsPanel 
 		setParams(next, { replace: true });
 	};
 	const q = words.trim();
-	const shops = usePagedDirectory('shops', searchShopsApi, 'shops', { q }, { enabled: view === 'shops' && !shopsPanel });
+	const shops = usePagedDirectory('shops', searchShopsApi, 'shops', { q, vertical }, { enabled: view === 'shops' && !shopsPanel });
 	const found = usePagedDirectory('markets', searchMarketsApi, 'markets', { q }, { enabled: view === 'markets' });
 	const active = view === 'markets' ? found : shops;
 	const list = active.items;
