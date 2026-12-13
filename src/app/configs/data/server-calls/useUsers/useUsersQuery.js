@@ -8,6 +8,7 @@ import {
 	remove_SHOP_FORGOTPASS_TOKEN
 } from 'app/configs/utils/authUtils';
 import { useNavigate } from 'react-router';
+import { clearStoredReferral } from 'app/shared-components/referral/referralStore';
 import { newShopSignup, storePreShopUserData } from '../../client/clientToApiRoutes';
 import {
 	clientForgotPasswordWithOtp,
@@ -269,6 +270,7 @@ export function useStoreUserPreSignUpFromOtp() {
 				toast.success(data?.data?.message ? data?.data?.message : 'Registration completed successfully!');
 				removeUserSignUpToken();
 				removeResendMerchantSignUpOtp();
+				clearStoredReferral(); // reg-220: the saved code is used up only once the account is activated
 				navigate('/sign-in');
 			}
 
