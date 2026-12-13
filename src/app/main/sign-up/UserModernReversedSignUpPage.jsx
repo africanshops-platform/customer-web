@@ -1,3 +1,4 @@
+import { referralParams } from "app/shared-components/referral/referralStore";
 import { Controller, useForm } from "react-hook-form";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
@@ -223,17 +224,10 @@ function UserModernReversedSignUpPage() {
   // query params on the API call itself (see preSignUpWithOtp), not from the
   // request body, so this only needs to ride along as a `referral` field
   // that RepositoryClient re-attaches as a query string.
+  // reg-220 (founder 13 Dec): the code can come from ANY page the link opened, so it is read from the saved copy as well as
+  // this page's own address; the newest link wins and it never expires. It is cleared after the account is activated.
   const [searchParams] = useSearchParams();
-  const referral = useMemo(() => {
-    const adminref = searchParams.get("adminref");
-    const merchantref = searchParams.get("merchantref");
-    const usersref = searchParams.get("usersref");
-    const filters = {};
-    if (adminref) filters.adminref = adminref;
-    if (merchantref) filters.merchantref = merchantref;
-    if (usersref) filters.usersref = usersref;
-    return Object.keys(filters).length > 0 ? filters : undefined;
-  }, [searchParams]);
+  const referral = useMemo(() => referralParams(`?${searchParams.toString()}`), [searchParams]);
 
   const shopregistry = {
     ...getValues(),
