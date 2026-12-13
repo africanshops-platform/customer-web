@@ -11,6 +11,7 @@ import { Link, useParams } from "react-router-dom";
 import Button from "@mui/material/Button";
 import useJwtAuth from "../useJwtAuth";
 import { useAdminInvitationAcceptance } from "src/app/aaqueryhooks/adminHandlingQuery";
+import { toast } from "app/shared-components/toast";
 /**
  * Form Validation Schema
  */
@@ -66,7 +67,7 @@ function JwtSignAcceptInviteForm() {
 
   useEffect(() => {
     if (acceptInvite.isError) {
-      window.alert(acceptInvite.error);
+      toast.error(acceptInvite.error, { toastId: "accept-invite-error" });
     }
   }, [acceptInvite.isError]);
   return (

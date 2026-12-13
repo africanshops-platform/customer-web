@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Typography } from "@mui/material";
 import ClienttErrorPage from "src/app/main/zrootclient/components/ClienttErrorPage";
 import BookingCard from "./BookingCard";
-import PaginationBar from "./PaginationBar";
+import InfiniteList from "app/shared-components/infinite/InfiniteList";
 import ContentLoadingPlaceholder from "./ContentLoadingPlaceholder";
 
 /**
@@ -14,15 +14,11 @@ function DemoContent(props) {
     isError,
     listings,
     totalItems,
-    currentPage,
-    itemsPerPage,
-    onPageChange,
-    onItemsPerPageChange,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    restoreKey,
   } = props;
-
-  // Fallback: if totalItems is not provided by backend, estimate based on listings length
-  // This assumes if we get less than itemsPerPage, we're on the last page
-  const estimatedTotal = totalItems > 0 ? totalItems : listings?.length || 0;
 
   // Show loading placeholder
   if (isLoading) {
@@ -167,27 +163,13 @@ function DemoContent(props) {
       }}
     >
       <div className="flex flex-col">
-        {/* Header Section */}
-        <div className="mb-8">
-          <Typography
-            variant="h4"
-            sx={{
-              fontWeight: 800,
-              color: "#1f2937",
-              marginBottom: "8px",
-              fontSize: "2rem",
-            }}
-          >
-            Available Properties
+        {/* Header: what this list is, with the real count */}
+        <div className="mb-12 flex items-baseline justify-between flex-wrap gap-4">
+          <Typography variant="h5" sx={{ fontWeight: 900, color: "#1f2937" }}>
+            Stays
           </Typography>
-          <Typography
-            variant="body1"
-            sx={{
-              color: "#6b7280",
-              fontSize: "1.125rem",
-            }}
-          >
-            Find your perfect accommodation from our curated listings
+          <Typography variant="body2" sx={{ color: "#78716c", fontWeight: 700 }}>
+            {totalItems > 0 ? `${totalItems} ${totalItems === 1 ? "stay" : "stays"}` : ""}
           </Typography>
         </div>
 
@@ -212,17 +194,14 @@ function DemoContent(props) {
           ))}
         </div>
 
-        {/* Pagination Bar */}
-
-        {estimatedTotal > itemsPerPage && (
-          <PaginationBar
-            totalItems={estimatedTotal}
-            currentPage={currentPage}
-            itemsPerPage={itemsPerPage}
-            onPageChange={onPageChange}
-            onItemsPerPageChange={onItemsPerPageChange}
-          />
-        )}
+        <InfiniteList
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          fetchNextPage={fetchNextPage}
+          shown={listings?.length || 0}
+          total={totalItems}
+          restoreKey={restoreKey}
+        />
       </div>
     </div>
   );

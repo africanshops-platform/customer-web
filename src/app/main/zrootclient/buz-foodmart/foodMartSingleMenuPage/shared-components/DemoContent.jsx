@@ -319,7 +319,7 @@ function DemoContent({ isLoading, isError, menuData, onAddToFoodCart, addFoodCar
                     loading={addFoodCartLoading}
                     productId={menuData?.id}
                     cartItems={foodCart?.cartProducts}
-                    quantityLeft={menuData?.quantity}
+                    stock={menuData?.fulfillmentMode === 'READY' || !menuData?.fulfillmentMode ? menuData?.quantity : undefined}
                   />
                 ) : (
                   <div

@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import FuseSvgIcon from "@fuse/core/FuseSvgIcon";
 import { formatDistanceToNow } from "date-fns";
 import { useSessions, useRevokeSession } from "app/configs/data/server-calls/useSessions/useSessionsQuery";
+import { confirm } from "app/shared-components/confirm";
 
 function deviceIcon(deviceName) {
 	const d = deviceName?.toLowerCase() ?? "";
@@ -90,10 +91,14 @@ function SessionsSection() {
 	const otherSessions = (sessions ?? []).filter((s) => !s.isCurrent);
 	const currentSession = (sessions ?? []).find((s) => s.isCurrent);
 
-	function handleRevokeAllOthers() {
-		if (!window.confirm(`Sign out ${otherSessions.length} other device${otherSessions.length === 1 ? "" : "s"}?`)) {
-			return;
-		}
+	async function handleRevokeAllOthers() {
+		const ok = await confirm({
+			title: 'Sign out all other devices?',
+			message: `This will sign you out from ${otherSessions.length} other device${otherSessions.length === 1 ? "" : "s"}.`,
+			confirmText: 'Sign out all',
+			tone: 'danger'
+		});
+		if (!ok) return;
 
 		otherSessions.forEach((s) => revokeSession.mutate(s.sessionId));
 	}

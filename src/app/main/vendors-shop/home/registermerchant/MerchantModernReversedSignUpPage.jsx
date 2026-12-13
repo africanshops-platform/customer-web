@@ -52,6 +52,7 @@ import {
   setResendMerchantSignUpOtp,
 } from "app/configs/utils/authUtils";
 import MerchantModernReversedActivatePage from "./MerchantModernReversedActivatePage";
+import { confirm } from "app/shared-components/confirm";
 /**
  * Form Validation Schema
  */
@@ -198,9 +199,15 @@ function MerchantModernReversedSignUpPage() {
   }
 
   /****Resend OTP on expiration of OTP */
-  const resendOTP = () => {
+  const resendOTP = async () => {
     if (!clientSignUpData) {
-      if (window.confirm("Some hitch occured, restart the unboarding process?")) {
+      const ok = await confirm({
+        title: "Start the sign-up again?",
+        message: "Something went wrong with this sign-up, so we will clear it and begin again.",
+        confirmText: "Start again",
+        tone: "warning"
+      });
+      if (ok) {
         removeMerchantSignUpToken();
         removeResendMerchantSignUpOtp();
       }

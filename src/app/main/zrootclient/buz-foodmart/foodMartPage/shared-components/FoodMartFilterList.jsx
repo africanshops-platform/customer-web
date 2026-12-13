@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   TextField,
   FormControl,
@@ -10,6 +10,8 @@ import {
   InputAdornment,
   IconButton,
   Divider,
+  FormControlLabel,
+  Switch,
 } from "@mui/material";
 import { Search, Clear, FilterList as FilterListIcon } from "@mui/icons-material";
 import useSellerCountries from "app/configs/data/server-calls/countries/useCountries";
@@ -47,24 +49,32 @@ const inputSx = {
   },
 };
 
-function FoodMartFilterList({ onFilterChange, initialFilters = {} }) {
+/**
+ * The restaurant filters, controlled by the page (reg-183): the values live in the address bar through usePersistentFilters, so a reload,
+ * Back or a shared link keeps them. `values` uses the URL names: q, title, address, category, mode, country, state, lga, district, open, rating, sort.
+ * Choosing a country clears its state, LGA and district (and so on down), but only when the person chooses: restoring from the address never wipes them.
+ */
+function FoodMartFilterList({ values, onChange, onClear, onRegionCenter, activeCount = 0 }) {
   const { data: COUNTRIES } = useSellerCountries();
-  const onFilterChangeRef = useRef(onFilterChange);
+  const keyword = values.q;
+  const title = values.title;
+  const address = values.address;
+  const category = values.category;
+  const operationMode = values.mode;
+  const country = values.country;
+  const state = values.state;
+  const lga = values.lga;
+  const district = values.district;
 
-  useEffect(() => {
-    onFilterChangeRef.current = onFilterChange;
-  }, [onFilterChange]);
-
-  // Starts with a search typed on the home page (?q=), or the panel would wipe it when it first reports its filters.
-  const [keyword, setKeyword] = useState(initialFilters.keyword || new URLSearchParams(window.location.search).get("q") || "");
-  const [title, setTitle] = useState(initialFilters.title || "");
-  const [address, setAddress] = useState(initialFilters.address || "");
-  const [category, setCategory] = useState(initialFilters.category || "");
-  const [operationMode, setOperationMode] = useState(initialFilters.operationMode || "");
-  const [country, setCountry] = useState(initialFilters.country || "");
-  const [state, setState] = useState(initialFilters.state || "");
-  const [lga, setLga] = useState(initialFilters.lga || "");
-  const [district, setDistrict] = useState(initialFilters.district || "");
+  const setKeyword = (x) => onChange({ q: x });
+  const setTitle = (x) => onChange({ title: x });
+  const setAddress = (x) => onChange({ address: x });
+  const setCategory = (x) => onChange({ category: x });
+  const setOperationMode = (x) => onChange({ mode: x });
+  const setCountry = (x) => onChange({ country: x, state: "", lga: "", district: "" });
+  const setState = (x) => onChange({ state: x, lga: "", district: "" });
+  const setLga = (x) => onChange({ lga: x, district: "" });
+  const setDistrict = (x) => onChange({ district: x });
 
   const [availableStates, setAvailableStates] = useState([]);
   const [availableLgas, setAvailableLgas] = useState([]);
@@ -73,25 +83,34 @@ function FoodMartFilterList({ onFilterChange, initialFilters = {} }) {
   const [lgasLoading, setLgasLoading] = useState(false);
 
   useEffect(() => {
-    if (country) {
-      fetchStatesByCountry(country);
-    } else {
+    let cancelled = false;
+    if (!country) {
       setAvailableStates([]);
+      return undefined;
     }
+    setStatesLoading(true);
+    getStateByCountryId(country).then((res) => {
+      if (!cancelled) setAvailableStates(res?.data?.states || []);
+    }).finally(() => !cancelled && setStatesLoading(false));
+    return () => { cancelled = true; };
   }, [country]);
 
   useEffect(() => {
-    if (state) {
-      fetchLgasByState(state);
-    } else {
+    let cancelled = false;
+    if (!state) {
       setAvailableLgas([]);
+      return undefined;
     }
+    setLgasLoading(true);
+    getLgasByStateId(state).then((res) => {
+      if (!cancelled) setAvailableLgas(res?.data?.lgas || []);
+    }).finally(() => !cancelled && setLgasLoading(false));
+    return () => { cancelled = true; };
   }, [state]);
 
   // Districts of the chosen LGA (founder 2026-10-13: Country > State > LGA > District is the location filter for near-me).
   useEffect(() => {
     let cancelled = false;
-    setDistrict("");
     if (!lga) {
       setAvailableDistricts([]);
       return undefined;
@@ -108,65 +127,19 @@ function FoodMartFilterList({ onFilterChange, initialFilters = {} }) {
     };
   }, [lga]);
 
+  // The most specific chosen region that has a centre point; the page uses it to recentre the near-me search.
   useEffect(() => {
-    const timeoutId = setTimeout(
-      () => {
-        if (onFilterChangeRef.current) {
-          // The most specific chosen region that has a centre point; the page uses it to recentre near-me search.
-          const regionCenter = pickRegionCenter(
-            { district, lga, state, country },
-            { districts: availableDistricts, lgas: availableLgas, states: availableStates, countries: COUNTRIES?.data?.countries || [] },
-          );
-          onFilterChangeRef.current({
-            regionCenter,
-            keyword,
-            title,
-            address,
-            category,
-            operationMode,
-            country,
-            state,
-            lga,
-          });
-        }
-      },
-      keyword || title || address ? 500 : 0,
+    if (!onRegionCenter) return;
+    onRegionCenter(
+      pickRegionCenter(
+        { district, lga, state, country },
+        { districts: availableDistricts, lgas: availableLgas, states: availableStates, countries: COUNTRIES?.data?.countries || [] },
+      ),
     );
-    return () => clearTimeout(timeoutId);
-  }, [keyword, title, address, category, operationMode, country, state, lga, district, availableDistricts, availableLgas, availableStates, COUNTRIES]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [district, lga, state, country, availableDistricts, availableLgas, availableStates, COUNTRIES]);
 
-  async function fetchStatesByCountry(countryId) {
-    setStatesLoading(true);
-    const res = await getStateByCountryId(countryId);
-    if (res) {
-      setAvailableStates(res?.data?.states || []);
-      setState("");
-      setLga("");
-    }
-    setStatesLoading(false);
-  }
-
-  async function fetchLgasByState(stateId) {
-    setLgasLoading(true);
-    const res = await getLgasByStateId(stateId);
-    if (res) {
-      setAvailableLgas(res?.data?.lgas || []);
-      setLga("");
-    }
-    setLgasLoading(false);
-  }
-
-  const handleClearFilters = () => {
-    setKeyword("");
-    setTitle("");
-    setAddress("");
-    setCategory("");
-    setOperationMode("");
-    setCountry("");
-    setState("");
-    setLga("");
-    setDistrict("");
-  };
+  const handleClearFilters = () => onClear();
 
   return (
     <div
@@ -392,6 +365,35 @@ function FoodMartFilterList({ onFilterChange, initialFilters = {} }) {
           </Select>
         </FormControl>
 
+        <Divider className="my-2" />
+
+        {/* reg-183: open now, rating, sort */}
+        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#374151", paddingTop: "4px", fontSize: "1.6rem" }}>
+          Quick filters
+        </Typography>
+        <FormControlLabel
+          control={<Switch checked={values.open === "1"} onChange={(e) => onChange({ open: e.target.checked ? "1" : "" })} color="warning" inputProps={{ "aria-label": "Open now" }} />}
+          label={<span style={{ fontSize: "1.5rem" }}>Open now</span>}
+        />
+        <FormControl fullWidth size="small" sx={inputSx}>
+          <InputLabel id="rating-label">Rating</InputLabel>
+          <Select labelId="rating-label" value={values.rating} label="Rating" onChange={(e) => onChange({ rating: e.target.value })}>
+            <MenuItem sx={{ fontSize: "1.5rem" }} value=""><em>Any rating</em></MenuItem>
+            <MenuItem sx={{ fontSize: "1.5rem" }} value="4">4 stars and up</MenuItem>
+            <MenuItem sx={{ fontSize: "1.5rem" }} value="3">3 stars and up</MenuItem>
+          </Select>
+        </FormControl>
+        {values.rating && (
+          <Typography sx={{ fontSize: "1.2rem", color: "#9a3412" }}>New restaurants with no rating yet are hidden while this is on.</Typography>
+        )}
+        <FormControl fullWidth size="small" sx={inputSx}>
+          <InputLabel id="sort-label">Sort by</InputLabel>
+          <Select labelId="sort-label" value={values.sort} label="Sort by" onChange={(e) => onChange({ sort: e.target.value })}>
+            <MenuItem sx={{ fontSize: "1.5rem" }} value="new">Newest</MenuItem>
+            <MenuItem sx={{ fontSize: "1.5rem" }} value="top">Top rated</MenuItem>
+          </Select>
+        </FormControl>
+
         {/* Clear Button */}
         <Button
           fullWidth
@@ -408,7 +410,7 @@ function FoodMartFilterList({ onFilterChange, initialFilters = {} }) {
             },
           }}
         >
-          Clear Filters
+          Clear Filters{activeCount > 0 ? ` (${activeCount})` : ""}
         </Button>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import FoodMartFilterList from "./FoodMartFilterList";
 
-function DemoSidebar({ onFilterChange }) {
+function DemoSidebar(props) {
   return (
     <div
       className="flex flex-col h-screen p-6"
@@ -10,7 +10,7 @@ function DemoSidebar({ onFilterChange }) {
     >
       {/* Filters */}
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
-        <FoodMartFilterList onFilterChange={onFilterChange} />
+        <FoodMartFilterList {...props} />
       </div>
     </div>
   );

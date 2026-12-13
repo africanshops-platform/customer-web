@@ -2,14 +2,14 @@ import { useState } from 'react';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 import Typography from '@mui/material/Typography';
-import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
 import CircularProgress from '@mui/material/CircularProgress';
 import IconButton from '@mui/material/IconButton';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { useRequestPinReset, useConfirmPinReset } from '../../hooks/useFintechApi';
-import { F, fieldSx } from '../../financeUiTokens';
+import { F } from '../../financeUiTokens';
+import TransactionPinField from './TransactionPinField';
 
 /**
  * Retail-4 (2026-07-12): every account always HAS a PIN (required at
@@ -63,20 +63,6 @@ export default function ForgotPinDialog({ open, onClose, tokens, onReset }) {
     }
   }
 
-  function PinDots({ value }) {
-    return (
-      <div className="flex gap-8 justify-center my-8">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div
-            key={i}
-            className="w-10 h-10 rounded-full transition-all duration-200"
-            style={{ background: i < value.length ? tokens.accentSolid : tokens.borderColor, transform: i < value.length ? 'scale(1.15)' : 'scale(1)' }}
-          />
-        ))}
-      </div>
-    );
-  }
-
   const pinsMatch = newPin.length === 6 && newPin === confirmNewPin;
 
   return (
@@ -107,42 +93,15 @@ export default function ForgotPinDialog({ open, onClose, tokens, onReset }) {
 
         {step === 'verify' && (
           <div>
-            <Typography style={{ fontSize: F.small, fontWeight: 600, color: tokens.textPrimary, marginBottom: 4 }}>Verification code</Typography>
-            <TextField
-              value={otp}
-              onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              fullWidth
-              inputProps={{ maxLength: 6, style: { textAlign: 'center', fontSize: 22, letterSpacing: 10, color: tokens.textPrimary } }}
-              placeholder="Enter 6-digit code"
-              sx={{ ...fieldSx(tokens), mb: 2 }}
-            />
+            {/* reg-175 (founder, 9 Dec): the emailed code and both PINs are single digit boxes, same as every other PIN field */}
+            <TransactionPinField value={otp} onChange={setOtp} tokens={tokens} label="Verification code" masked={false} />
             {devOtp && <Typography style={{ fontSize: F.small, color: tokens.warning, textAlign: 'center', marginBottom: 12 }}>DEV OTP: {devOtp}</Typography>}
 
-            <Typography style={{ fontSize: F.small, fontWeight: 600, color: tokens.textPrimary, marginBottom: 4 }}>New 6-digit PIN</Typography>
-            <PinDots value={newPin} />
-            <TextField
-              type="password"
-              value={newPin}
-              onChange={e => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              fullWidth
-              inputProps={{ maxLength: 6, style: { textAlign: 'center', fontSize: 20, letterSpacing: 8, color: tokens.textPrimary } }}
-              placeholder="••••••"
-              sx={{ ...fieldSx(tokens), mb: 2 }}
-            />
-
-            <Typography style={{ fontSize: F.small, fontWeight: 600, color: tokens.textPrimary, marginBottom: 4 }}>Confirm new PIN</Typography>
-            <PinDots value={confirmNewPin} />
-            <TextField
-              type="password"
-              value={confirmNewPin}
-              onChange={e => setConfirmNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              fullWidth
-              inputProps={{ maxLength: 6, style: { textAlign: 'center', fontSize: 20, letterSpacing: 8, color: tokens.textPrimary } }}
-              placeholder="••••••"
-              error={confirmNewPin.length === 6 && !pinsMatch}
-              helperText={confirmNewPin.length === 6 && !pinsMatch ? 'PINs do not match' : ''}
-              sx={fieldSx(tokens)}
-            />
+            <TransactionPinField value={newPin} onChange={setNewPin} tokens={tokens} label="New 6-digit PIN" />
+            <TransactionPinField value={confirmNewPin} onChange={setConfirmNewPin} tokens={tokens} label="Confirm new PIN" />
+            {confirmNewPin.length === 6 && !pinsMatch && (
+              <Typography style={{ fontSize: F.small, color: tokens.danger, textAlign: 'center', marginBottom: 8 }}>PINs do not match</Typography>
+            )}
 
             {error && <Alert severity="error" sx={{ borderRadius: '10px', fontSize: F.small, mt: 2 }}>{error}</Alert>}
 

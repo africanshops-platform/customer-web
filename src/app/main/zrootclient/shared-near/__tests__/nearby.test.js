@@ -114,7 +114,7 @@ describe("Nominatim", () => {
 	});
 	it("maps results and shortens the label; drops junk", () => {
 		expect(parseNominatimResults([{ lat: "9.07", lon: "7.47", display_name: "Wuse 2, Abuja, FCT, Nigeria" }])).toEqual([
-			{ label: "Wuse 2, Abuja, FCT", lat: 9.07, lng: 7.47 }
+			{ label: "Wuse 2, Abuja, FCT", lat: 9.07, lng: 7.47, radiusKm: 5 }
 		]);
 		expect(parseNominatimResults([{ lat: "x", lon: "1", display_name: "a" }, { lat: "1", lon: "1" }])).toEqual([]);
 		expect(parseNominatimResults(null)).toEqual([]);

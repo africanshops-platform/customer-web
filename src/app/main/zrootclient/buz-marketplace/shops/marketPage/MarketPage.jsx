@@ -65,7 +65,7 @@ function MarketPage() {
 	}, [market?.id, market?.stateId, market?.lgaId]);
 
 	const places = usePlaces(state, lga);
-	const shops = usePagedDirectory('market-shops', searchShopsApi, 'shops', { market: marketId, q: view === 'shops' ? q : '' });
+	const shops = usePagedDirectory('market-shops', searchShopsApi, 'shops', { market: marketId, vertical: 'marketplace', q: view === 'shops' ? q : '' });
 	const query = productQuery(marketId, { q: view === 'products' ? q : '', category, min, max, limit });
 	const products = useQuery(['market-products', query], () => getAllProducts(query), { keepPreviousData: true });
 	const categories = useQuery('product-categories', getProdCats, { staleTime: 300000 });

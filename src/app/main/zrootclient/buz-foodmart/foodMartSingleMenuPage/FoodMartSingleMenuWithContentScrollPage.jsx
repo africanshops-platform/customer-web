@@ -22,6 +22,7 @@ import { selectUser } from "src/app/auth/user/store/userSlice";
 // import { getFoodVendorSession, storeFoodVendorSession } from "src/app/main/vendors-shop/PosUtils";
 import useGetUserAppSetting from "app/configs/data/server-calls/auth/userapp/a_userapp_settings/useAppSettingDomain";
 import ServiceStatusLandingPage from "../../aapp-settings-from-admin/ServiceStatusLandingPage";
+import { foodCartLocationIds } from "../foodCartLocation";
 import DemoHeader from "./shared-components/DemoHeader";
 import DemoContent from "./shared-components/DemoContent";
 import DemoSidebar from "./shared-components/DemoSidebar";
@@ -75,11 +76,7 @@ function ActiveFoodMartSingleMenuPage() {
       quantity: 1,
       foodMenuItem: menu?.data?.menu?.id,
       foodMart: menu?.data?.menu?.foodMartVendor,
-      shopID: menu?.data?.menu?.shop,
-      countryId: menu?.data?.menu?.foodMartMenuCountry,
-      stateId: menu?.data?.menu?.foodMartMenuState,
-      lgaId: menu?.data?.menu?.foodMartMenuLga,
-      districtId: menu?.data?.menu?.foodMartMenuDistrict,
+      ...foodCartLocationIds(martMenuData?.data?.foodMart, menu?.data?.menu),
       // shopMarketId: menu?.data?.menu?.market,
       // shoppingSession:''
     };
@@ -88,7 +85,7 @@ function ActiveFoodMartSingleMenuPage() {
     // rejection message is already surfaced as a toast via useAddToFoodCart's onError
     // (handleApiError) — no need to duplicate (and mis-scope, by district) that check here.
     addToFoodMenuToCart(formData);
-  }, [menu?.data?.menu?.id, routeParams, user]);
+  }, [menu?.data?.menu?.id, martMenuData?.data?.foodMart, routeParams, user]);
   console.log("FOOD CART SESSION", foodCart?.data?.userFoodCartSession);
   console.log("MENU", menu?.data?.menu);
 

@@ -92,6 +92,17 @@ export function buildNominatimUrl(query, limit = 5) {
 	return `${NOMINATIM}?format=jsonv2&addressdetails=0&limit=${limit}&q=${q}`;
 }
 
+/** Snaps half the diagonal of a Nominatim bounding box ([south, north, west, east]) to the radius chips; 5 km when unknown. */
+export function radiusFromBox(box) {
+	if (!Array.isArray(box) || box.length < 4) return 5;
+	const [s, n, w, e] = box.map(Number);
+	if (![s, n, w, e].every(Number.isFinite)) return 5;
+	const dLat = (n - s) * 111;
+	const dLng = (e - w) * 111 * Math.cos((((n + s) / 2) * Math.PI) / 180);
+	const half = Math.sqrt(dLat * dLat + dLng * dLng) / 2;
+	return half <= 3 ? 5 : half <= 8 ? 10 : half <= 18 ? 25 : 50;
+}
+
 /** Keeps only results with usable coordinates; the label is shortened to the first three comma-separated parts. */
 export function parseNominatimResults(raw) {
 	if (!Array.isArray(raw)) return [];
@@ -102,7 +113,7 @@ export function parseNominatimResults(raw) {
 		const name = item?.display_name;
 		if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) continue;
 		if (typeof name !== "string" || !name.trim()) continue;
-		out.push({ label: name.split(",").slice(0, 3).join(",").trim(), lat, lng });
+		out.push({ label: name.split(",").slice(0, 3).join(",").trim(), lat, lng, radiusKm: radiusFromBox(item?.boundingbox) });
 	}
 	return out;
 }

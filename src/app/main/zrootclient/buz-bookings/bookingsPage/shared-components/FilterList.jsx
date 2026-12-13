@@ -24,6 +24,7 @@ import {
   Clear,
   FilterList as FilterListIcon,
 } from "@mui/icons-material";
+import { useGetAllAmenities } from "app/configs/data/server-calls/auth/userapp/a_bookings/useBookingPropertiesRepo";
 import useSellerCountries from "app/configs/data/server-calls/countries/useCountries";
 import { getDistrictsByLgaId, getLgasByStateId, getStateByCountryId } from "app/configs/data/client/RepositoryClient";
 import { pickRegionCenter } from "src/app/main/zrootclient/shared-near/regionCenter";
@@ -39,23 +40,12 @@ const PROPERTY_TYPES = [
   "Guesthouse",
 ];
 
-const AMENITIES = [
-  { id: "wifi", label: "WiFi", icon: "📶" },
-  { id: "air-conditioning", label: "Air Conditioning", icon: "❄️" },
-  { id: "dishwasher", label: "Dishwasher", icon: "🍽️" },
-  { id: "bedlinens", label: "Bed Linens", icon: "🛏️" },
-  { id: "microwave", label: "Microwave", icon: "🔲" },
-  { id: "tv-cable", label: "TV Cable", icon: "📺" },
-  { id: "lawn", label: "Lawn", icon: "🌿" },
-  { id: "refrigerator", label: "Refrigerator", icon: "🧊" },
-  { id: "laundry", label: "Laundry", icon: "🧺" },
-  { id: "window-coverings", label: "Window Coverings", icon: "🪟" },
-  { id: "dryer", label: "Dryer", icon: "🌬️" },
-  { id: "washer", label: "Washer", icon: "🧼" },
-  { id: "outdoor-shower", label: "Outdoor Shower", icon: "🚿" },
-  { id: "swimming-pool", label: "Swimming Pool", icon: "🏊" },
-  { id: "sauna", label: "Sauna", icon: "🧖" },
-];
+// reg-198: the amenities are the real ones the platform holds (ids as listings store them), not a fixed list of slugs.
+const AMENITY_ICONS = { wifi: "📶", pool: "🏊", airport_shuttle: "🚐", ac_unit: "❄️", local_parking: "🅿️", restaurant: "🍽️", fitness_center: "🏋️", tv: "📺", kitchen: "🍳", laundry: "🧺" };
+export const toAmenityOptions = (res) =>
+  (res?.data?.amenities ?? res?.amenities ?? [])
+    .filter((a) => a && a.id && a.isActive !== false)
+    .map((a) => ({ id: a.id, label: a.label, icon: AMENITY_ICONS[a.icon] || "✔️" }));
 
 /**
  * FilterList Component
@@ -64,6 +54,8 @@ const AMENITIES = [
  */
 function FilterList({ onFilterChange, initialFilters = {} }) {
   const { data: COUNTRIES } = useSellerCountries();
+  const { data: amenityRes } = useGetAllAmenities();
+  const AMENITIES = toAmenityOptions(amenityRes);
 
   // Use ref to store the latest onFilterChange callback
   const onFilterChangeRef = useRef(onFilterChange);
