@@ -6,7 +6,7 @@ import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
 import { useLocation, useParams } from "react-router";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { useAppSelector } from "app/store/hooks";
-import { formatDateUtil } from "src/app/main/vendors-shop/PosUtils";
+import { useGetAuthUserOrderItems } from "app/configs/data/server-calls/auth/userapp/a_marketplace/useProductsRepo";
 import PaymentSuccessful from "./PaymentSuccessful";
 
 /**
@@ -20,23 +20,9 @@ function MarketplacePaymenSuccess() {
   // Shown ONCE: handed over by checkout in route state (never in the URL, never stored).
   const deliveryCode = useLocation().state?.deliveryCode ?? null;
 
-  // TODO: Replace with actual API call to fetch order details
-  // For now, using mock data structure
-  const isLoading = false;
-  const isError = false;
-
-  // Mock order data - Replace this with actual API call
-  const successPaidOrder = {
-    data: {
-      order: {
-        id: orderId || "ORD-" + Date.now(),
-        isPaid: true, // This should come from payment verification
-        createdAt: new Date().toISOString(),
-        totalAmount: 0, // Replace with actual order total
-        itemCount: 0, // Replace with actual item count
-      },
-    },
-  };
+  // The real order (reg-203: this page used placeholder data, so the summary never showed).
+  const { data: orderData, isLoading, isError } = useGetAuthUserOrderItems(orderId);
+  const order = orderData?.data?.order;
 
   if (!orderId) {
     return (
@@ -71,7 +57,7 @@ function MarketplacePaymenSuccess() {
   }
 
   // Determine payment status
-  const isPaid = successPaidOrder?.data?.order?.isPaid;
+  const isPaid = Boolean(order?.isPaid);
 
   return (
     <div
@@ -83,15 +69,7 @@ function MarketplacePaymenSuccess() {
       }}
     >
       {isPaid ? (
-        <PaymentSuccessful
-          userName={user?.name}
-          orderId={successPaidOrder?.data?.order?.id}
-          orderDate={formatDateUtil(successPaidOrder?.data?.order?.createdAt)}
-          totalAmount={successPaidOrder?.data?.order?.totalPrice}
-          itemCount={successPaidOrder?.data?.order?.orderItems?.length}
-          userEmail={user?.email}
-          deliveryCode={deliveryCode}
-        />
+        <PaymentSuccessful userName={user?.name} order={order} orderId={order?.id || orderId} userEmail={user?.email} deliveryCode={deliveryCode} />
       ) : (
         <motion.div
           className="max-w-6xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden"

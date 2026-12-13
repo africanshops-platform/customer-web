@@ -17,7 +17,7 @@ import { RADIUS_OPTIONS_KM, searchPlaces } from "./nearby";
  *  - isLoading: results are being fetched
  *  - onUseMyLocation(), onPickPlace({ point, label, radiusKm }), onRadius(km), onClear()
  */
-function NearMeBar({ near, radiusKm, status, total, isLoading, onUseMyLocation, onPickPlace, onRadius, onClear }) {
+function NearMeBar({ near, radiusKm, widenedFrom, status, total, isLoading, onUseMyLocation, onPickPlace, onRadius, onClear }) {
 	const [anchor, setAnchor] = useState(null);
 	const [query, setQuery] = useState("");
 	const [results, setResults] = useState(null);
@@ -39,7 +39,7 @@ function NearMeBar({ near, radiusKm, status, total, isLoading, onUseMyLocation, 
 	}
 
 	function pick(r) {
-		onPickPlace({ point: { lat: r.lat, lng: r.lng }, label: r.label, radiusKm: 5 });
+		onPickPlace({ point: { lat: r.lat, lng: r.lng }, label: r.label, radiusKm: r.radiusKm || 5 });
 		setAnchor(null);
 		setResults(null);
 		setQuery("");
@@ -87,7 +87,7 @@ function NearMeBar({ near, radiusKm, status, total, isLoading, onUseMyLocation, 
 						/>
 					))}
 					<Typography variant="caption" sx={{ color: "#92400e", ml: 1 }}>
-						{isLoading ? "Searching…" : `${total} within ${radiusKm} km of ${near.source === "me" ? "you" : near.label}`}
+						{isLoading ? "Searching…" : `${widenedFrom && total > 0 ? `Nothing within ${widenedFrom} km, so showing ` : ""}${total} within ${radiusKm} km of ${near.source === "me" ? "you" : near.label}`}
 					</Typography>
 					<IconButton size="small" onClick={onClear} aria-label="Turn off near me" sx={{ ml: "auto" }}>
 						<Close fontSize="small" />

@@ -207,3 +207,26 @@ describe('useCheckoutIntentPay', () => {
 		await waitFor(() => expect(b.props.onBooked).toHaveBeenCalledWith('o8'));
 	});
 });
+
+describe('one Pay at a time', () => {
+	it('a second tap while the first is still creating the payment opens only one window and makes only one payment', async () => {
+		const { props, result } = setup();
+		await act(async () => {
+			const first = result.current.handlePay();
+			const second = result.current.handlePay();
+			await Promise.all([first, second]);
+		});
+		expect(props.createIntentApi).toHaveBeenCalledTimes(1);
+		expect(PaystackPop.calls).toHaveLength(1);
+	});
+
+	it('Pay works again after the window is closed', async () => {
+		const { props, result } = setup();
+		await pay(result);
+		expect(PaystackPop.calls).toHaveLength(1);
+		confirmReplies({ status: 'PENDING' });
+		await act(async () => { lastPopup().callbacks.onCancel(); });
+		await pay(result);
+		expect(props.createIntentApi).toHaveBeenCalledTimes(2);
+	});
+});

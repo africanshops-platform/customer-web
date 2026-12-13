@@ -1,4 +1,5 @@
 import { ToastHost } from "app/shared-components/toast";
+import { ConfirmHost } from "app/shared-components/confirm";
 import FuseLayout from "@fuse/core/FuseLayout";
 import FuseTheme from "@fuse/core/FuseTheme";
 import { SnackbarProvider } from "notistack";
@@ -12,10 +13,10 @@ import MockAdapterProvider from "src/@mock-api_old/MockAdapterProvider";
 import { useAppSelector } from "app/store/hooks";
 import { useSelector } from "react-redux";
 import { QueryClient, QueryClientProvider } from "react-query";
+import CartBlockedDialog from "app/shared-components/cart-blocked/CartBlockedDialog";
 import withAppProviders from "./withAppProviders";
 import AuthenticationProvider from "./auth/AuthenticationProvider";
 import StepUpDialog from "./configs/data/stepUp/StepUpDialog";
-import CartBlockedDialog from "app/shared-components/cart-blocked/CartBlockedDialog";
 
 // import axios from 'axios';
 /**
@@ -82,6 +83,7 @@ function App() {
       </MockAdapterProvider>
 
       <ToastHost />
+      <ConfirmHost />
     </QueryClientProvider>
   );
 }

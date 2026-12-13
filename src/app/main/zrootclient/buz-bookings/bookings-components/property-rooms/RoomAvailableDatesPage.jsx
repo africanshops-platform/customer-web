@@ -1,3 +1,5 @@
+import { maxGuests, clampGuests } from "../../user-reservations/stayGuests";
+import GuestStepper from "../../user-reservations/GuestStepper";
 import { motion } from "framer-motion";
 import FusePageSimple from "@fuse/core/FusePageSimple";
 import Typography from "@mui/material/Typography";
@@ -50,6 +52,8 @@ function RoomAvailableDatesPage(props) {
   const currentUser = useAppSelector(selectUser);
   const { roomId, roomPrice, propertyId, merchantId,bookingPropertyName, bookingPropertyAddress, onClose } = props;
   const [drawerError, setDrawerError] = useState("");
+  const [guests, setGuests] = useState(1);
+  const guestMax = maxGuests(true, undefined);
   const { mutate: createReservationMutation, isLoading: reservationLoading } =
     useCreateReservationOnRoom();
 
@@ -90,6 +94,7 @@ function RoomAvailableDatesPage(props) {
       bookingPropertyAddress:bookingPropertyAddress,
       roomOnPropertyId: roomId,
       merchantId: merchantId,
+      guestCount: clampGuests(guests, guestMax),
     };
 
     console.log("<<<<<<<Booking DATA>>>>>>>CHECK", formData);
@@ -97,7 +102,7 @@ function RoomAvailableDatesPage(props) {
     // return;
 
     return createReservationMutation(formData);
-  }, [totalPrice, dateRange, roomId, currentUser?.id]);
+  }, [totalPrice, dateRange, roomId, currentUser?.id, guests]);
 
   useEffect(() => {
     if (dateRange?.startDate && dateRange?.endDate) {
@@ -176,6 +181,9 @@ function RoomAvailableDatesPage(props) {
                 onChange={(value) => setDateRange(value?.selection)}
               />
               <hr />
+              <div className="p-4">
+                <GuestStepper value={clampGuests(guests, guestMax)} max={guestMax} onChange={setGuests} isRoom />
+              </div>
               <div className="p-4">
                 <Button
                   size="small"

@@ -16,6 +16,8 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import DeliveryLocationFields from "./DeliveryLocationFields";
+import AddressFields from "../../shared/AddressFields";
+import { addressLineProblem } from "../../shared/address";
 import LocationPickerMap from "../../buz-foodmart/components/LocationPickerMap";
 import { useCreateUserAddress } from "app/configs/data/server-calls/auth/userapp/a_bookings/use-addresses";
 
@@ -29,10 +31,12 @@ const addressSchema = z.object({
     .nonempty("Phone number is required")
     .min(10, "Phone number must be at least 10 characters")
     .regex(/^[0-9+\s()-]+$/, "Invalid phone number format"),
-  address: z
-    .string()
-    .nonempty("Address is required")
-    .min(10, "Address must be at least 10 characters"),
+  // reg-204: house or plot number, street and city or area, joined into one line
+  address: z.string().superRefine((line, ctx) => {
+    const problem = addressLineProblem(line);
+
+    if (problem) ctx.addIssue({ code: z.ZodIssueCode.custom, message: problem });
+  }),
   isDefault: z.boolean().optional(),
   label: z.string().max(40).optional(),
   latitude: z.number().nullable().optional(),
@@ -285,59 +289,11 @@ function AddressFormDialog({ open, onClose, onSuccess }) {
               )}
             />
 
-            {/* Address Field */}
+            {/* Address: reg-204 House / plot no., Street, City or area and a landmark, joined into the one saved line */}
             <Controller
               name="address"
               control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  required
-                  label="Complete Address"
-                  placeholder="123 Main Street, Victoria Island, Lagos"
-                  variant="outlined"
-                  fullWidth
-                  multiline
-                  rows={3}
-                  error={!!errors.address}
-                  helperText={
-                    errors?.address?.message || "Include street, city, state for verification"
-                  }
-                  InputProps={{
-                    startAdornment: (
-                      <svg
-                        className="w-5 h-5 text-gray-400 mr-2 mt-2"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                      </svg>
-                    ),
-                  }}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      "&:hover fieldset": {
-                        borderColor: "#f97316",
-                      },
-                      "&.Mui-focused fieldset": {
-                        borderColor: "#ea580c",
-                      },
-                    },
-                  }}
-                />
-              )}
+              render={({ field }) => <AddressFields value={field.value} onChange={(line) => field.onChange(line)} idPrefix="saved-address" />}
             />
 
             {/* Delivery location — saved with the address */}

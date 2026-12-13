@@ -36,3 +36,11 @@ describe('PaymentProcessingOverlay (the full-screen cover while a card payment i
 		expect(screen.queryByTestId('pay-overlay-steps')).toBeNull();
 	});
 });
+
+describe('PaymentProcessingOverlay placement (reg-194)', () => {
+	it('is drawn on the page body, not inside the section that renders it', () => {
+		const { container } = render(<PaymentProcessingOverlay open />);
+		expect(container.querySelector('.MuiBackdrop-root')).toBeNull();
+		expect(document.body.querySelector('.MuiBackdrop-root')).not.toBeNull();
+	});
+});

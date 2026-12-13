@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from 'react-query';
 import StoreProducts from '../StoreProducts';
 
 const published = { id: 'p1', slug: 'rice', name: 'Rice 50kg', price: 46799, isPublished: true, imageLinks: [] };
@@ -7,9 +8,11 @@ const hidden = { id: 'p2', slug: 'perfume', name: 'Afnan 9pm', price: 40000, isP
 
 const renderStore = (products, onAdd = jest.fn()) =>
   render(
+    <QueryClientProvider client={new QueryClient()}>
     <MemoryRouter>
       <StoreProducts products={products} isLoading={false} isError={false} total={products.length} hasMore={false} onAdd={onAdd} />
-    </MemoryRouter>,
+    </MemoryRouter>
+    </QueryClientProvider>,
   );
 
 describe('a shop page with an unpublished product', () => {

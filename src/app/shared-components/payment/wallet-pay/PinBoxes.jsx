@@ -4,7 +4,7 @@ import { useRef } from 'react';
  * Six separate PIN boxes (founder, 8 Dec): masked, one digit each, moves forward as you type, Backspace steps back, a pasted PIN fills all six,
  * arrow keys move. Value is a plain digit string in/out, so callers keep the same `pin` state as before.
  */
-export default function PinBoxes({ value, onChange, length = 6, label = 'Transaction PIN', disabled = false, border = '#e5e7eb', accent = '#ea580c' }) {
+export default function PinBoxes({ value, onChange, length = 6, label = 'Transaction PIN', disabled = false, border = '#e5e7eb', accent = '#ea580c', dark = false }) {
 	const refs = useRef([]);
 	const digits = Array.from({ length }, (_, i) => value[i] ?? '');
 	const focus = (i) => refs.current[Math.max(0, Math.min(length - 1, i))]?.focus();
@@ -44,7 +44,7 @@ export default function PinBoxes({ value, onChange, length = 6, label = 'Transac
 						set(t);
 						focus(t.length >= length ? length - 1 : t.length);
 					}}
-					style={{ flex: '1 1 0', minWidth: 0, height: 52, textAlign: 'center', fontSize: 22, fontWeight: 700, borderRadius: 12, border: `1.5px solid ${d ? accent : border}`, background: '#fff', boxSizing: 'border-box', outline: 'none' }}
+					style={{ flex: '1 1 0', minWidth: 0, height: 52, textAlign: 'center', fontSize: 22, fontWeight: 700, borderRadius: 12, border: `1.5px solid ${d ? accent : border}`, background: dark ? 'rgba(255,255,255,.12)' : '#fff', color: dark ? '#fff' : undefined, boxSizing: 'border-box', outline: 'none' }}
 				/>
 			))}
 		</div>

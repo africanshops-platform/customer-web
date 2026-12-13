@@ -1,11 +1,12 @@
 import MerchantProfile from "./MerchantProfile";
 import PropertyLocationMap from "./PropertyLocationMap";
+import HostFeed from "./HostFeed";
 
 /**
  * The DemoSidebar component.
  * 60% Merchant Profile, 40% Property Location Map
  */
-function DemoSidebar({ merchantData, coordinates, propertyName, propertyAddress }) {
+function DemoSidebar({ merchantData, coordinates, propertyName, propertyAddress, shopId }) {
   return (
     <div
       className="flex flex-col h-screen p-6"
@@ -15,7 +16,8 @@ function DemoSidebar({ merchantData, coordinates, propertyName, propertyAddress 
     >
       {/* Merchant Profile Section - 60% */}
       <div className="flex-[6] overflow-y-auto mb-4">
-        <MerchantProfile merchantData={merchantData} />
+        <MerchantProfile merchantData={merchantData} shopId={shopId} />
+        <HostFeed shopId={shopId} />
       </div>
 
       {/* Property Location Map Section - 40% */}

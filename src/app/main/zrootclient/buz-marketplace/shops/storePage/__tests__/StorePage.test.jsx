@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "react-query";
 import StoreHero from "../StoreHero";
 import StoreProducts from "../StoreProducts";
 
@@ -10,7 +11,7 @@ const baseShop = {
   marketName: "Enugu East Market",
   memberSince: 2026,
 };
-const wrap = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>);
+const wrap = (ui) => render(<QueryClientProvider client={new QueryClient()}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
 
 describe("StoreHero", () => {
   it("shows the Verified badge only when the shop really is verified", () => {

@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
-import TextField from '@mui/material/TextField';
 import CircularProgress from '@mui/material/CircularProgress';
 import Alert from '@mui/material/Alert';
 import FuseSvgIcon from '@fuse/core/FuseSvgIcon';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useCreateFintechAccount } from '../hooks/useFintechApi';
 import { useSelector } from 'react-redux';
 import { selectUser } from 'src/app/auth/user/store/userSlice';
+import PinBoxes from 'app/shared-components/payment/wallet-pay/PinBoxes';
 import { useFinanceTheme } from '../FinanceThemeContext';
+import { useCreateFintechAccount } from '../hooks/useFintechApi';
 
 const STEPS = ['Welcome', 'Set PIN', 'Confirm PIN', 'Done'];
 
@@ -46,23 +46,6 @@ export default function WalletSetupWizard({ onComplete }) {
       setAccountData(result);
       setStep(3);
     } catch {}
-  }
-
-  function PinDots({ value, total = 6 }) {
-    return (
-      <div className="flex gap-10 justify-center my-8">
-        {Array.from({ length: total }).map((_, i) => (
-          <div
-            key={i}
-            className="w-12 h-12 rounded-full transition-all duration-200"
-            style={{
-              background: i < value.length ? tokens.accentSolid : tokens.borderColor,
-              transform: i < value.length ? 'scale(1.15)' : 'scale(1)',
-            }}
-          />
-        ))}
-      </div>
-    );
   }
 
   const content = [
@@ -104,16 +87,9 @@ export default function WalletSetupWizard({ onComplete }) {
       <Typography className="text-sm mb-24" style={{ color: tokens.textMuted }}>
         This 6-digit PIN will authorise every transaction
       </Typography>
-      <PinDots value={pin} />
-      <TextField
-        type="password"
-        inputProps={{ maxLength: 6, inputMode: 'numeric', pattern: '[0-9]*', style: { textAlign: 'center', fontSize: 24, letterSpacing: 12, color: tokens.textPrimary } }}
-        value={pin}
-        onChange={e => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-        placeholder="••••••"
-        fullWidth
-        sx={fieldSx}
-      />
+      <div className="mx-auto mb-16" style={{ maxWidth: 360 }}>
+        <PinBoxes value={pin} onChange={setPin} length={6} border={tokens.borderColor || '#e5e7eb'} accent={tokens.accentSolid} />
+      </div>
       <Button variant="contained" fullWidth disabled={pin.length < 6} onClick={() => setStep(2)} sx={btnSx}>
         Continue
       </Button>
@@ -123,16 +99,9 @@ export default function WalletSetupWizard({ onComplete }) {
     <motion.div key="s2" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
       <Typography className="text-2xl font-bold mb-8" style={{ color: tokens.textPrimary }}>Confirm your PIN</Typography>
       <Typography className="text-sm mb-24" style={{ color: tokens.textMuted }}>Enter the same 6-digit PIN again</Typography>
-      <PinDots value={confirmPin} />
-      <TextField
-        type="password"
-        inputProps={{ maxLength: 6, inputMode: 'numeric', pattern: '[0-9]*', style: { textAlign: 'center', fontSize: 24, letterSpacing: 12, color: tokens.textPrimary } }}
-        value={confirmPin}
-        onChange={e => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-        placeholder="••••••"
-        fullWidth
-        sx={fieldSx}
-      />
+      <div className="mx-auto mb-16" style={{ maxWidth: 360 }}>
+        <PinBoxes value={confirmPin} onChange={setConfirmPin} length={6} border={tokens.borderColor || '#e5e7eb'} accent={tokens.accentSolid} />
+      </div>
       {(pinError || error) && (
         <Alert severity="error" sx={{ mt: 2, borderRadius: '10px', background: tokens.dangerBg, color: tokens.danger }}>
           {pinError || error}

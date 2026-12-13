@@ -136,7 +136,7 @@ function ActiveBookingsSinglePage() {
   const [dateRange, setDateRange] = useState(initialDateRange);
 
   // console.log("Booking Data:", booking?.data?.listing);
-  const onCreateReservation = useCallback(() => {
+  const onCreateReservation = useCallback((opts) => {
     if (!currentUser?.name) {
       navigate("/sign-in");
       return;
@@ -150,6 +150,7 @@ function ActiveBookingsSinglePage() {
       bookingPropertyName: booking?.data?.listing?.title,
       bookingPropertyAddress: booking?.data?.listing?.propertyAddress,
       merchantId: booking?.data?.listing?.shop,
+      ...(opts?.guestCount ? { guestCount: opts.guestCount } : {}),
     };
 
     return createReservation(formData);
@@ -251,12 +252,13 @@ function ActiveBookingsSinglePage() {
     () => (
       <DemoSidebar
         merchantData={merchantInfo}
+        shopId={merchantId}
         coordinates={coordinates}
         propertyName={propertyTitle}
         propertyAddress={propertyAddress}
       />
     ),
-    [merchantInfo, coordinates, propertyTitle, propertyAddress],
+    [merchantInfo, merchantId, coordinates, propertyTitle, propertyAddress],
   );
 
   // Memoize right sidebar content
