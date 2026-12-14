@@ -8,6 +8,7 @@ import { Typography, Chip } from "@mui/material";
 import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
 import { groupByLocation } from "src/app/main/zrootclient/shared-near/nearby";
 import { NearbyOverlays, StackMarkers, chipIcon } from "src/app/main/zrootclient/shared-near/NearbyMapLayers";
+import { stayHeadlinePrice } from "src/app/main/zrootclient/buz-bookings/bookingsSinglePage/shared-components/stayPrice";
 
 // Fix for default marker icons in Leaflet
 delete L.Icon.Default.prototype._getIconUrl;
@@ -252,7 +253,7 @@ function ImprovedBookingsMap({ items, near = null, radiusKm = null, userPoint = 
                           color: "#ea580c",
                         }}
                       >
-                        ₦{formatCurrency(item?.price)}
+                        {stayHeadlinePrice(item).from ? "from " : ""}₦{formatCurrency(stayHeadlinePrice(item).amount)}
                       </Typography>
                       <Typography
                         sx={{
