@@ -45,6 +45,7 @@ import {
 import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
 import ImageGalleryView from "./ImageGalleryView";
 import ContentLoadingPlaceholder from "../../bookingsPage/shared-components/ContentLoadingPlaceholder";
+import { stayHeadlinePrice } from "./stayPrice";
 import RatingSummary from "src/app/shared-components/ratings/RatingSummary";
 
 // Amenities icon mapping - maps amenity names/labels to their icons
@@ -491,10 +492,10 @@ function SingleListDemoContent(props) {
                   }}
                 >
                   <Typography sx={{ fontSize: "1.5rem", fontWeight: 900, color: "white" }}>
-                    ₦{formatCurrency(bookingData?.price)}
+                    ₦{formatCurrency(stayHeadlinePrice(bookingData).amount)}
                   </Typography>
                   <Typography sx={{ fontSize: "0.95rem", color: "rgba(255,255,255,0.9)" }}>
-                    per night
+                    {stayHeadlinePrice(bookingData).from ? "from, per night" : "per night"}
                   </Typography>
                 </div>
               </div>

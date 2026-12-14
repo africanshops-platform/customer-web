@@ -6,6 +6,8 @@ import { motion } from 'framer-motion';
 import { AuthApi } from 'app/configs/data/client/RepositoryAuthClient';
 import { useFinanceTheme } from '../FinanceThemeContext';
 import { describeTx, isCredit, nairaFull, shortDate } from '../financeFormat';
+import TransactionReceipt from './shared/TransactionReceipt';
+import useReceiptExtras from './shared/useReceiptExtras';
 
 // Transactions, as in the approved preview: totals, quick filters, rows grouped by month with plain titles and a status
 // pill, and a receipt drawer. Every old filter (destination account, dates, status), the CSV export, paging and the
@@ -13,6 +15,7 @@ import { describeTx, isCredit, nairaFull, shortDate } from '../financeFormat';
 
 const STATUS_LABEL = { COMPLETED: 'Completed', PROCESSING: 'Processing', OTP_PENDING: 'Awaiting OTP', INITIATED: 'Initiated', FAILED: 'Failed', REVERSED: 'Reversed', CANCELLED: 'Cancelled' };
 const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+const RECEIPT_HELPERS = { isCredit, describeTx, nairaFull };
 const EMPTY = { startDate: '', endDate: '', status: '', destinationAccountNumber: '' };
 
 function statusTone(tokens, status) {
@@ -86,7 +89,6 @@ export default function FinanceTransactionsContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [csvLoading, setCsvLoading] = useState(false);
   const [open, setOpen] = useState(null);
-  const [copied, setCopied] = useState(false);
 
   const fetchTx = useCallback(async () => {
     setIsLoading(true);
@@ -168,10 +170,8 @@ export default function FinanceTransactionsContent() {
   const chip = (on) => ({ border: `1px solid ${on ? tokens.accentSolid : tokens.cardBorder}`, borderRadius: 10, padding: '6px 12px', fontWeight: 700, fontSize: 12, background: on ? tokens.accentGradient : tokens.cardBg, color: on ? '#fff' : tokens.textPrimary, cursor: 'pointer' });
   const stat = { ...card, padding: 20, display: 'flex', flexDirection: 'column', gap: 2 };
   const tx = open;
+  const receiptExtras = useReceiptExtras(AuthApi, 'user', tx);
 
-  function copyRef(text) {
-    navigator.clipboard?.writeText(text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
-  }
 
   return (
     <div className="w-full px-16 md:px-24 xl:px-32 py-24">
@@ -255,27 +255,15 @@ export default function FinanceTransactionsContent() {
       {tx && (
         <div role="presentation" onClick={() => setOpen(null)} onKeyDown={(e) => e.key === 'Escape' && setOpen(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.25)', zIndex: 1300 }}>
           <aside aria-label="Transaction receipt" role="presentation" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 380, maxWidth: '100%', background: tokens.cardBg, borderLeft: `1px solid ${tokens.cardBorder}`, boxShadow: '-20px 0 40px rgba(20,16,8,.12)', padding: 22, overflow: 'auto' }}>
-            <button type="button" onClick={() => setOpen(null)} style={{ color: tokens.textMuted, fontWeight: 700, background: 'none', border: 0, cursor: 'pointer', marginBottom: 10 }}>✕ Close</button>
-            <div style={{ textAlign: 'center', padding: '10px 0 4px' }}>
-              <div style={{ width: 76, height: 76, borderRadius: '50%', margin: '0 auto 10px', display: 'grid', placeItems: 'center', fontSize: 30, background: isCredit(tx) ? tokens.successBg : tokens.dangerBg, color: isCredit(tx) ? tokens.success : tokens.danger }}>{isCredit(tx) ? '↓' : '↑'}</div>
-              <h1 style={{ fontSize: 24, margin: '0 0 2px', color: tokens.textPrimary }}>{isCredit(tx) ? '+' : '−'}{nairaFull(shownAmount(tx))}</h1>
-              <p style={{ margin: 0, color: tokens.textSecondary }}>{describeTx(tx).title}</p>
-            </div>
-            <div style={{ border: `1px dashed ${tokens.borderColor}`, borderRadius: 18, padding: '6px 16px', margin: '16px 0', background: tokens.pageBg }}>
-              {[
-                ['Status', STATUS_LABEL[(tx?.status ?? 'COMPLETED').toUpperCase()] ?? tx?.status],
-                ['Date', tx?.createdAt ? new Date(tx.createdAt).toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' }) : '—'],
-                ['Details', tx?.description ?? '—'],
-                ...feeRows(tx),
-                ['Reference', tx?.sourceReference ?? tx?.id ?? '—'],
-              ].map(([l, v], i, arr) => (
-                <div key={l} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '10px 0', borderBottom: i < arr.length - 1 ? `1px dashed ${tokens.borderColor}` : 0, fontSize: 14, color: tokens.textSecondary }}>
-                  <span>{l}</span>
-                  <b style={{ color: tokens.textPrimary, textAlign: 'right', wordBreak: 'break-all', fontSize: l === 'Reference' ? 12 : 14 }}>{v}</b>
-                </div>
-              ))}
-            </div>
-            <button type="button" onClick={() => copyRef(tx?.sourceReference ?? tx?.id ?? '')} style={{ ...chip(false), width: '100%', padding: 12, fontSize: 14 }}>{copied ? 'Reference copied ✓' : 'Copy reference'}</button>
+            <TransactionReceipt
+              tx={tx}
+              extras={receiptExtras}
+              tokens={tokens}
+              helpers={RECEIPT_HELPERS}
+              statusLabel={STATUS_LABEL}
+              bankLabelFor={(x) => x?.bankName ?? 'the bank'}
+              onClose={() => setOpen(null)}
+            />
           </aside>
         </div>
       )}
