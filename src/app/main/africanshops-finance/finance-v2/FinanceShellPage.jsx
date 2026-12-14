@@ -1,5 +1,6 @@
 import { styled } from '@mui/material/styles';
-import { useState, useEffect, useCallback, useMemo, memo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, memo } from 'react';
+import { toast } from 'react-toastify';
 import { Outlet, Navigate, useNavigate } from 'react-router-dom';
 import FusePageSimpleWithMargin from '@fuse/core/FusePageSimple/FusePageSimpleWithMargin';
 import useThemeMediaQuery from '@fuse/hooks/useThemeMediaQuery';
@@ -80,6 +81,17 @@ function FinanceShellInner() {
   // to tell it to refetch, so a successful mutation left the old balance on
   // screen until an unrelated navigation/remount happened to refire it.
   // Exposed via Outlet context so any child screen can call it post-success.
+  // reg-244: tell the person when money lands (the balance refreshes on its own every few seconds).
+  const lastAvailable = useRef(null);
+  useEffect(() => {
+    const now = Number(balance?.availableBalance);
+    if (!Number.isFinite(now)) return;
+    if (lastAvailable.current !== null && now > lastAvailable.current) {
+      toast.success(`Money received: ₦${((now - lastAvailable.current) / 100).toLocaleString('en-NG', { minimumFractionDigits: 2 })}`);
+    }
+    lastAvailable.current = now;
+  }, [balance]);
+
   const refetchFinanceData = useCallback(() => {
     refetchBalance();
     refetchTxHistory();
