@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Typography } from "@mui/material";
 import ClienttErrorPage from "src/app/main/zrootclient/components/ClienttErrorPage";
+import { stayHeadlinePrice } from "src/app/main/zrootclient/buz-bookings/bookingsSinglePage/shared-components/stayPrice";
 import BookingCard from "./BookingCard";
 import InfiniteList from "app/shared-components/infinite/InfiniteList";
 import ContentLoadingPlaceholder from "./ContentLoadingPlaceholder";
@@ -183,7 +184,8 @@ function DemoContent(props) {
               images={property?.listingImages || []}
               title={property?.title}
               address={property?.propertyAddress ?? property?.address}
-              price={property?.price}
+              price={stayHeadlinePrice(property).amount}
+              priceFrom={stayHeadlinePrice(property).from}
               roomCount={property?.roomCount}
               rating={Number(property?.rating) || 0}
               reviewCount={Number(property?.numReviews ?? property?.reviewCount) || 0}
