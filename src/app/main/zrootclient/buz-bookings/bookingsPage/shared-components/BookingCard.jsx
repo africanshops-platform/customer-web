@@ -16,6 +16,7 @@ function BookingCard({
   title,
   address,
   price,
+  priceFrom = false,
   roomCount,
   rating = 0,
   reviewCount = 0,
@@ -217,7 +218,7 @@ function BookingCard({
                   color: "#ea580c",
                 }}
               >
-                N{formatCurrency(price)}
+                {priceFrom ? "from " : ""}N{formatCurrency(price)}
               </Typography>
               <Typography
                 variant="body1"
