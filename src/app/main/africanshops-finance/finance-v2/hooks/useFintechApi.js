@@ -21,7 +21,8 @@ function unwrap(r) {
   return data;
 }
 
-function makeHook(fetcher) {
+// pollMs (reg-244): refetch quietly on a timer while the tab is visible, so money that lands shows without a reload.
+function makeHook(fetcher, { pollMs = 0 } = {}) {
   return function useHook(...args) {
     const [data, setData] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -70,6 +71,12 @@ function makeHook(fetcher) {
       };
     }, [fetch]);
 
+    useEffect(() => {
+      if (!pollMs) return undefined;
+      const id = setInterval(() => { if (document.visibilityState === 'visible') fetch(); }, pollMs);
+      return () => clearInterval(id);
+    }, [fetch]);
+
     return { data, isLoading, isFetching, error, refetch: fetch };
   };
 }
@@ -80,17 +87,19 @@ export const useMyAccount = makeHook(() =>
 
 export const useBalance = makeHook((currency = 'NGN') =>
   AuthApi().get(`/fintech-accounts/user/balance?currency=${currency}`).then(r => unwrap(r))
+,
+  { pollMs: 10000 }
 );
 
 export const useStatement = makeHook((params = {}) => {
   const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
   return AuthApi().get(`/fintech-accounts/user/statement${q ? `?${q}` : ''}`).then(r => unwrap(r));
-});
+}, { pollMs: 10000 });
 
 export const useTransactionHistory = makeHook((params = {}) => {
   const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
   return AuthApi().get(`/fintech-accounts/user/transaction/history${q ? `?${q}` : ''}`).then(r => unwrap(r));
-});
+}, { pollMs: 10000 });
 
 export const useSavingsBalance = makeHook((accountNumber) =>
   accountNumber
