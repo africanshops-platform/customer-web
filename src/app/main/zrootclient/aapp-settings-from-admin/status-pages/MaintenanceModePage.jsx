@@ -204,7 +204,7 @@ const MaintenanceModePage = ({ serviceName = "Service" }) => {
             }}
           >
             <Typography variant="caption" color="text.secondary">
-              For urgent inquiries, please contact: support@africanshops.com
+              For urgent inquiries, please contact: africanshops@africanshops.org
             </Typography>
           </Box>
         </StyledPaper>
