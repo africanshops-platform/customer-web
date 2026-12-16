@@ -389,3 +389,7 @@ export const getUserAppSettingApi = () => Api().get(`/application-settings/publi
 
 /** Public single-shop shipping estimate (server prices it: route table + distance) — used on the product page. */
 export const getProductShippingEstimateApi = (body) => Api().post('/buzshipping/calculate', body);
+
+/** reg-250: the open viewing times of a published estate or listing. targetType is 'estate' or 'property'. */
+export const getOpenViewingTimesApi = (targetType, id) =>
+	Api().get(`/real-estate/viewing-calendars/${targetType}/${encodeURIComponent(id)}/open?days=62`);
