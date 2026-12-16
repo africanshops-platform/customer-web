@@ -204,7 +204,7 @@ const DisabledServicePage = ({ serviceName = "Service" }) => {
             }}
           >
             <Typography variant="caption" color="text.secondary">
-              Questions? Reach out to us at support@africanshops.com
+              Questions? Reach out to us at africanshops@africanshops.org
             </Typography>
           </Box>
         </StyledPaper>

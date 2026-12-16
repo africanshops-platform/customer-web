@@ -266,7 +266,7 @@ function FoodOrderFailed({ userName }) {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="mt-6 p-3 rounded-lg bg-gray-50">
               <p className="text-sm text-gray-600">
                 Need help?{" "}
-                <a href="mailto:support@africanshops.com" className="font-semibold hover:underline" style={{ color: "#ea580c" }}>
+                <a href="mailto:africanshops@africanshops.org" className="font-semibold hover:underline" style={{ color: "#ea580c" }}>
                   Contact our support team
                 </a>
               </p>
