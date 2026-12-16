@@ -486,6 +486,17 @@ function ContactUs() {
                     <div className="flex flex-wrap justify-center gap-3">
                       <Chip
                         icon={<PhoneIcon />}
+                        label="+234-803-5868-983"
+                        sx={{
+                          backgroundColor: "#fef3c7",
+                          color: "#92400e",
+                          fontWeight: "bold",
+                          fontSize: "0.875rem",
+                          padding: "8px 4px",
+                        }}
+                      />
+                      <Chip
+                        icon={<PhoneIcon />}
                         label="+234-708-7200-297"
                         sx={{
                           backgroundColor: "#fef3c7",
