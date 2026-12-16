@@ -286,7 +286,7 @@ function ReviewReservationPaymentSucces() {
                   <p className="text-sm text-gray-600">
                     Need help?{" "}
                     <a
-                      href="mailto:support@africanshops.com"
+                      href="mailto:africanshops@africanshops.org"
                       className="font-semibold hover:underline"
                       style={{ color: "#ea580c" }}
                     >

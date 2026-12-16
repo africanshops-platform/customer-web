@@ -152,7 +152,7 @@ const DevelopmentModePage = ({ serviceName = "Service" }) => {
             }}
           >
             <Typography variant="caption" color="text.secondary">
-              Need help? Contact our support team at support@africanshops.com
+              Need help? Contact our support team at africanshops@africanshops.org
             </Typography>
           </Box>
         </StyledPaper>
