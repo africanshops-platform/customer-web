@@ -283,7 +283,7 @@ const ComingSoonPage = ({ serviceName = "Service" }) => {
             }}
           >
             <Typography variant="caption" color="text.secondary">
-              Stay connected: support@africanshops.com
+              Stay connected: africanshops@africanshops.org
             </Typography>
           </Box>
         </StyledPaper>

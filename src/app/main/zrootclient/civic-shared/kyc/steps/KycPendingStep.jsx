@@ -240,7 +240,7 @@ export default function KycPendingStep({
             <Divider sx={{ my: 2.5 }} />
 
             <Typography variant="caption" color="text.secondary" className="text-center" sx={{ display: 'block' }}>
-              If review exceeds 3 business days, contact support@africanshops.org
+              If review exceeds 3 business days, contact africanshops@africanshops.org
             </Typography>
           </>
         )}
