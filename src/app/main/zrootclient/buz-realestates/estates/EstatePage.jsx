@@ -1,11 +1,12 @@
 import EmptyState from 'app/shared-components/empty/EmptyState';
-import FollowEstate from './FollowEstate';
-import SaveHeart from './SaveHeart';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Slider } from '@mui/material';
 import { useGetEstate } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
 import { PageSkeleton } from 'src/app/shared-components/loading';
+import SaveHeart from './SaveHeart';
+import EstateViewingPanel from './viewing/EstateViewingPanel';
+import FollowEstate from './FollowEstate';
 import EstatesShell from './EstatesShell';
 import EstatesMap from './EstatesMap';
 import InterestPanel from './InterestPanel';
@@ -152,8 +153,9 @@ export default function EstatePage() {
 						{estate.locationLabel}
 						{estate.deliveryDate ? ` · delivery ${new Date(estate.deliveryDate).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}` : ''}
 					</div>
-					<div className="mt-12">
+					<div className="flex flex-wrap items-center gap-8 mt-12">
 						<FollowEstate estateId={estate.id} />
+						<EstateViewingPanel estate={estate} />
 					</div>
 					<div className="flex flex-wrap gap-8 mt-16">
 						<Tile value={estate.availableCount} caption="available" />
