@@ -8,12 +8,15 @@ import {
 	useViewingAvailability
 } from 'app/configs/data/server-calls/auth/userapp/a_estates/useInspectionScheduleRepo';
 import PageSkeleton from 'app/shared-components/loading/PageSkeleton';
+import { useOpenViewingTimes } from 'app/configs/data/server-calls/auth/userapp/a_estates/useViewingRepo';
 import EstatesShell from '../EstatesShell';
 import EstatesMap from '../EstatesMap';
 import { ActionButton, fieldStyle } from '../home/SidePanel';
 import { SLOTS, dayOf, nextDays, pretty } from '../home/ViewingPanel';
 import ClienttErrorPage from '../../../components/ClienttErrorPage';
 import JourneyNav from './JourneyNav';
+import EstateViewings from '../viewing/EstateViewings';
+import OpenTimePicker from '../viewing/OpenTimePicker';
 import StepPills from './StepPills';
 
 const STEPS = ['Requested', 'Confirmed', 'Visit', 'Decide'];
@@ -44,7 +47,21 @@ function RescheduleForm({ viewing, onDone }) {
 	const [day, setDay] = useState('');
 	const [slot, setSlot] = useState('');
 	const taken = useViewingAvailability(viewing.propertyId, day).data?.data?.taken || [];
+	// when the company set viewing hours for this home, only those times can be asked for
+	const calendar = useOpenViewingTimes('property', viewing.propertyId).data?.data;
+	const [pick, setPick] = useState(null);
 	const free = SLOTS.filter((s) => !taken.includes(s.value) && (day !== days[0].iso || s.hour > new Date().getHours()));
+
+	if (calendar?.hasCalendar) {
+		return (
+			<div className="mt-12" data-testid="reschedule-form">
+				<OpenTimePicker days={calendar.days} value={pick} onChange={setPick} />
+				<ActionButton pending={reschedule.isLoading} disabled={!pick} onClick={() => reschedule.mutate({ scheduleId: viewing.id, formData: { newDate: pick.date, newTimeSlot: pick.label } }, { onSuccess: onDone })}>
+					Ask for this time
+				</ActionButton>
+			</div>
+		);
+	}
 
 	return (
 		<div className="mt-12" data-testid="reschedule-form">
@@ -137,6 +154,7 @@ export default function MyViewings() {
 			<div data-testid="my-viewings">
 				<div className="text-24 font-extrabold">My viewings</div>
 				<div className="text-14 mb-12" style={{ color: '#64748b' }}>Every viewing with its next step. The exact location opens once the company confirms.</div>
+				<EstateViewings />
 				{next && (
 					<div style={{ ...card, background: 'linear-gradient(135deg,#eff6ff,#dbeafe)', borderColor: '#93c5fd' }} data-testid="next-up">
 						<div className="text-13 font-bold" style={{ color: '#1d4ed8' }}>Next up</div>
