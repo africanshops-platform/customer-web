@@ -12,6 +12,7 @@ import SellerPanel from './SellerPanel';
 import EstatesShell from '../EstatesShell';
 import EstatesMap from '../EstatesMap';
 import PricePanel from './PricePanel';
+import { homeFacts } from '../homeFacts';
 
 const JOURNEY = {
 	negotiable: ['Viewing', 'Offer', 'Accepted', 'Documents', 'Payment', 'Yours'],
@@ -114,12 +115,13 @@ function HomeContent() {
 				</div>
 			</div>
 
-			<div id="facts" className="grid gap-12 mt-16" style={{ gridTemplateColumns: 'repeat(4, minmax(0,1fr))' }}>
-				<Fact value={listing.roomCount} caption="bedrooms" />
-				<Fact value={listing.bathroomCount} caption="bathrooms" />
-				<Fact value={listing.sittingroomCount} caption="sitting rooms" />
-				<Fact value={listing.sqmArea} caption="m²" />
-			</div>
+			{homeFacts(listing).length > 0 && (
+				<div id="facts" className="grid gap-12 mt-16" style={{ gridTemplateColumns: `repeat(${Math.min(4, homeFacts(listing).length)}, minmax(0,1fr))` }}>
+					{homeFacts(listing).map((f) => (
+						<Fact key={f.key} value={f.value} caption={f.caption} />
+					))}
+				</div>
+			)}
 
 			<div id="about" className="mt-24">
 				<div className="text-20 font-extrabold mb-8">About this home</div>

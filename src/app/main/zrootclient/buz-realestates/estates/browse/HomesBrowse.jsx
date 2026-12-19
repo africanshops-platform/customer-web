@@ -21,6 +21,7 @@ import EstatesShell from '../EstatesShell';
 import EstatesMap, { homeMapItem } from '../EstatesMap';
 import SaveHeart from '../SaveHeart';
 import { naira, companySlug } from '../estateLabels';
+import { factsLine } from '../homeFacts';
 
 const DAY = 24 * 3600 * 1000;
 const area = (l) => [l.propertyLgaName, l.propertyStateName].filter(Boolean).join(', ');
@@ -58,7 +59,7 @@ export function HomeCard({ home, n, onHover }) {
 				</div>
 				<div className="text-13 mt-2" style={{ color: '#64748b' }}>📍 {area(home) || 'Area on the map'}</div>
 				<div className="text-13 mt-8 pt-8" style={{ color: '#475569', borderTop: '1px solid #f1f5f9' }}>
-					🛏 {home.roomCount} · 🛁 {home.bathroomCount}{home.sqmArea ? ` · 📏 ${home.sqmArea} m²` : ''}
+					{factsLine(home) || 'Plot or land'}
 				</div>
 			</div>
 		</Link>
