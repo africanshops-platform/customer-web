@@ -291,8 +291,8 @@ function Progress({ purchase, account }) {
 				{proofs.map((p) => (
 					<div key={p.proofId || p.transactionRef + p.uploadedAt} className="text-14 py-4">
 						{naira(p.paymentAmount)} sent {String(p.paymentDate).slice(0, 10)} · ref {p.transactionRef} ·{' '}
-						<span className="font-bold" style={{ color: proofState(p).tone }} data-testid="proof-state">
-							{proofState(p).label}
+						<span className="font-bold" style={{ color: proofState(p, confirmed).tone }} data-testid="proof-state">
+							{proofState(p, confirmed).label}
 						</span>
 					</div>
 				))}

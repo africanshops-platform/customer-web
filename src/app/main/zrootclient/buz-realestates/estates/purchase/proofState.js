@@ -8,6 +8,11 @@ const STATES = {
 	REJECTED: { label: 'Not accepted: please contact us', tone: '#b91c1c' }
 };
 
-export function proofState(proof) {
-	return STATES[proof?.status] || STATES.PENDING;
+/**
+ * `purchaseConfirmed` covers payments sent before states existed (or while the old server is still live): with no state of their own they
+ * follow the purchase, which staff move past "waiting for payment verification" only once they confirm the money.
+ */
+export function proofState(proof, purchaseConfirmed = false) {
+	if (!proof?.status) return purchaseConfirmed ? STATES.CONFIRMED : STATES.PENDING;
+	return STATES[proof.status] || STATES.PENDING;
 }
