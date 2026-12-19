@@ -12,6 +12,7 @@ import EstatesMap from './EstatesMap';
 import InterestPanel from './InterestPanel';
 import { STAGE_LABEL, availability, naira } from './estateLabels';
 import { estatePoint } from './geo';
+import { factsLine } from './homeFacts';
 
 const SECTIONS = [
 	{ key: 'homes', label: 'Homes and plots' },
@@ -67,7 +68,8 @@ export default function EstatePage() {
 	}
 	const photos = Array.isArray(estate.images) ? estate.images : [];
 	const cover = photos[0]?.url;
-	const from = (estate.unitTypes || []).map((u) => Number(u.priceFrom)).filter(Boolean);
+	// RE-0 D3: the header must agree with the homes listed below, which carry the all-in price; the unit types' base price is only a fallback.
+	const from = prices.length ? [bounds[0]] : (estate.unitTypes || []).map((u) => Number(u.priceFrom)).filter(Boolean);
 	const entrance = estatePoint(estate);
 	const countOf = (id) => listings.filter((h) => h.unitTypeId === id).length;
 
@@ -224,7 +226,7 @@ export default function EstatePage() {
 										</div>
 									)}
 									<div className="text-13 mt-8" style={{ color: '#475569' }}>
-										{[h.roomCount != null && `🛏 ${h.roomCount}`, h.sqmArea && `📐 ${h.sqmArea} m²`].filter(Boolean).join('   ')}
+										{factsLine(h)}
 									</div>
 								</div>
 								<div className="flex flex-col items-end justify-between" style={{ minWidth: 150 }}>
