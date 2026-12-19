@@ -24,38 +24,6 @@ export const submitPaymentProofApi = async (formData) => {
 };
 
 /**
- * Submit Property Documents
- */
-export const submitPropertyDocumentsApi = async (offerId, formData) => {
-	const data = new FormData();
-
-	if (formData.identityDocument) {
-		data.append('identityDocument', formData.identityDocument);
-	}
-
-	if (formData.proofOfAddress) {
-		data.append('proofOfAddress', formData.proofOfAddress);
-	}
-
-	if (formData.bankStatement) {
-		data.append('bankStatement', formData.bankStatement);
-	}
-
-	// Add additional documents
-	if (formData.additionalDocs && formData.additionalDocs.length > 0) {
-		formData.additionalDocs.forEach((doc, index) => {
-			data.append('additionalDocs', doc);
-		});
-	}
-
-	return AuthApi().post(`/real-estate/acquisitions/${offerId}/documents`, data, {
-		headers: {
-			'Content-Type': 'multipart/form-data'
-		}
-	});
-};
-
-/**
  * Price, legal fee and total for the caller's accepted offer. Worked out on the server.
  */
 export const getAcquisitionQuoteApi = async (offerId) => {
@@ -113,40 +81,6 @@ export function useSubmitPaymentProof() {
 				toast.error(errorData.message);
 			} else {
 				toast.error(error?.message || 'Failed to submit payment proof');
-			}
-		}
-	});
-}
-
-/**
- * ############################################################
- * @param {Submit Property Documents} Mutation Hook
- * @returns
- * ############################################################
- */
-export function useSubmitPropertyDocuments() {
-	const queryClient = useQueryClient();
-
-	return useMutation(({ offerId, formData }) => submitPropertyDocumentsApi(offerId, formData), {
-		onSuccess: (response) => {
-			// Invalidate acquisition status
-			queryClient.invalidateQueries('__acquisitionStatus');
-
-			toast.success(response?.data?.message || 'Documents submitted successfully!');
-		},
-		onError: (error) => {
-			console.error('Submit Property Documents Error:', error);
-
-			const errorData = error?.response?.data;
-
-			if (errorData?.message && Array.isArray(errorData.message)) {
-				errorData.message.forEach((msg) => {
-					toast.error(msg);
-				});
-			} else if (errorData?.message && typeof errorData.message === 'string') {
-				toast.error(errorData.message);
-			} else {
-				toast.error(error?.message || 'Failed to submit documents');
 			}
 		}
 	});
