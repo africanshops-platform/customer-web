@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { selectUser } from 'src/app/auth/user/store/userSlice';
 import Resizer from 'app/utils/Resizer';
+import { proofState } from './proofState';
 import { useAcquisitionQuote, useMyPurchase, useSendPayment, useSubmitPaymentProof } from 'app/configs/data/server-calls/auth/userapp/a_estates/usePropertyAcquisitionRepo';
 import PageSkeleton from 'app/shared-components/loading/PageSkeleton';
 import EstatesShell from '../EstatesShell';
@@ -253,7 +254,8 @@ function PlanCard({ purchase, account }) {
 					<div className="font-bold text-14">Next payment {naira(due)} · due {prettyDate(next.dueDate)}</div>
 					{account && (
 						<div className="text-12" style={{ color: '#64748b' }}>
-							Transfer to {account.accountName}, {account.bankName} {account.accountNumber}, using your reference.
+							Transfer to {account.accountName}, {account.bankName} {account.accountNumber}
+							{purchase.paymentReference ? <>, with the reference <strong data-testid="plan-reference">{purchase.paymentReference}</strong></> : ', using your reference'}.
 						</div>
 					)}
 					<input aria-label="Next payment date" type="date" max={today()} value={sent.date} onChange={(e) => setSent({ ...sent, date: e.target.value })} style={fieldStyle} />
@@ -287,8 +289,11 @@ function Progress({ purchase, account }) {
 			<div style={card} data-testid="purchase-progress">
 				<div className="font-extrabold text-16">🧾 Your transfer</div>
 				{proofs.map((p) => (
-					<div key={p.transactionRef + p.uploadedAt} className="text-14 py-4">
-						{naira(p.paymentAmount)} sent {String(p.paymentDate).slice(0, 10)} · ref {p.transactionRef}
+					<div key={p.proofId || p.transactionRef + p.uploadedAt} className="text-14 py-4">
+						{naira(p.paymentAmount)} sent {String(p.paymentDate).slice(0, 10)} · ref {p.transactionRef} ·{' '}
+						<span className="font-bold" style={{ color: proofState(p, confirmed).tone }} data-testid="proof-state">
+							{proofState(p, confirmed).label}
+						</span>
 					</div>
 				))}
 				<div className="text-13 mt-4" style={{ color: '#64748b' }}>

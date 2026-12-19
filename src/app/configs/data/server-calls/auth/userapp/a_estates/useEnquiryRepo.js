@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { toast } from 'app/shared-components/toast';
 import { getMyConversationsApi, getMyEnquiryApi, sendEnquiryApi } from 'app/configs/data/client/RepositoryAuthClient';
 
 /** launch-75: every conversation the buyer has (the Messages screen), newest first. Refreshes so a company's reply shows up. */
@@ -16,9 +17,12 @@ export function useMyEnquiry(propertyId, enabled, open) {
 /** launch-75: write to the company that listed the home. */
 export function useSendEnquiry(propertyId) {
 	const qc = useQueryClient();
-	return useMutation((data) => sendEnquiryApi({ propertyId, ...data }), { onSuccess: () => {
+	return useMutation((data) => sendEnquiryApi({ propertyId, ...data }), {
+		onSuccess: () => {
 			qc.invalidateQueries(key(propertyId));
 			qc.invalidateQueries(['__home_conversations']);
-		}
+		},
+		// A message that did not go must say so: the text stays in the box and the buyer can try again
+		onError: (e) => toast.error(e, 'Your message did not send. Please try again.')
 	});
 }
