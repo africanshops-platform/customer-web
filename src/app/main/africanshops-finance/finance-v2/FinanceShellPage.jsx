@@ -1,6 +1,6 @@
 import { styled } from '@mui/material/styles';
 import { useState, useEffect, useCallback, useMemo, useRef, memo } from 'react';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { Outlet, Navigate, useNavigate } from 'react-router-dom';
 import FusePageSimpleWithMargin from '@fuse/core/FusePageSimple/FusePageSimpleWithMargin';
 import useThemeMediaQuery from '@fuse/hooks/useThemeMediaQuery';
