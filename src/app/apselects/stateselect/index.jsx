@@ -1,12 +1,12 @@
 import React from "react";
 import Select from "react-select";
 
-const StateSelect = ({ value, onChange, states }) => {
+const StateSelect = ({ value, onChange, states, label = "*State Origin", placeholder = "What state are you in?" }) => {
   return (
     <div>
-      <label style={{ fontSize: "12px", fontWeight: "800" }}>*State Origin</label>
+      <label style={{ fontSize: "12px", fontWeight: "800" }}>{label}</label>
       <Select
-        placeholder="What state are you in?"
+        placeholder={placeholder}
         isClearable
         options={states}
         value={value}

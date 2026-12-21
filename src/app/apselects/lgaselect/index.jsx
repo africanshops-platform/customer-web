@@ -4,12 +4,12 @@ import Select from "react-select";
 import useCountries from "../../hooks/useCountries";
 import useSellerCountries from "app/configs/data/server-calls/countries/useCountries";
 
-const LgaSelect = ({ value, onChange, blgas }) => {
+const LgaSelect = ({ value, onChange, blgas, label = "* LGA/County Origin", placeholder = "What LGA/County are you in?" }) => {
   return (
     <div>
-      <label style={{ fontSize: "12px", fontWeight: "800" }}>* LGA/County Origin</label>
+      <label style={{ fontSize: "12px", fontWeight: "800" }}>{label}</label>
       <Select
-        placeholder="What LGA/County are you in?"
+        placeholder={placeholder}
         isClearable
         options={blgas}
         value={value}

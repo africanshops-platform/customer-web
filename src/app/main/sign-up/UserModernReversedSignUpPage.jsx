@@ -448,15 +448,17 @@ function UserModernReversedSignUpPage() {
     bodyContent = (
       <div className="flex flex-col gap-8">
         <Typography className="text-lg font-semibold text-gray-900 mb-4">
-          Location : Where are you located?
+          Your nearest pick-up market
           <span className="block mt-2 text-xs text-gray-600">
-            Note: This location will be used as your closest pick-up location
+            We use this to show you the markets and pick-up points closest to you.
           </span>
         </Typography>
-        <CountrySelect value={location} onChange={(value) => setCustomValue("location", value)} />
+        <CountrySelect label="*Country" placeholder="Select your country" value={location} onChange={(value) => setCustomValue("location", value)} />
 
         {location?.id && (
           <StateSelect
+            label="*State"
+            placeholder="Select your state"
             states={stateData}
             value={businezState}
             onChange={(value) => setCustomValue("businezState", value)}
@@ -465,6 +467,8 @@ function UserModernReversedSignUpPage() {
 
         {businezState?.id && (
           <LgaSelect
+            label="*LGA / County"
+            placeholder="Select your LGA or county"
             blgas={blgas}
             value={businezLga}
             onChange={(value) => setCustomValue("businezLga", value)}
@@ -473,6 +477,8 @@ function UserModernReversedSignUpPage() {
 
         {businezState?.id && businezLga?.id && (
           <MarketSelect
+            label="*Nearest market (pick-up point)"
+            placeholder="Select the market closest to you"
             markets={markets}
             value={market}
             onChange={(value) => setCustomValue("market", value)}
