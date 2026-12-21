@@ -3,15 +3,15 @@ import Select from "react-select";
 import useCountries from "../../hooks/useCountries";
 import useSellerCountries from "app/configs/data/server-calls/countries/useCountries";
 
-const CountrySelect = ({ value, onChange }) => {
+const CountrySelect = ({ value, onChange, label = "*Country Origin", placeholder = "Where on the globe are you?" }) => {
   // const { getAll } = useCountries();
   const { data: countries } = useSellerCountries();
   console.log("countries", countries);
   return (
     <div>
-      <label style={{ fontSize: "12px", fontWeight: "800" }}>*Country Origin</label>
+      <label style={{ fontSize: "12px", fontWeight: "800" }}>{label}</label>
       <Select
-        placeholder="Where on the globe are you?"
+        placeholder={placeholder}
         isClearable
         options={countries?.data?.countries}
         value={value}
