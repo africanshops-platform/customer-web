@@ -7,6 +7,8 @@ export const availability = (e) =>
 	e.totalUnits > 0 ? `${e.availableCount} of ${e.totalUnits} available` : `${e.availableCount} available`;
 
 export const cheapest = (e) => {
+	// fromPrice is the cheapest open home at its all-in price (what the estate page shows); the unit types' priceFrom is only the base price.
+	if (Number(e.fromPrice) > 0) return Number(e.fromPrice);
 	const prices = (e.unitTypes || []).map((u) => Number(u.priceFrom)).filter((p) => p > 0);
 	return prices.length ? Math.min(...prices) : null;
 };
