@@ -7,7 +7,7 @@ import Select from "@mui/material/Select";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { motion } from "framer-motion";
-import { useEffect, useState, Suspense, lazy } from "react";
+import { useEffect, useRef, useState, Suspense, lazy } from "react";
 import {
   Button,
   Backdrop,
@@ -42,6 +42,8 @@ import {
   getStateByCountryId,
 } from "app/configs/data/client/clientToApiRoutes";
 import MyAddresses from "../../buz-bookings/user-reservations/MyAddresses";
+import { originToDeliveryLocation } from "./checkoutOrigin";
+import { useGetAuthUserDetails } from "app/configs/data/server-calls/useUsers/useUsersQuery";
 import AddressFields from "../../shared/AddressFields";
 import { addressLineProblem } from "../../shared/address";
 import TermsAndConditionsPreview from "./components/TermsAndConditionsPreview";
@@ -275,6 +277,20 @@ function CartReview() {
       setValue("orderMarketPickupDestination", market, opts);
     }
   };
+
+  // reg-353: start the delivery place on where the buyer signed up from (a Ghana buyer lands on Ghana), once,
+  // and only while nothing has been chosen: a picked address or "nearest pickup point" is never overwritten.
+  // The full profile (with the origin ids) is its own query; the signed-in user in the store does not carry them.
+  const { data: profileData } = useGetAuthUserDetails();
+  const profile = profileData?.data?.user;
+  const originApplied = useRef(false);
+  useEffect(() => {
+    if (originApplied.current || !profile?.countryorigin) return;
+    originApplied.current = true;
+    if (getValues()?.orderCountryDestination) return;
+    const start = originToDeliveryLocation(profile);
+    if (start) applyDeliveryLocation(start);
+  }, [profile?.countryorigin]);
 
   // Handle address selection from MyAddresses modal
   const handleSelectAddress = async (selectedAddress) => {

@@ -5,6 +5,7 @@ import { formatCurrency } from 'src/app/main/vendors-shop/PosUtils';
 import { useGetAuthUserOrderItems } from 'app/configs/data/server-calls/auth/userapp/a_marketplace/useProductsRepo';
 import { useCancleOrderItem, useRequestRefundOnOrderItem } from 'app/configs/data/server-calls/auth/userapp/a_marketplace/useProductsRepo';
 import OrderRouteMap from './OrderRouteMap';
+import OrderBorderTracking from './OrderBorderTracking';
 import RaiseDisputeDialog from 'src/app/main/zrootclient/buz-disputes/RaiseDisputeDialog';
 import { paymentSummary } from 'src/app/main/zrootclient/shared/paymentSummary';
 import { DeliveryCodePanel } from '../../components/DeliveryCodeCard';
@@ -112,6 +113,9 @@ function MarketplaceOrderDetailWithSidebarsContentScrollPage() {
 
       {/* Delivery code: shown once at checkout; here the customer can only ask for a NEW one */}
       <DeliveryCodePanel order={userOrder} orderId={orderId} />
+
+      {/* reg-350: where a cross-border order is, post by post (nothing for a domestic order) */}
+      <OrderBorderTracking order={userOrder} />
 
       {items.map((orderItem) => (
         <Panel key={orderItem.id}>

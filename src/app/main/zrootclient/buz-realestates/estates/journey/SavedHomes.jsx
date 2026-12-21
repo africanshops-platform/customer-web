@@ -11,6 +11,7 @@ import { naira } from '../estateLabels';
 import { ActionButton, fieldStyle } from '../home/SidePanel';
 import ClienttErrorPage from '../../../components/ClienttErrorPage';
 import JourneyNav from './JourneyNav';
+import { factsLine } from '../homeFacts';
 
 const card = { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: 16, marginBottom: 12 };
 const ghost = { border: '1px solid #cbd5e1', color: '#0f2a4a' };
@@ -45,7 +46,7 @@ function SavedCard({ fav, n, picked, onPick }) {
 						{naira(home.price)} {home.priceWas > home.price && <span className="text-14 font-semibold" style={{ color: '#94a3b8', textDecoration: 'line-through' }}>{naira(home.priceWas)}</span>}
 					</div>
 					<div className="text-13" style={{ color: '#64748b' }}>
-						🛏 {home.roomCount} · 🛁 {home.bathroomCount}{home.sqmArea ? ` · 📏 ${home.sqmArea} m²` : ''} · {home.propertyUseCase === 'RENT' ? 'For rent' : 'For sale'}
+						{factsLine(home) ? `${factsLine(home)} · ` : ''}{home.propertyUseCase === 'RENT' ? 'For rent' : 'For sale'}
 					</div>
 				</div>
 				<SaveHeart propertyId={home.id} />

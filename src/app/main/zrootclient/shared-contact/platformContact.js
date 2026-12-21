@@ -4,7 +4,7 @@
  * Buyers never see a shop's or venue's own phone number: showing it lets a trade move off the platform. "Call Seller"
  * dials the AfricanShops order line, and a warning sits beside it. One constant per app instead of copies per page.
  */
-export const PLATFORM_ORDER_PHONE = "07087200297";
+export const PLATFORM_ORDER_PHONE = "08035868983";
 
 /** `tel:` href for the platform order line. */
 export const PLATFORM_ORDER_TEL = `tel:${PLATFORM_ORDER_PHONE}`;

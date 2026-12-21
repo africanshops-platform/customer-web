@@ -1,16 +1,18 @@
 import EmptyState from 'app/shared-components/empty/EmptyState';
-import FollowEstate from './FollowEstate';
-import SaveHeart from './SaveHeart';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Slider } from '@mui/material';
 import { useGetEstate } from 'app/configs/data/server-calls/auth/userapp/a_estates/useEstatesRepo';
 import { PageSkeleton } from 'src/app/shared-components/loading';
+import SaveHeart from './SaveHeart';
+import EstateViewingPanel from './viewing/EstateViewingPanel';
+import FollowEstate from './FollowEstate';
 import EstatesShell from './EstatesShell';
 import EstatesMap from './EstatesMap';
 import InterestPanel from './InterestPanel';
 import { STAGE_LABEL, availability, naira } from './estateLabels';
 import { estatePoint } from './geo';
+import { factsLine } from './homeFacts';
 
 const SECTIONS = [
 	{ key: 'homes', label: 'Homes and plots' },
@@ -66,7 +68,8 @@ export default function EstatePage() {
 	}
 	const photos = Array.isArray(estate.images) ? estate.images : [];
 	const cover = photos[0]?.url;
-	const from = (estate.unitTypes || []).map((u) => Number(u.priceFrom)).filter(Boolean);
+	// RE-0 D3: the header must agree with the homes listed below, which carry the all-in price; the unit types' base price is only a fallback.
+	const from = prices.length ? [bounds[0]] : (estate.unitTypes || []).map((u) => Number(u.priceFrom)).filter(Boolean);
 	const entrance = estatePoint(estate);
 	const countOf = (id) => listings.filter((h) => h.unitTypeId === id).length;
 
@@ -152,8 +155,9 @@ export default function EstatePage() {
 						{estate.locationLabel}
 						{estate.deliveryDate ? ` · delivery ${new Date(estate.deliveryDate).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}` : ''}
 					</div>
-					<div className="mt-12">
+					<div className="flex flex-wrap items-center gap-8 mt-12">
 						<FollowEstate estateId={estate.id} />
+						<EstateViewingPanel estate={estate} />
 					</div>
 					<div className="flex flex-wrap gap-8 mt-16">
 						<Tile value={estate.availableCount} caption="available" />
@@ -222,7 +226,7 @@ export default function EstatePage() {
 										</div>
 									)}
 									<div className="text-13 mt-8" style={{ color: '#475569' }}>
-										{[h.roomCount != null && `🛏 ${h.roomCount}`, h.sqmArea && `📐 ${h.sqmArea} m²`].filter(Boolean).join('   ')}
+										{factsLine(h)}
 									</div>
 								</div>
 								<div className="flex flex-col items-end justify-between" style={{ minWidth: 150 }}>

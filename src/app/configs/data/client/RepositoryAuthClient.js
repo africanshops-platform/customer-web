@@ -903,3 +903,8 @@ export const getMyConversationsApi = () => AuthApi().get('/real-estate/enquiries
 export const getPlansApi = (propertyId) => AuthApi().get('/real-estate/acquisitions/plans', { params: { propertyId } });
 export const getMyEnquiryApi = (propertyId) => AuthApi().get(`/real-estate/enquiries/property/${propertyId}`);
 export const sendEnquiryApi = ({ propertyId, ...body }) => AuthApi().post(`/real-estate/enquiries/property/${propertyId}`, body);
+
+/** reg-250: the signed-in buyer's estate viewings. */
+export const bookEstateViewingApi = (data) => AuthApi().post('/real-estate/viewings', data);
+export const getMyEstateViewingsApi = () => AuthApi().get('/real-estate/viewings/mine');
+export const cancelEstateViewingApi = (id) => AuthApi().put(`/real-estate/viewings/${id}/cancel`);

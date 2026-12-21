@@ -23,7 +23,7 @@ You will be asked to confirm with your password or your account email. Closing a
 
 ## If you cannot sign in
 
-Email **hello@scanafrique.com** from the email address that is on your account, with the subject "Delete my account". We will check that the request really comes from you, and complete the deletion within 30 days of verifying your identity.
+Email **africanshops@africanshops.org** from the email address that is on your account, with the subject "Delete my account". We will check that the request really comes from you, and complete the deletion within 30 days of verifying your identity.
 
 ## What is deleted
 
@@ -49,6 +49,6 @@ Nigerian law requires us to keep these, so we cannot remove them on request. We 
 
 ## Other requests about your data
 
-You can also ask us to give you a copy of your data, correct it, or stop using it for marketing, at any time. Write to **hello@scanafrique.com**. You can read how we handle your data in our [Privacy Policy](/privacy), and you may complain to the Nigeria Data Protection Commission (NDPC).
+You can also ask us to give you a copy of your data, correct it, or stop using it for marketing, at any time. Write to **africanshops@africanshops.org**. You can read how we handle your data in our [Privacy Policy](/privacy), and you may complain to the Nigeria Data Protection Commission (NDPC).
 `
 };
