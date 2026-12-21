@@ -3,14 +3,14 @@ import Select from "react-select";
 // import useCountries from '../../hooks/useCountries'
 // import useSellerCountries from 'app/configs/data/server-calls/countries/useCountries'
 
-const MarketSelect = ({ value, onChange, markets }) => {
+const MarketSelect = ({ value, onChange, markets, label = "*Shop/Business market Origin", placeholder = "What market are you in?" }) => {
   // const { getAll } = useCountries()
 
   return (
     <div>
-      <label style={{ fontSize: "12px", fontWeight: "800" }}>*Shop/Business market Origin</label>
+      <label style={{ fontSize: "12px", fontWeight: "800" }}>{label}</label>
       <Select
-        placeholder="What market are you in?"
+        placeholder={placeholder}
         isClearable
         options={markets}
         value={value}
