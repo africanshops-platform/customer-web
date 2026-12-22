@@ -106,6 +106,8 @@ export function queryFor(section, s) {
 		if (s.state) query.productState = s.state;
 		if (s.lga) query.productLga = s.lga;
 		if (s.market) query.market = s.market;
+		// reg-358: while the cart holds items, goods come from its area
+		Object.assign(query, s.browse);
 	}
 	return query;
 }

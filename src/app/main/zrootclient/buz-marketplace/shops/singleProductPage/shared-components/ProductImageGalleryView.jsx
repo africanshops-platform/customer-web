@@ -1,4 +1,6 @@
 import { useState } from "react";
+import useBrowseArea from "../../browse/useBrowseArea";
+import { isOutsideCart } from "../../browse/browseArea";
 import {
   Dialog,
   DialogContent,
@@ -32,6 +34,8 @@ import { formatCurrency } from "src/app/main/vendors-shop/PosUtils";
  */
 function ProductImageGalleryView({ open, onClose, images = [], productData = {} }) {
   
+  const browse = useBrowseArea();
+  const outsideCart = isOutsideCart(browse.area, productData);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const isTablet = useMediaQuery(theme.breakpoints.down("lg"));
@@ -414,6 +418,7 @@ function ProductImageGalleryView({ open, onClose, images = [], productData = {} 
               )}
 
               {/* Quick Action Button */}
+              {!outsideCart && (
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                 <Button
                   variant="contained"
@@ -435,6 +440,7 @@ function ProductImageGalleryView({ open, onClose, images = [], productData = {} 
                   Add to Cart
                 </Button>
               </motion.div>
+              )}
             </motion.div>
 
           </div>

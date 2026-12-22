@@ -67,7 +67,7 @@ const toPoint = (lat, lng) => {
  * Shows the region the customer is shopping in: the cart's state when there is a cart, otherwise the
  * customer's own market (from their profile), then their state, then a Nigeria-wide view.
  */
-function MarketplaceMap({ cartData }) {
+function MarketplaceMap({ cartData, regionName }) {
   const user = useAppSelector(selectUser);
   const { data: profile } = useQuery(["__authUserData"], getApiAuthUser, {
     enabled: Boolean(user?.email),
@@ -123,7 +123,7 @@ function MarketplaceMap({ cartData }) {
 
   const activeState = useMemo(
     () => ({
-      name: view.name || "None currently",
+      name: regionName || view.name || "None currently",
       center: view.center,
       zoom: view.zoom,
       cartInfo: {
@@ -131,7 +131,7 @@ function MarketplaceMap({ cartData }) {
         totalValue: formatCurrency(totalAmount) || 0,
       },
     }),
-    [view, cartData?.cartProducts?.length, totalAmount],
+    [view, regionName, cartData?.cartProducts?.length, totalAmount],
   );
 
   return (

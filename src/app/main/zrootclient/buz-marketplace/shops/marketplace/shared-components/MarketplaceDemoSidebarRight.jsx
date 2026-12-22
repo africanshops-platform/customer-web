@@ -7,6 +7,7 @@ import { useAppSelector } from "app/store/hooks";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { useMyCart } from "app/configs/data/server-calls/auth/userapp/a_marketplace/useProductsRepo";
 import { useMemo } from "react";
+import useBrowseArea from "../../browse/useBrowseArea";
 
 /**
  * The MarketplaceDemoSidebarRight component.
@@ -26,6 +27,7 @@ function MarketplaceDemoSidebarRight(props) {
   // Show loading placeholder while data is being fetched
   // For now, we'll always show the map with dummy data
   // This will be replaced with actual cart state data from API
+  const { area, name } = useBrowseArea();
   const showLoading = cartLoading || false;
 
   if (showLoading) {
@@ -61,7 +63,7 @@ function MarketplaceDemoSidebarRight(props) {
 
       {/* Map Container */}
       <div className="flex-1 rounded-2xl overflow-hidden shadow-2xl">
-        <MarketplaceMap cartData={cartItems} />
+        <MarketplaceMap cartData={cartItems} regionName={area ? name : null} />
       </div>
 
       {/* Info Footer */}

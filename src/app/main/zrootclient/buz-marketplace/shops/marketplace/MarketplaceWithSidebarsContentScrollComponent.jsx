@@ -15,6 +15,8 @@ import useSellerCountries from "app/configs/data/server-calls/countries/useCount
 import { getLgasByStateId, getStateByCountryId } from "app/configs/data/client/RepositoryClient";
 import useGetUserAppSetting from "app/configs/data/server-calls/auth/userapp/a_userapp_settings/useAppSettingDomain";
 import ServiceStatusLandingPage from "../../../aapp-settings-from-admin/ServiceStatusLandingPage";
+import useBrowseArea from "../browse/useBrowseArea";
+import BrowseBanner from "../browse/BrowseBanner";
 
 const Root = styled(FusePageSimpleWithMargin)(({ theme }) => ({
   // marginLeft:'100px',
@@ -62,7 +64,17 @@ function ActiveMarketplacePage() {
   }, [isMobile]);
 
   // const [products, setProducts] = useState([]);
-  const { data: allProducts, isLoading, isError } = useGetAllProducts(filters);
+  const browse = useBrowseArea();
+  const areaKey = Object.values(browse.filter)[0];
+  // the cart's area wins over whatever location the filter panel holds
+  const { data: allProducts, isLoading, isError } = useGetAllProducts(
+    areaKey ? { ...filters, ...browse.filter } : filters,
+  );
+  // a new area starts from the first page
+  useEffect(() => {
+    setCurrentPage(1);
+    setFilters((prev) => (prev.offset ? { ...prev, offset: 0 } : prev));
+  }, [areaKey]);
 
   //   console.log("All PRODUCTS", allProducts?.data?.products)
 
@@ -191,7 +203,9 @@ function ActiveMarketplacePage() {
   const contentComponent = useMemo(
     () => (
       <DirectorySwitch vertical="marketplace" itemsLabel="Items" markets>
+          <BrowseBanner browse={browse} />
           <DemoContentProduct
+        emptyArea={areaKey ? browse : null}
         products={products}
         isLoading={isLoading}
         isError={isError}
@@ -212,13 +226,20 @@ function ActiveMarketplacePage() {
       itemsPerPage,
       handlePageChange,
       handleItemsPerPageChange,
+      browse,
+      areaKey,
     ],
   );
 
   // Memoize left sidebar content
   const leftSidebarContentComponent = useMemo(
-    () => <DemoSidebar onFilterChange={handleFilterChange} />,
-    [handleFilterChange],
+    () => (
+      <DemoSidebar
+        onFilterChange={handleFilterChange}
+        lockedMarket={areaKey && browse.area?.level === "market" ? browse.name : null}
+      />
+    ),
+    [handleFilterChange, areaKey, browse.area?.level, browse.name],
   );
 
   // Memoize right sidebar content
