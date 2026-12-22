@@ -28,6 +28,9 @@ import {
 } from "../../../../shared-contact/platformContact";
 import { isItemAvailable, NOT_AVAILABLE_NOTE } from "../../../../shared/itemAvailability";
 import RatingSummary from "src/app/shared-components/ratings/RatingSummary";
+import useBrowseArea from "../../browse/useBrowseArea";
+import { isOutsideCart } from "../../browse/browseArea";
+import OutsideCartNotice from "../../browse/OutsideCartNotice";
 import { useGetProductReviews } from "app/configs/data/server-calls/auth/userapp/a_marketplace/useProductsRepo";
 
 /**
@@ -51,6 +54,7 @@ function DemoContentSingleProduct(props) {
 
   // console.log("Single Product Data:", productData);
 
+  const browse = useBrowseArea();
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
 
@@ -331,7 +335,9 @@ function DemoContentSingleProduct(props) {
 
               {/* Add to Cart Button */}
               <div className="mb-6">
-                {isItemAvailable(productData) ? (
+                {isOutsideCart(browse.area, productData) ? (
+                  <OutsideCartNotice level={browse.area.level} name={browse.name} />
+                ) : isItemAvailable(productData) ? (
                   <AddToProductCartButton
                     onSubmit={onSubmit}
                     loading={loading}

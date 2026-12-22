@@ -223,6 +223,7 @@ function DemoContentProduct(props) {
     itemsPerPage,
     onPageChange,
     onItemsPerPageChange,
+    emptyArea,
   } = props;
 
   if (isLoading) {
@@ -238,6 +239,17 @@ function DemoContentProduct(props) {
       >
         <ClienttErrorPage message={"Error occurred while retrieving products"} />
       </motion.div>
+    );
+  }
+
+  if (!products?.length && emptyArea) {
+    return (
+      <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+        <Typography variant="h6">Nothing found in {emptyArea.name}</Typography>
+        <Button variant="outlined" onClick={emptyArea.showAllMarkets}>
+          Search all markets
+        </Button>
+      </div>
     );
   }
 
