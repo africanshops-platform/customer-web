@@ -60,7 +60,7 @@ const PRODUCT_FEATURES = [
  * price range, shop plans, and product features
  */
 
-function ProductFilter({ onFilterChange, initialFilters = {}, onClearAll }) {
+function ProductFilter({ onFilterChange, initialFilters = {}, onClearAll, lockedMarket = null }) {
   const { data: COUNTRIES } = useSellerCountries();
 
   // Use ref to store the latest onFilterChange callback
@@ -320,6 +320,11 @@ function ProductFilter({ onFilterChange, initialFilters = {}, onClearAll }) {
         </FormControl>
 
         {/* Market Category */}
+        {lockedMarket ? (
+          <Typography variant="body2" className="rounded-md border border-green-700 bg-green-50 p-3">
+            Market: <b>{lockedMarket}</b> (your cart)
+          </Typography>
+        ) : (
         <FormControl fullWidth size="small">
           <InputLabel id="market-label">Market</InputLabel>
           <Select
@@ -338,6 +343,7 @@ function ProductFilter({ onFilterChange, initialFilters = {}, onClearAll }) {
             ))}
           </Select>
         </FormControl>
+        )}
 
         {/* Price Range */}
         <div className="pt-2">

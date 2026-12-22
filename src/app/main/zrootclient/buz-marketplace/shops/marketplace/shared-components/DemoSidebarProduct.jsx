@@ -8,7 +8,7 @@ import ProductFilter from "./ProductFilter";
  * Responsive design preventing horizontal overflow
  * Coordinates clear filter action between CategoryAndTradehub and ProductFilter
  */
-function DemoSidebar({ onFilterChange }) {
+function DemoSidebar({ onFilterChange, lockedMarket }) {
   // Ref to trigger category reset
   const categoryResetRef = useRef(null);
 
@@ -43,7 +43,7 @@ function DemoSidebar({ onFilterChange }) {
 
       {/* Filter Section - 60% */}
       <div className="flex-[6] overflow-y-auto overflow-x-hidden">
-        <ProductFilter onFilterChange={onFilterChange} onClearAll={handleClearAllFilters} />
+        <ProductFilter onFilterChange={onFilterChange} onClearAll={handleClearAllFilters} lockedMarket={lockedMarket} />
       </div>
     </div>
   );
