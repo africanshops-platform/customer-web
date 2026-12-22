@@ -1,28 +1,28 @@
-import { useState } from "react";
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Typography,
-} from "@mui/material";
+import { Button, Typography } from "@mui/material";
 import { useMutation, useQueryClient } from "react-query";
 import { toast } from "app/shared-components/toast";
+import { confirm } from "app/shared-components/confirm";
 import { clearCommodityCartApi } from "app/configs/data/client/RepositoryAuthClient";
 
 /** Says the list is limited to the cart's area, with the way out (reg-358). `browse` is what useBrowseArea returns. */
 function BrowseBanner({ browse }) {
   const { area, name, showAll, showAllMarkets, backToArea } = browse;
-  const [confirm, setConfirm] = useState(false);
   const queryClient = useQueryClient();
   const clear = useMutation(clearCommodityCartApi, {
-    onSuccess: () => {
-      setConfirm(false);
-      queryClient.invalidateQueries(["__cart"]);
-    },
+    onSuccess: () => queryClient.invalidateQueries(["__cart"]),
     onError: () => toast.error("Your cart could not be cleared. Please try again."),
   });
+
+  const clearCart = async () => {
+    const ok = await confirm({
+      title: "Clear your cart?",
+      message: "Every item in it will be removed.",
+      confirmText: "Clear cart",
+      cancelText: "Keep my cart",
+      tone: "danger",
+    });
+    if (ok) clear.mutate();
+  };
 
   if (!area) return null;
 
@@ -47,20 +47,16 @@ function BrowseBanner({ browse }) {
         <Button size="small" variant="outlined" color="success" onClick={showAllMarkets}>
           Show all markets
         </Button>
-        <Button size="small" variant="outlined" color="success" onClick={() => setConfirm(true)}>
+        <Button
+          size="small"
+          variant="outlined"
+          color="success"
+          disabled={clear.isLoading}
+          onClick={clearCart}
+        >
           Clear cart
         </Button>
       </div>
-      <Dialog open={confirm} onClose={() => setConfirm(false)}>
-        <DialogTitle>Clear your cart?</DialogTitle>
-        <DialogContent>Every item in it will be removed.</DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirm(false)}>Keep my cart</Button>
-          <Button color="error" disabled={clear.isLoading} onClick={() => clear.mutate()}>
-            Clear cart
-          </Button>
-        </DialogActions>
-      </Dialog>
     </div>
   );
 }
