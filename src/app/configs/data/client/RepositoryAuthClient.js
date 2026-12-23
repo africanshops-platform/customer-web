@@ -908,3 +908,6 @@ export const sendEnquiryApi = ({ propertyId, ...body }) => AuthApi().post(`/real
 export const bookEstateViewingApi = (data) => AuthApi().post('/real-estate/viewings', data);
 export const getMyEstateViewingsApi = () => AuthApi().get('/real-estate/viewings/mine');
 export const cancelEstateViewingApi = (id) => AuthApi().put(`/real-estate/viewings/${id}/cancel`);
+
+/** Empty the signed-in buyer's marketplace cart (reg-358). The server clears the caller's own cart whatever the id in the path. */
+export const clearCommodityCartApi = () => AuthApi().put('/cart-session/all/clear-cart');

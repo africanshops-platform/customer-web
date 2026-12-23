@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
+import useBrowseArea from "../../browse/useBrowseArea";
+import { isOutsideCart } from "../../browse/browseArea";
 import {
   Drawer,
   IconButton,
@@ -46,6 +48,8 @@ function UseMinimumOrder({ open, onClose, productData, pricingTiers }) {
   const user = useAppSelector(selectUser);
   const navigate = useNavigate();
   const { data: userCartData } = useMyCart(user?.id);
+  const browse = useBrowseArea();
+  const outsideCart = isOutsideCart(browse.area, productData);
   const allCartItems = userCartData?.data?.cartSession?.cartProducts || [];
 
   const [priceDetailsOpen, setPriceDetailsOpen] = useState(false);
@@ -180,27 +184,8 @@ function UseMinimumOrder({ open, onClose, productData, pricingTiers }) {
 
     // return
 
-    if (userCartData?.data?.cartSession?.cartProducts?.length === 0) {
-      if (userCartData?.data?.cartSession?.lgaId) {
-        addToart(formData);
-        // getCartWhenAuth()
-        return;
-      }
-    } else {
-      // const payloadData = getShoppingSession()
-
-      if (
-        userCartData?.data?.cartSession?.lgaId === productData?.productLga ||
-        !userCartData?.data?.cartSession?.lgaId
-      ) {
-        addToart(formData);
-        // getCartWhenAuth()
-        return;
-      } else {
-        alert("You must shop in one L.G.A/County at a time");
-        return;
-      }
-    }
+    // the server applies the cart's area rule and says why when it refuses (reg-358)
+    addToart(formData);
   }, [
     productData?.id,
     productData?.shop,
@@ -213,9 +198,6 @@ function UseMinimumOrder({ open, onClose, productData, pricingTiers }) {
     user?.email,
     selectedTier,
     selectedQuantity,
-    userCartData?.data?.cartSession?.cartProducts,
-    userCartData?.data?.cartSession?.cartProducts?.length,
-    userCartData?.data?.cartSession?.lgaId,
     addToart,
     navigate,
   ]);
@@ -676,7 +658,7 @@ function UseMinimumOrder({ open, onClose, productData, pricingTiers }) {
                             fullWidth
                             startIcon={<ShoppingCart />}
                             onClick={onAddToUserCart}
-                            disabled={addToCartLoading}
+                            disabled={addToCartLoading || outsideCart}
                             sx={{
                               background: "linear-gradient(135deg, #ea580c 0%, #dc2626 100%)",
                               "&:hover": {
@@ -690,7 +672,9 @@ function UseMinimumOrder({ open, onClose, productData, pricingTiers }) {
                               boxShadow: "0 4px 15px rgba(234, 88, 12, 0.3)",
                             }}
                           >
-                            Add {selectedQuantity} {productData?.unitweight?.unitname} to Cart
+                            {outsideCart
+                              ? "Sold outside your cart's area"
+                              : `Add ${selectedQuantity} ${productData?.unitweight?.unitname} to Cart`}
                           </Button>
                         </motion.div>
                       </div>

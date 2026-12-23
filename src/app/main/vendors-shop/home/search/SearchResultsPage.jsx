@@ -12,6 +12,8 @@ import {
 } from 'app/configs/data/client/RepositoryClient';
 import { RADIUS_OPTIONS_KM, searchPlaces } from 'src/app/main/zrootclient/shared-near/nearby';
 import { imageOf, pinsOf, queryFor, readSearch, SECTIONS, seeAll } from './searchSections';
+import useBrowseArea from 'src/app/main/zrootclient/buz-marketplace/shops/browse/useBrowseArea';
+import BrowseBanner from 'src/app/main/zrootclient/buz-marketplace/shops/browse/BrowseBanner';
 import SearchMap from './SearchMap';
 import LoadMore from '../../../zrootclient/shared-directory/LoadMore';
 import '../../../zrootclient/shared-directory/directory.css';
@@ -78,7 +80,8 @@ function Card({ item, section }) {
 
 function SearchResultsPage() {
 	const [params, setParams] = useSearchParams();
-	const s = readSearch(params);
+	const browse = useBrowseArea();
+	const s = { ...readSearch(params), browse: browse.filter };
 	const [words, setWords] = useState(s.q);
 	const [where, setWhere] = useState(s.place);
 	const [note, setNote] = useState('');
@@ -194,6 +197,7 @@ function SearchResultsPage() {
 					{s.q && <> for <b>"{s.q}"</b></>}
 					{s.point && <> near <b>{s.place}</b></>}
 				</p>
+				<BrowseBanner browse={browse} />
 				{shown.map(({ section, items, count, loading, failed }) => (
 					<section key={section.key}>
 						<header>
