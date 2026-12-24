@@ -19,11 +19,15 @@ export default function AddressFields({ value, onChange, disabled = false, idPre
 
 			last.current = composeAddress(next);
 			setParts(next);
+			// a saved or located address arrives whole: say at once what it lacks
+			if (value) setTouched({ house: true, street: true, city: true });
 		}
 	}, [value]);
 
 	const problems = addressProblems(parts);
-	const shown = (k) => (showAll || touched[k]) && problems[k];
+	// a box is also marked once a later one has been left, so a skipped house number does not stay silent
+	const order = ['house', 'street', 'city', 'landmark'];
+	const shown = (k) => (showAll || order.slice(order.indexOf(k)).some((later) => touched[later])) && problems[k];
 	const set = (k) => (e) => {
 		const next = { ...parts, [k]: e.target.value };
 		const line = composeAddress(next);

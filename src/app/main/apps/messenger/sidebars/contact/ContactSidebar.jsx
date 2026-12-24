@@ -10,6 +10,7 @@ import Box from "@mui/material/Box";
 import UserAvatar from "../../UserAvatar";
 import { ChatAppContext } from "../../MessengerApp";
 import { useGetMessengerContactQuery } from "../../MessengerApi";
+import ContactValue from 'app/shared-components/contact-value/ContactValue';
 
 /**
  * The contact sidebar.
@@ -76,7 +77,7 @@ function ContactSidebar() {
 
           {contact.details.emails?.map((item, index) => (
             <div className="flex items-center" key={index}>
-              <Typography>{item.email}</Typography>
+              <Typography><ContactValue of={item} field="email" /></Typography>
               {item.label && (
                 <Typography className="text-md truncate" color="text.secondary">
                   <span className="mx-8">&bull;</span>
@@ -94,7 +95,7 @@ function ContactSidebar() {
 
           {contact.details.phoneNumbers?.map((item, index) => (
             <div className="flex items-center" key={index}>
-              <Typography>{item.phoneNumber}</Typography>
+              <Typography><ContactValue of={item} field="phoneNumber" /></Typography>
               {item.label && (
                 <Typography className="text-md truncate" color="text.secondary">
                   <span className="mx-8">&bull;</span>

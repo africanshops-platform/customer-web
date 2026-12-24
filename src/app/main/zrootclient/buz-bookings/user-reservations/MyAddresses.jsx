@@ -17,6 +17,7 @@ import { useState, useEffect } from "react";
 import { useGetUserAddresses } from "app/configs/data/server-calls/auth/userapp/a_bookings/use-addresses";
 import AddressFormDialog from "./AddressFormDialog";
 import EditDeliveryLocationDialog from "./EditDeliveryLocationDialog";
+import ContactValue from 'app/shared-components/contact-value/ContactValue';
 
 /**
  * MyAddresses Modal Component
@@ -237,7 +238,7 @@ function MyAddresses({ open, onClose, onSelectAddress, onCreateNew }) {
                         {address.address}
                       </Typography>
                       <Typography variant="body2" className="text-gray-600">
-                        Phone: {address.phone}
+                        Phone: <ContactValue of={address} field="phone" own />
                       </Typography>
                       <span
                         className={`inline-block mt-1 text-xs px-2 py-0.5 rounded ${
