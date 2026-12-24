@@ -27,6 +27,7 @@ import {
   // getShoppingSession,
 } from "src/app/main/vendors-shop/PosUtils";
 import { useState, useEffect } from "react";
+import StillNeeded from '../../../shared/StillNeeded';
 
 /**
  * Placeholder country tax rates
@@ -55,6 +56,8 @@ const CartSummaryAndPay = ({
   dirtyFields,
   isValid,
   setIsProcessingPayment,
+  needs = [],
+  onShowNeeds,
 }) => {
   console.log("CartSummaryAndPay render with cartSessionPayload:", cartSessionPayload);
   const user = useAppSelector(selectUser);
@@ -554,7 +557,8 @@ const CartSummaryAndPay = ({
                   We can't confirm order services are ready to process payment right now. Please try again shortly.
                 </p>
               )}
-              {payPhase === "idle" && isPayDisabled && !deliveryError && (
+              {payPhase === "idle" && <StillNeeded needs={needs} onShow={onShowNeeds} />}
+              {payPhase === "idle" && isPayDisabled && needs.length === 0 && !deliveryError && (
                 <div className="mt-3 text-center">
                   <div
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg"

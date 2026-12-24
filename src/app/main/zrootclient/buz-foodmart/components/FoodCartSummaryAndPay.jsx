@@ -25,6 +25,7 @@ import {
   formatCurrency,
   generateClientUID,
 } from "../../../vendors-shop/PosUtils";
+import StillNeeded from '../../shared/StillNeeded';
 
 // Country VAT rates (placeholder — replace with API)
 const VAT_RATES = {
@@ -50,6 +51,8 @@ function FoodCartSummaryAndPay({
   dirtyFields,
   isValid,
   setIsProcessingPayment,
+  needs = [],
+  onShowNeeds,
   exactPoint,
   deliverBy,
   onRestaurantInfo,
@@ -460,7 +463,8 @@ function FoodCartSummaryAndPay({
                   We can't confirm order services are ready to process payment right now. Please try again shortly.
                 </p>
               )}
-              {payPhase === "idle" && isFormIncomplete && (
+              {payPhase === "idle" && <StillNeeded needs={needs} onShow={onShowNeeds} />}
+              {payPhase === "idle" && isFormIncomplete && needs.length === 0 && (
                 <div className="mt-3 text-center">
                   <div
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg"

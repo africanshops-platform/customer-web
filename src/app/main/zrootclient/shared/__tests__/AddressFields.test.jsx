@@ -57,4 +57,11 @@ describe('AddressFields without a landmark box (food checkout has its own)', () 
 		fireEvent.change(screen.getByTestId('address-house'), { target: { value: '12' } });
 		expect(spy).toHaveBeenLastCalledWith('12');
 	});
+
+	it('marks a skipped house number once a later box has been left', () => {
+		render(<Harness />);
+		type('street', 'Demo Street');
+		fireEvent.blur(screen.getByTestId('address-street'));
+		expect(screen.getByTestId('address-pair-error')).toHaveTextContent('Add your house or plot number');
+	});
 });
