@@ -41,7 +41,8 @@ export default function FinanceHeader({ leftToggle, rightToggle, kycStatus }) {
   // — preferring .data.displayName first showed a stale/default value here
   // while the correctly-ordered main header showed the real name.
   const displayName = user?.name || user?.data?.displayName || 'User';
-  const email = user?.email || user?.data?.email || '';
+  // reg-377: one name only and no email on screen (founder, 24 Dec 2026).
+  const firstName = displayName.trim().split(/\s+/)[0];
   const initial = displayName[0]?.toUpperCase() ?? 'U';
   const { mode, toggleMode, tokens } = useFinanceTheme();
 
@@ -111,10 +112,7 @@ export default function FinanceHeader({ leftToggle, rightToggle, kycStatus }) {
         </div>
         <div className="hidden sm:block">
           <Typography style={{ fontSize: F.small, fontWeight: 600, color: tokens.textPrimary, lineHeight: 1.2 }}>
-            {displayName}
-          </Typography>
-          <Typography style={{ fontSize: F.small, color: tokens.textMuted, lineHeight: 1.2 }}>
-            {email}
+            {firstName}
           </Typography>
         </div>
       </div>
