@@ -28,6 +28,7 @@ import {
 } from "src/app/main/vendors-shop/PosUtils";
 import { useState, useEffect } from "react";
 import StillNeeded from '../../../shared/StillNeeded';
+import PaymentsDownNotice from '../../../shared/PaymentsDownNotice';
 
 /**
  * Placeholder country tax rates
@@ -553,9 +554,7 @@ const CartSummaryAndPay = ({
                 </p>
               )}
               {!paymentFailedPermanently && readiness.data?.healthy === false && (
-                <p className="mt-3 text-center text-sm font-semibold" style={{ color: "#dc2626" }}>
-                  We can't confirm order services are ready to process payment right now. Please try again shortly.
-                </p>
+                <PaymentsDownNotice message={readiness.data?.unavailableMessage} />
               )}
               {payPhase === "idle" && <StillNeeded needs={needs} onShow={onShowNeeds} />}
               {payPhase === "idle" && isPayDisabled && needs.length === 0 && !deliveryError && (

@@ -37,6 +37,7 @@ import { useGetRegisteredMachine } from "app/configs/data/server-calls/engineeri
 import useGetEngineeringShop from "app/configs/data/server-calls/engineering/useEngineeringShopRepo";
 import OrderShell, { Fact, OrderHero, OrderState, Panel } from "../../shared-activity/OrderShell";
 import EngineeringShopFinderMap from "../components/maps/EngineeringShopFinderMap";
+import PaymentsDownNotice from '../../shared/PaymentsDownNotice';
 
 const STATUS_META = {
   REQUESTED: { label: "Requested", bg: "#fff7ed", fg: "#ea580c" },
@@ -161,7 +162,8 @@ function PayInvoiceSection({ booking, repairJob, user }) {
       <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
         <ReceiptLongIcon sx={{ fontSize: "1.15rem", color: "#ea580c" }} /> Pay this invoice to start work
       </h3>
-      {!notReady && invoiceKobo > 0 && (
+      {notReady && <PaymentsDownNotice message={readiness.data?.unavailableMessage} />}
+      {invoiceKobo > 0 && (
         <PaymentChoice options={payments} selected={method} onSelect={setMethod} cartKobo={invoiceKobo} cardFeeKobo={feeQuote.feeKobo} />
       )}
       {/* reg-170: pay from the wallet (free: no Transaction fee), in a dialog that blocks the page until the shop is told. */}
@@ -204,11 +206,7 @@ function PayInvoiceSection({ booking, repairJob, user }) {
           Includes a ₦{nairaText(feeQuote.feeKobo)} {FEE_LABEL.toLowerCase()}
         </Typography>
       )}
-      {notReady && (
-        <Typography variant="body2" className="mt-3 text-center" sx={{ color: "#dc2626", fontWeight: 600 }}>
-          We can't confirm payment services are ready right now. Please try again shortly.
-        </Typography>
-      )}
+      
     </div>
   );
 }

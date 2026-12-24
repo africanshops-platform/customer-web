@@ -52,6 +52,7 @@ import { stayMoney } from "./stayMoney";
 import TermsAndConditionsPreview from "../../buz-marketplace/shops/components/TermsAndConditionsPreview";
 import { checkoutNeeds } from '../../shared/checkoutNeeds';
 import StillNeeded from '../../shared/StillNeeded';
+import PaymentsDownNotice from '../../shared/PaymentsDownNotice';
 
 /**
  * Form Validation Schema
@@ -932,13 +933,7 @@ function ReviewReservation() {
                           </Typography>
                         )}
                         {!paymentFailedPermanently && readiness.data?.healthy === false && (
-                          <Typography
-                            variant="body2"
-                            className="mt-3 text-center"
-                            sx={{ color: "#dc2626", fontWeight: 600 }}
-                          >
-                            We can't confirm booking services are ready to process payment right now. Please try again shortly.
-                          </Typography>
+                          <PaymentsDownNotice message={readiness.data?.unavailableMessage} />
                         )}
                         <StillNeeded needs={needs} onShow={showNeeds} />
                       </div>
