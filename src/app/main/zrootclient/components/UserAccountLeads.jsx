@@ -12,6 +12,7 @@ import {
   ChevronRight,
   ReportProblemOutlined,
 } from "@mui/icons-material";
+import ContactValue from 'app/shared-components/contact-value/ContactValue';
 
 /**
  * UserAccountLeads Component
@@ -106,7 +107,7 @@ const UserAccountLeads = () => {
               {user.name || user.data.displayName || ""}
             </Typography>
             <Typography variant="caption" className="text-white/80">
-              {user.data.email || ""}
+              <ContactValue of={user.data} field="email" own plain />
             </Typography>
           </div>
         </div>

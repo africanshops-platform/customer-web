@@ -44,6 +44,7 @@ import { selectUser } from "../../../auth/user/store/userSlice";
 import InfoLamp from "src/app/shared-components/InfoLamp";
 import TermsAndConditionsPreview from "../buz-marketplace/shops/components/TermsAndConditionsPreview";
 import usePaymentOptions from 'src/app/shared-components/payment/usePaymentOptions';
+import { checkoutNeeds } from '../shared/checkoutNeeds';
 
 
 
@@ -210,6 +211,12 @@ function FoodCartReview() {
   });
   const { watch, control, formState, getValues, setValue, trigger } = methods;
   const { errors, isValid, dirtyFields } = formState;
+  const [showAllNeeds, setShowAllNeeds] = useState(false);
+  const needs = checkoutNeeds(schema, watch());
+  const showNeeds = () => {
+    setShowAllNeeds(true);
+    trigger();
+  };
   const {
     name,
     phone,
@@ -488,7 +495,7 @@ function FoodCartReview() {
                       <Controller
                         name="address"
                         control={control}
-                        render={({ field }) => <AddressFields value={field.value} onChange={(line) => field.onChange(line)} idPrefix="address" withLandmark={false} />}
+                        render={({ field }) => <AddressFields value={field.value} onChange={(line) => field.onChange(line)} showAll={showAllNeeds || Boolean(errors.address)} idPrefix="address" withLandmark={false} />}
                       />
 
                       {/* Info note */}
@@ -708,6 +715,8 @@ function FoodCartReview() {
                     <div>
                       {/* FoodCartSummaryAndPay */}
                       <FoodCartSummaryAndPay
+                        needs={needs}
+                        onShowNeeds={showNeeds}
                         cartSession={cartSession}
                         intemsInCart={cartProducts}
                         methodOfPay={selectedPaymentOption}

@@ -15,6 +15,7 @@ import {
   useGetTeamMembersSettingsQuery,
   useUpdateTeamMemberSettingsMutation,
 } from "../SettingsApi";
+import ContactValue from 'app/shared-components/contact-value/ContactValue';
 
 const roles = [
   {
@@ -91,7 +92,7 @@ function TeamTab() {
               </ListItemAvatar>
               <ListItemText
                 primary={member.name}
-                secondary={member.email}
+                secondary={<ContactValue of={member} field="email" who={member.name} />}
                 classes={{ secondary: "truncate" }}
               />
             </div>

@@ -51,6 +51,7 @@ import InfoLamp from "src/app/shared-components/InfoLamp";
 import useNearestPickup from "../../buz-bookings/user-reservations/useNearestPickup";
 import CartSummaryAndPay from "./components/CartSummaryAndPay";
 import usePaymentOptions from 'src/app/shared-components/payment/usePaymentOptions';
+import { checkoutNeeds } from '../../shared/checkoutNeeds';
 // import ClienttErrorPage from "../../components/ClienttErrorPage";
 
 // Lazy load map components for better performance
@@ -140,6 +141,12 @@ function CartReview() {
   });
   const { reset, watch, control, formState, getValues, setValue, trigger } = methods;
   const { errors, isValid, dirtyFields } = formState;
+  const [showAllNeeds, setShowAllNeeds] = useState(false);
+  const needs = checkoutNeeds(schema, watch());
+  const showNeeds = () => {
+    setShowAllNeeds(true);
+    trigger();
+  };
   const {
     name,
     phone,
@@ -558,7 +565,7 @@ function CartReview() {
                           control={control}
                           render={({ field }) => (
                             <>
-                              <AddressFields value={field.value} onChange={(line) => field.onChange(line)} idPrefix="address" />
+                              <AddressFields value={field.value} onChange={(line) => field.onChange(line)} showAll={showAllNeeds || Boolean(errors.address)} idPrefix="address" />
                             </>
                           )}
                         />
@@ -1109,6 +1116,8 @@ function CartReview() {
                     {/* Payment Summary - 40% of available height on desktop, full on mobile */}
                     <div>
                       <CartSummaryAndPay
+                        needs={needs}
+                        onShowNeeds={showNeeds}
                         cartSessionPayload={cart?.data?.cartSession}
                         methodOfPay={selectedPaymentOption}
                         paymentOptions={payments}

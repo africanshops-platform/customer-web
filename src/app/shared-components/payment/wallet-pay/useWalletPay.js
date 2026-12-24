@@ -7,6 +7,7 @@ export function useWalletPayInfo() {
 	// The ledger balance in kobo, from the same route the Finance pages use (the old /users/accounts/get-account-details answers 404 on the gateway).
 	const balance = useQuery(['__wallet_pay_balance'], () => AuthApi().get('/fintech-accounts/user/balance?currency=NGN'), {
 		staleTime: 5000,
+		refetchInterval: 30000,
 		retry: false,
 		select: (res) => res?.data?.payload ?? res?.data?.data ?? res?.data
 	});
@@ -18,6 +19,8 @@ export function useWalletPayInfo() {
 
 	return {
 		enabled: status.data?.enabled === true,
+		// switched off on purpose (the server answered "no"): the only reason a screen may leave the wallet out
+		off: status.isSuccess && status.data?.enabled !== true,
 		balanceKobo: noWallet ? '0' : (balance.data?.availableBalance ?? null),
 		loading: status.isLoading || balance.isLoading,
 		failed,
