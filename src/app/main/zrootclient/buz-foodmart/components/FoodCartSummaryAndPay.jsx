@@ -25,6 +25,8 @@ import {
   formatCurrency,
   generateClientUID,
 } from "../../../vendors-shop/PosUtils";
+import StillNeeded from '../../shared/StillNeeded';
+import PaymentsDownNotice from '../../shared/PaymentsDownNotice';
 
 // Country VAT rates (placeholder — replace with API)
 const VAT_RATES = {
@@ -50,6 +52,8 @@ function FoodCartSummaryAndPay({
   dirtyFields,
   isValid,
   setIsProcessingPayment,
+  needs = [],
+  onShowNeeds,
   exactPoint,
   deliverBy,
   onRestaurantInfo,
@@ -456,11 +460,10 @@ function FoodCartSummaryAndPay({
                 </p>
               )}
               {!paymentFailedPermanently && readiness.data?.healthy === false && (
-                <p className="mt-3 text-center text-sm font-semibold" style={{ color: "#dc2626" }}>
-                  We can't confirm order services are ready to process payment right now. Please try again shortly.
-                </p>
+                <PaymentsDownNotice message={readiness.data?.unavailableMessage} />
               )}
-              {payPhase === "idle" && isFormIncomplete && (
+              {payPhase === "idle" && <StillNeeded needs={needs} onShow={onShowNeeds} />}
+              {payPhase === "idle" && isFormIncomplete && needs.length === 0 && readiness.data?.healthy !== false && (
                 <div className="mt-3 text-center">
                   <div
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg"

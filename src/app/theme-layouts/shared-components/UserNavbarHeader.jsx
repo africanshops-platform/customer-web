@@ -3,6 +3,7 @@ import Avatar from "@mui/material/Avatar";
 import Typography from "@mui/material/Typography";
 import { selectUser } from "src/app/auth/user/store/userSlice";
 import { useAppSelector } from "app/store/hooks";
+import ContactValue from 'app/shared-components/contact-value/ContactValue';
 
 const Root = styled("div")(({ theme }) => ({
   "& .username, & .email": {
@@ -50,7 +51,7 @@ function UserNavbarHeader() {
         {user?.name}
       </Typography>
       <Typography className="email whitespace-nowrap text-13 font-medium" color="text.secondary">
-        {user?.data?.email}
+        <ContactValue of={user?.data} field="email" own plain />
       </Typography>
     </Root>
   );

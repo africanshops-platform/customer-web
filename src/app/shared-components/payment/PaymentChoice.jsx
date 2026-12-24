@@ -18,6 +18,17 @@ export default function PaymentChoice({ options = [], selected, onSelect, cartKo
 	const walletOffered = walletState === 'READY' || walletState === 'SHORT';
 
 	const rows = [
+		// a built way to pay never disappears: when the wallet cannot be read it stays on the list, greyed, saying why
+		!walletOffered && !wallet.off && {
+			code: 'WALLET',
+			icon: '👛',
+			title: 'AfricanShops Wallet',
+			pay: nairaFromKobo(cartKobo),
+			chips: [],
+			line: wallet.loading ? 'Checking your wallet…' : 'Temporarily unavailable. We will check again shortly.',
+			disabled: true,
+			tone: 'light'
+		},
 		walletOffered && {
 			code: 'WALLET',
 			icon: '👛',
@@ -28,13 +39,14 @@ export default function PaymentChoice({ options = [], selected, onSelect, cartKo
 			disabled: walletState === 'SHORT',
 			tone: walletState === 'SHORT' ? 'red' : 'dark'
 		},
-		card?.available && {
+		card && {
 			code: 'PAYSTACK',
 			icon: '💳',
 			title: 'Pay with Paystack',
 			pay: nairaFromKobo(cardTotal),
+			disabled: !card.available,
 			chips: Number(cardFeeKobo) > 0 ? [{ text: `Includes ${nairaFromKobo(cardFeeKobo)} Transaction fee`, tone: 'gray' }] : [],
-			line: 'Fast and secure, through Paystack',
+			line: card.available ? 'Fast and secure, through Paystack' : (card.note ?? 'Temporarily unavailable'),
 			tone: 'light'
 		}
 	].filter(Boolean);
