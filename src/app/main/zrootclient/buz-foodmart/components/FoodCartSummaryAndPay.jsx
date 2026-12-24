@@ -463,7 +463,7 @@ function FoodCartSummaryAndPay({
                 <PaymentsDownNotice message={readiness.data?.unavailableMessage} />
               )}
               {payPhase === "idle" && <StillNeeded needs={needs} onShow={onShowNeeds} />}
-              {payPhase === "idle" && isFormIncomplete && needs.length === 0 && (
+              {payPhase === "idle" && isFormIncomplete && needs.length === 0 && readiness.data?.healthy !== false && (
                 <div className="mt-3 text-center">
                   <div
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg"

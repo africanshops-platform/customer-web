@@ -557,7 +557,7 @@ const CartSummaryAndPay = ({
                 <PaymentsDownNotice message={readiness.data?.unavailableMessage} />
               )}
               {payPhase === "idle" && <StillNeeded needs={needs} onShow={onShowNeeds} />}
-              {payPhase === "idle" && isPayDisabled && needs.length === 0 && !deliveryError && (
+              {payPhase === "idle" && isPayDisabled && needs.length === 0 && !deliveryError && readiness.data?.healthy !== false && (
                 <div className="mt-3 text-center">
                   <div
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg"
