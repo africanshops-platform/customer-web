@@ -29,6 +29,7 @@ import {
 import { useState, useEffect } from "react";
 import StillNeeded from '../../../shared/StillNeeded';
 import PaymentsDownNotice from '../../../shared/PaymentsDownNotice';
+import LandedEstimate from './LandedEstimate';
 
 /**
  * Placeholder country tax rates
@@ -395,6 +396,13 @@ const CartSummaryAndPay = ({
               <p className="text-xs text-red-700">{deliveryError}</p>
             </div>
           )}
+
+          <LandedEstimate
+            from={cartSessionPayload?.countryId}
+            to={orderCountryDestination}
+            goods={parseInt(subtotal)}
+            freight={deliveryLoading || deliveryError ? null : deliveryFee}
+          />
 
           {/* VAT with Country Info */}
           <div className="flex justify-between text-sm">
