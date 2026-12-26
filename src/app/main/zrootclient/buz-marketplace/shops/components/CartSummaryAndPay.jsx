@@ -29,18 +29,7 @@ import {
 import { useState, useEffect } from "react";
 import StillNeeded from '../../../shared/StillNeeded';
 import PaymentsDownNotice from '../../../shared/PaymentsDownNotice';
-
-/**
- * Placeholder country tax rates
- * This will be replaced with API call to fetch tax rates by country
- */
-const PLACEHOLDER_TAX_RATES = {
-  1: { rate: 0.075, name: "Nigeria", label: "VAT (7.5%)" }, // Nigeria - 7.5% VAT
-  2: { rate: 0.05, name: "Ghana", label: "VAT (5%)" }, // Ghana - 5% VAT
-  3: { rate: 0.16, name: "Kenya", label: "VAT (16%)" }, // Kenya - 16% VAT
-  4: { rate: 0.18, name: "South Africa", label: "VAT (18%)" }, // South Africa - 18% VAT
-  // Add more countries as needed
-};
+import LandedEstimate from './LandedEstimate';
 
 const CartSummaryAndPay = ({
   cartSessionPayload,
@@ -69,6 +58,8 @@ const CartSummaryAndPay = ({
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [walletBusy, setWalletBusy] = useState(false); // reg-170: the full-screen cover while a wallet payment runs
   const [deliveryMode, setDeliveryMode] = useState("");
+  // reg-384: the VAT rate of the delivery country, sent by the server with the shipping quote (0 on goods leaving their country).
+  const [vat, setVat] = useState({ ratePercent: 7.5, crossBorder: false, country: "Nigeria" });
   const [deliveryError, setDeliveryError] = useState(null);
 
   // A failed Paystack attempt now rotates this cart session server-side (a
@@ -128,6 +119,7 @@ const CartSummaryAndPay = ({
           if (result?.success) {
             setDeliveryFee(Math.round((result.totalAmountKobo ?? 0) / 100));
             setDeliveryMode(result.mode ?? "");
+            if (result.vat) setVat(result.vat);
             setDeliveryError(null);
           }
         },
@@ -143,16 +135,11 @@ const CartSummaryAndPay = ({
     );
   }, [orderMarketPickupDestination, cartSessionPayload?.cartProducts?.length]);
 
-  // Calculate VAT based on country (placeholder - will be from API)
-  const getTaxRate = () => {
-    if (orderCountryDestination) {
-      return PLACEHOLDER_TAX_RATES[orderCountryDestination] || PLACEHOLDER_TAX_RATES[1]; // Default to Nigeria
-    }
-    return PLACEHOLDER_TAX_RATES[1]; // Default to Nigeria
+  const vatAmount = Math.round((subtotal * vat.ratePercent) / 100);
+  const taxInfo = {
+    label: vat.crossBorder ? "VAT (none here: paid at the border)" : `VAT (${vat.ratePercent}%)`,
+    name: vat.country,
   };
-
-  const taxInfo = getTaxRate();
-  const vatAmount = Math.round(subtotal * taxInfo.rate);
 
   // Calculate grand total
   const grandTotal = parseInt(subtotal) + parseInt(deliveryFee) + parseInt(vatAmount);
@@ -395,6 +382,13 @@ const CartSummaryAndPay = ({
               <p className="text-xs text-red-700">{deliveryError}</p>
             </div>
           )}
+
+          <LandedEstimate
+            from={cartSessionPayload?.countryId}
+            to={orderCountryDestination}
+            goods={parseInt(subtotal)}
+            freight={deliveryLoading || deliveryError ? null : deliveryFee}
+          />
 
           {/* VAT with Country Info */}
           <div className="flex justify-between text-sm">
