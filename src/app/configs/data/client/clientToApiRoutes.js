@@ -494,3 +494,7 @@ export const locateDestinationApi = (lat, lng) => Api().get(`/buzshipping/locate
 
 /** Operational markets nearest to a coordinate, closest first (public) — "use my nearest pickup point". */
 export const getNearestMarketsApi = (lat, lng, limit = 3) => Api().get(`/markets/nearest?lat=${lat}&lng=${lng}&limit=${limit}`);
+
+/** reg-348: what the goods are likely to cost after the border (public, display only). */
+export const getLandedEstimate = ({ from, to, goods, freight }) =>
+	Api().get('/ecowas/landed-estimate', { params: { from, to, goods, freight } });
