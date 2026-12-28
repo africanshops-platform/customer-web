@@ -152,3 +152,15 @@ export function useSendPayment() {
 		onError: (error) => toast.error(error?.response?.data?.message || 'Could not send the payment')
 	});
 }
+
+/** New identity or address documents, when staff asked for them again (reg-400). The screen shows any refusal itself. */
+export function useSendDocuments() {
+	const queryClient = useQueryClient();
+	return useMutation(({ acquisitionId, documents }) => AuthApi().put(`/real-estate/acquisitions/${acquisitionId}/documents`, { documents }), {
+		onSuccess: () => {
+			queryClient.invalidateQueries('__acquisitionStatus');
+			queryClient.invalidateQueries('__myAcquisitions');
+			toast.success('Documents sent. We will check them shortly.');
+		}
+	});
+}
