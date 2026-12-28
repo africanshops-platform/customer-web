@@ -4,7 +4,9 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { selectUser } from 'src/app/auth/user/store/userSlice';
 import Resizer from 'app/utils/Resizer';
 import { proofState } from './proofState';
-import { useAcquisitionQuote, useMyPurchase, useSendPayment, useSubmitPaymentProof } from 'app/configs/data/server-calls/auth/userapp/a_estates/usePropertyAcquisitionRepo';
+import AgreementCard from './AgreementCard';
+import { moneyIsHeld, sellerSteps } from './agreementState';
+import { useAcquisitionQuote, useMyPurchase, useSendDocuments, useSendPayment, useSubmitPaymentProof } from 'app/configs/data/server-calls/auth/userapp/a_estates/usePropertyAcquisitionRepo';
 import PageSkeleton from 'app/shared-components/loading/PageSkeleton';
 import EstatesShell from '../EstatesShell';
 import EstatesMap from '../EstatesMap';
@@ -12,8 +14,9 @@ import { naira } from '../estateLabels';
 import { ActionButton, fieldStyle } from '../home/SidePanel';
 import ClienttErrorPage from '../../../components/ClienttErrorPage';
 import JourneyNav from '../journey/JourneyNav';
+import { Journey, STEPS } from './Journey';
 
-export const STEPS = ['Accepted', 'Documents', 'Transfer', 'We confirm', 'Agreements', 'Handover'];
+export { STEPS };
 /** Where a purchase stands on the stepper, by its status. No purchase yet = the buyer is at the Transfer step. */
 export const STEP_OF = {
 	PENDING_PAYMENT_VERIFICATION: 3,
@@ -42,26 +45,6 @@ const toDataUrl = (file) =>
 				reader.onerror = reject;
 				reader.readAsDataURL(file);
 			});
-
-function Journey({ index }) {
-	return (
-		<div className="flex my-16" data-testid="purchase-journey">
-			{STEPS.map((label, i) => {
-				let colour = '#98a2b3';
-				if (i < index) colour = '#16a34a';
-				else if (i === index) colour = '#ea580c';
-				return (
-					<div key={label} className="flex-1 text-center text-12 font-extrabold" style={{ color: colour }}>
-						<div className="mx-auto mb-4 flex items-center justify-center rounded-full text-white" style={{ width: 26, height: 26, background: colour }}>
-							{i < index ? '✓' : i + 1}
-						</div>
-						{label}
-					</div>
-				);
-			})}
-		</div>
-	);
-}
 
 /** Each step of buying has its own colour, one verb as its title and one sentence saying what it is for (reg-345, founder-approved drawing customer-purchase-room-v1). */
 export const STEP_COLOUR = { 1: '#4f46e5', 2: '#0d9488', 3: '#d97706', 4: '#ea580c' };
@@ -168,7 +151,7 @@ function DropCard({ icon, label, file, onPick, testId }) {
 		>
 			<div style={{ fontSize: 26 }}>{icon}</div>
 			<div className="font-bold">{label}</div>
-			<div className="text-13 truncate" style={{ color: file ? '#15803d' : '#92400e' }}>
+			<div className="text-13 break-words" style={{ color: file ? '#15803d' : '#92400e' }}>
 				{file ? `Added ✓ ${file.name}` : 'Tap to add (photo or PDF)'}
 			</div>
 			<input ref={input} type="file" aria-label={label} accept="image/*,application/pdf" hidden data-testid={testId} onChange={(e) => onPick(e.target.files?.[0] || null)} />
@@ -425,22 +408,74 @@ function PlanCard({ purchase, account }) {
 	);
 }
 
+/** Staff asked for the documents again: the buyer is told why and sends new copies. */
+function DocumentsAgain({ purchase }) {
+	const [identity, setIdentity] = useState(null);
+	const [address, setAddress] = useState(null);
+	const [problem, setProblem] = useState('');
+	const [reading, setReading] = useState(false);
+	const send = useSendDocuments();
+	const busy = reading || send.isLoading;
+
+	const submit = async () => {
+		const chosen = [
+			['IDENTITY_DOCUMENT', identity],
+			['PROOF_OF_ADDRESS', address]
+		].filter(([, file]) => file);
+		if (chosen.some(([, file]) => file.size > MAX_FILE_MB * 1024 * 1024)) {
+			setProblem(`Each file must be under ${MAX_FILE_MB} MB.`);
+			return;
+		}
+
+		setProblem('');
+		setReading(true);
+		try {
+			const documents = await Promise.all(chosen.map(async ([documentType, file]) => ({ documentType, documentFile: await toDataUrl(file) })));
+			await send.mutateAsync({ acquisitionId: purchase.id, documents });
+			setIdentity(null);
+			setAddress(null);
+		} catch (error) {
+			setProblem(error?.response?.data?.message || 'Your documents could not be sent. Please try again.');
+		} finally {
+			setReading(false);
+		}
+	};
+
+	return (
+		<div style={{ ...card, border: '2px solid #dc2626' }} data-testid="documents-again">
+			<div className="font-extrabold text-16">📄 We need your documents again</div>
+			<div className="rounded-xl p-12 mt-8 text-13 font-bold" style={{ background: '#fee2e2', color: '#991b1b' }}>
+				From AfricanShops: “{purchase.documentsAskedAgain}”
+			</div>
+			<div className="text-13 mt-8 mb-8" style={{ color: '#64748b' }}>
+				Your money is safe and still held. Send new copies and we will check them.
+			</div>
+			<div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
+				<DropCard icon="🪪" label="Identity document" file={identity} onPick={setIdentity} testId="again-identity" />
+				<DropCard icon="🏠" label="Proof of address" file={address} onPick={setAddress} testId="again-address" />
+			</div>
+			{problem && (
+				<div className="text-13 font-bold mt-8" style={{ color: '#b91c1c' }}>
+					{problem}
+				</div>
+			)}
+			<ActionButton gap={2} pending={busy} disabled={!identity && !address} onClick={submit}>
+				Send documents
+			</ActionButton>
+		</div>
+	);
+}
+
 /** After the transfer is sent: what we received and where it stands. */
-function Progress({ purchase, account }) {
+function Progress({ purchase, account, messageTo }) {
 	const paid = purchase.totalAmountPaid || 0;
 	const proofs = purchase.paymentProofs || [];
 	const confirmed = purchase.status !== 'PENDING_PAYMENT_VERIFICATION';
-	const finished = purchase.status === 'COMPLETED';
-	let agreements = 'After that';
-	if (finished) agreements = 'Done';
-	else if (confirmed) agreements = 'Next';
-	const seller = [
-		['Our finance team confirms your money arrived', confirmed ? 'Done' : 'Waiting'],
-		['Every agreement is signed and settled', agreements],
-		['The seller is paid', finished ? 'Done' : 'Last']
-	];
+	const seller = sellerSteps(purchase);
 	return (
 		<>
+			{purchase.documentsAskedAgain && <DocumentsAgain purchase={purchase} />}
+			<AgreementCard purchase={purchase} messageTo={messageTo} />
 			<div style={card} data-testid="purchase-progress">
 				<div className="font-extrabold text-16">🧾 Your transfer</div>
 				{proofs.map((p) => (
@@ -478,6 +513,17 @@ function Progress({ purchase, account }) {
 					</div>
 				))}
 			</div>
+			{moneyIsHeld(purchase) && (
+				<div style={{ ...card, background: 'linear-gradient(135deg,#0b2d52,#1d4f86)', color: '#fff' }} data-testid="money-held">
+					<div className="text-13">Your money</div>
+					<div className="font-extrabold" style={{ fontSize: 24 }}>
+						{naira(purchase.totalAmountPaid)}
+					</div>
+					<div className="text-12" style={{ color: '#cfe0f4' }}>
+						Held by AfricanShops. The seller has not been paid.
+					</div>
+				</div>
+			)}
 		</>
 	);
 }
@@ -624,8 +670,8 @@ export default function PurchaseRoom() {
 				</div>
 				{purchase ? (
 					<>
-						<Journey index={stepIndex} />
-						<Progress purchase={purchase} account={quote.account} />
+						<Journey index={stepIndex} documentsAgain={Boolean(purchase?.documentsAskedAgain)} />
+						<Progress purchase={purchase} account={quote.account} messageTo={quote.home?.slug ? `/realestate/listings/${quote.home.slug}/view` : null} />
 					</>
 				) : (
 					<>
