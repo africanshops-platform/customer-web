@@ -19,8 +19,8 @@ const SAYS = {
 	PENDING_DOCUMENT_REVIEW: 'We are reviewing your documents.',
 	DOCUMENTS_APPROVED: 'Documents approved. The agreements are being prepared.',
 	AGREEMENT_PENDING: 'The agreements are being prepared.',
-	AGREEMENT_UPLOADED: 'The agreements are ready for you.',
-	COMPLETED: 'Complete. The home is yours.',
+	AGREEMENT_UPLOADED: 'Your agreement is ready.',
+	COMPLETED: 'Complete. Arrange your keys with the company.',
 	REJECTED: 'This purchase was not accepted.',
 	CANCELLED: 'This purchase was cancelled.'
 };
@@ -47,7 +47,7 @@ function PurchaseCard({ a }) {
 				</div>
 			</div>
 			<StepPills steps={STEPS} step={STEP_OF[a.status] ?? 0} dead={dead} />
-			<div className="text-14 mt-8" style={{ color: dead ? '#b91c1c' : '#334155' }}>{SAYS[a.status]}</div>
+			<div className="text-14 mt-8" style={{ color: dead ? '#b91c1c' : '#334155' }}>{a.documentsAskedAgain ? 'We need your documents again.' : SAYS[a.status]}</div>
 			{!dead && (
 				<div className="mt-8">
 					<div className="flex justify-between text-13 font-bold" style={{ color: '#0f2a4a' }}>
@@ -61,7 +61,7 @@ function PurchaseCard({ a }) {
 			)}
 			{!dead && (
 				<Link to={to} className="inline-block rounded-full px-16 py-8 text-14 font-bold mt-12" style={{ background: '#0f2a4a', color: '#fff', textDecoration: 'none' }}>
-					Open purchase
+					{a.status === 'AGREEMENT_UPLOADED' ? 'Read your agreement' : 'Open purchase'}
 				</Link>
 			)}
 		</div>
