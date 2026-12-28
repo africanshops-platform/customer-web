@@ -19,7 +19,9 @@ describe('OrderBorderTracking', () => {
 	});
 
 	it('draws the corridor, marks cleared posts and says where it is heading', () => {
-		render(<OrderBorderTracking order={{ borderCrossing: steps(1) }} />);
+		render(<OrderBorderTracking order={{ borderCrossing: steps(1), isPacked: true, isShipped: true }} />);
+		expect(screen.getByTestId('track-shipped').textContent).toContain('Seme / Krake');
+		expect(screen.getByTestId('track-arrived').textContent).not.toContain('Seme');
 		expect(screen.getByTestId('border-step-0').textContent).toContain('Cleared');
 		expect(screen.getByTestId('border-step-1').textContent).toContain('On its way here');
 		expect(screen.getByTestId('border-step-2').textContent).not.toContain('Cleared');
