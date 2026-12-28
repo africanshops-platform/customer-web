@@ -14,8 +14,9 @@ import { naira } from '../estateLabels';
 import { ActionButton, fieldStyle } from '../home/SidePanel';
 import ClienttErrorPage from '../../../components/ClienttErrorPage';
 import JourneyNav from '../journey/JourneyNav';
+import { Journey, STEPS } from './Journey';
 
-export const STEPS = ['Accepted', 'Documents', 'Transfer', 'We confirm', 'Agreements', 'Handover'];
+export { STEPS };
 /** Where a purchase stands on the stepper, by its status. No purchase yet = the buyer is at the Transfer step. */
 export const STEP_OF = {
 	PENDING_PAYMENT_VERIFICATION: 3,
@@ -44,29 +45,6 @@ const toDataUrl = (file) =>
 				reader.onerror = reject;
 				reader.readAsDataURL(file);
 			});
-
-export function Journey({ index, documentsAgain = false }) {
-	return (
-		<div className="flex my-16" data-testid="purchase-journey">
-			{STEPS.map((label, i) => {
-				let colour = '#98a2b3';
-				// Asked for again: Documents is the step to do, and nothing after the confirmed money moves on until then.
-				const redo = documentsAgain && STEPS[i] === 'Documents';
-				const done = i < index && !redo;
-				if (done) colour = '#16a34a';
-				else if (redo || (i === index && !documentsAgain)) colour = '#ea580c';
-				return (
-					<div key={label} className="flex-1 min-w-0 text-center text-11 font-extrabold break-words" style={{ color: colour }}>
-						<div className="mx-auto mb-4 flex items-center justify-center rounded-full text-white" style={{ width: 26, height: 26, background: colour }}>
-							{done ? '✓' : i + 1}
-						</div>
-						{label}
-					</div>
-				);
-			})}
-		</div>
-	);
-}
 
 /** Each step of buying has its own colour, one verb as its title and one sentence saying what it is for (reg-345, founder-approved drawing customer-purchase-room-v1). */
 export const STEP_COLOUR = { 1: '#4f46e5', 2: '#0d9488', 3: '#d97706', 4: '#ea580c' };

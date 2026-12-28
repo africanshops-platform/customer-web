@@ -1,6 +1,6 @@
 /* eslint-env jest */
 import { render, screen } from '@testing-library/react';
-import { Journey } from '../PurchaseRoom';
+import { Journey } from '../Journey';
 
 test('documents asked for again: that step is not ticked', () => {
 	render(<Journey index={4} documentsAgain />);
