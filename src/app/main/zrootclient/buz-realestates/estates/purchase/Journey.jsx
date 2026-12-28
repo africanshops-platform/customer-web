@@ -11,7 +11,7 @@ export function Journey({ index, documentsAgain = false }) {
 				if (done) colour = '#16a34a';
 				else if (redo || (i === index && !documentsAgain)) colour = '#ea580c';
 				return (
-					<div key={label} className="flex-1 min-w-0 text-center text-11 font-extrabold break-words" style={{ color: colour }}>
+					<div key={label} className="flex-auto text-center font-extrabold" style={{ color: colour, fontSize: 10, letterSpacing: '-0.2px' }}>
 						<div className="mx-auto mb-4 flex items-center justify-center rounded-full text-white" style={{ width: 26, height: 26, background: colour }}>
 							{done ? '✓' : i + 1}
 						</div>
