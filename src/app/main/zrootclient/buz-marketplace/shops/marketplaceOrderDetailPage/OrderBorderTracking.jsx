@@ -87,6 +87,27 @@ function Posts({ steps, shipped }) {
   );
 }
 
+/** reg-296: where the buyer collects an order that came from abroad. */
+function PickupPoint({ hub, collected }) {
+  const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([hub.name, hub.address].filter(Boolean).join(", "))}`;
+  return (
+    <div
+      data-testid="pickup-point"
+      style={{ marginTop: 14, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 12, padding: 12 }}
+    >
+      {hub.receivedAt && !collected && (
+        <p style={{ margin: "0 0 8px", fontWeight: 800, color: "#c2410c" }}>Your order is ready. Bring your delivery code.</p>
+      )}
+      <small style={muted}>Pick-up point</small>
+      <div style={{ fontWeight: 700 }}>{hub.name}</div>
+      {hub.address && <small style={muted}>{hub.address}</small>}
+      <a href={map} target="_blank" rel="noreferrer" style={{ fontSize: 12.5, fontWeight: 700 }}>
+        Open in maps
+      </a>
+    </div>
+  );
+}
+
 export default function OrderBorderTracking({ order }) {
   const steps = Array.isArray(order?.borderCrossing) ? order.borderCrossing : [];
   if (!steps.length) return null;
@@ -98,7 +119,12 @@ export default function OrderBorderTracking({ order }) {
         { key: "arrived", label: "At the market warehouse", done: !!order.hasArrivedWarehouse, note: "Received in the seller's country" },
         { key: "packaged", label: "Packaged", done: !!order.isPacked, note: "Packed at the warehouse" },
         { key: "shipped", label: "Shipped", done: handed, note: "With the delivery partner", posts: true },
-        { key: "delivered", label: "Delivered", done: !!order.isDelivered, note: "You have it" },
+        ...(order.destinationHub
+          ? [
+              { key: "hub", label: `At ${order.destinationHub.name}`, done: !!order.destinationHub.receivedAt, note: "Waiting for you there" },
+              { key: "delivered", label: "Collected", done: !!order.isDelivered, note: "You have it" },
+            ]
+          : [{ key: "delivered", label: "Delivered", done: !!order.isDelivered, note: "You have it" }]),
       ]
     : [
         { key: "packaged", label: "Packaged", done: !!order.isPacked, note: "The seller has packed it" },
@@ -132,6 +158,7 @@ export default function OrderBorderTracking({ order }) {
           </div>
         ))}
       </div>
+      {order.destinationHub && <PickupPoint hub={order.destinationHub} collected={!!order.isDelivered} />}
     </Panel>
   );
 }

@@ -42,4 +42,12 @@ describe('OrderBorderTracking', () => {
 		expect(container.querySelector('button')).toBeNull();
 		expect(container.textContent).not.toMatch(/admin/i);
 	});
+
+	it('shows the pick-up hub and asks for the code once the parcel is there (reg-296)', () => {
+		const order = { borderCrossing: steps(3), warehouseRouted: true, fulfillmentStage: 'HANDED_TO_LOGISTICS', destinationHub: { name: 'Makola Market Hub', address: 'Accra Central', receivedAt: '2026-12-29T10:00:00Z' } };
+		render(<OrderBorderTracking order={order} />);
+		expect(screen.getByTestId('track-hub').textContent).toContain('At Makola Market Hub');
+		expect(screen.getByTestId('track-delivered').textContent).toContain('Collected');
+		expect(screen.getByTestId('pickup-point').textContent).toContain('Bring your delivery code');
+	});
 });
