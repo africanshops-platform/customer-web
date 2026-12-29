@@ -33,6 +33,9 @@ export const isWarehouseRouted = (order) => Boolean(order?.warehouseRouted);
 export function warehouseTimeline(order) {
   const rank = rankOf(order?.fulfillmentStage);
   const staged = rank >= rankOf('STAGED_FOR_DISPATCH');
+  // reg-296: an order going abroad is collected at a partner hub, so the last step says so.
+  const hub = order?.destinationHub;
+  const toHub = hub?.receivedAt ? `Ready at ${hub.name}` : `Going to ${hub?.name}`;
 
   return [
     {
@@ -65,10 +68,10 @@ export function warehouseTimeline(order) {
     },
     {
       key: 'delivery',
-      label: 'Delivery',
+      label: hub ? 'Collection' : 'Delivery',
       state: stateOf(order?.isDelivered, staged),
-      doneText: '✓ Delivered',
-      activeText: 'Waiting for a delivery partner…'
+      doneText: hub ? '✓ Collected' : '✓ Delivered',
+      activeText: hub ? toHub : 'Waiting for a delivery partner…'
     }
   ];
 }
