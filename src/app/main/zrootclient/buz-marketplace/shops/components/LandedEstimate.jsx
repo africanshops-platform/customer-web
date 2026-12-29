@@ -56,15 +56,37 @@ export default function LandedEstimate({ from, to, goods, freight }) {
         are not part of what you pay here.
       </p>
       <Row label="Value at the border (goods, delivery, insurance)" value={naira(e.borderValue)} />
-      <Row
-        label={none ? "Import duty" : "Import duty without an ECOWAS origin certificate"}
-        value={money(plain.duty)}
-      />
-      <Row label={none ? "Import levies" : "Community levy"} value={money(certified.levy)} />
-      <Row
-        label={none ? "VAT and levies" : "VAT and levies, certified goods"}
-        value={money(certified.vat)}
-      />
+      {e.charges ? (
+        // reg-411: whatever charges are switched on for this route, in order.
+        e.charges.map((line) => {
+          const waived = line.certificateWaives && !none;
+          const differs = !none && line.amount !== line.amountWithCertificate;
+          const label = waived
+            ? `${line.name} without an ECOWAS origin certificate`
+            : differs
+              ? `${line.name}, certified goods`
+              : line.name;
+          return (
+            <Row
+              key={line.name}
+              label={label}
+              value={money(waived ? line.amount : line.amountWithCertificate)}
+            />
+          );
+        })
+      ) : (
+        <>
+          <Row
+            label={none ? "Import duty" : "Import duty without an ECOWAS origin certificate"}
+            value={money(plain.duty)}
+          />
+          <Row label={none ? "Import levies" : "Community levy"} value={money(certified.levy)} />
+          <Row
+            label={none ? "VAT and levies" : "VAT and levies, certified goods"}
+            value={money(certified.vat)}
+          />
+        </>
+      )}
       {!none && (
         <Row
           label="Likely landed cost, certified goods"

@@ -58,4 +58,26 @@ describe("LandedEstimate", () => {
     render(<LandedEstimate from="a" to="b" goods={900} freight={100} />);
     expect(screen.getByText(/has left ECOWAS/)).toBeInTheDocument();
   });
+
+  it("lists whatever charges are on, including a new one (reg-411)", () => {
+    const line = (name, amount, amountWithCertificate, certificateWaives = false) => ({ name, amount, amountWithCertificate, certificateWaives });
+    useQuery.mockReturnValue({
+      data: {
+        data: {
+          available: true,
+          fromCountry: "Nigeria",
+          toCountry: "Ghana",
+          borderValue: 1000,
+          currency: "GHS",
+          charges: [line("Import duty", 200, 0, true), line("Port handling fee", 1500, 1500)],
+          withCertificate: part(2500),
+          withoutCertificate: part(2700),
+        },
+      },
+    });
+    render(<LandedEstimate from="a" to="b" goods={900} freight={100} />);
+    expect(screen.getByText("Port handling fee")).toBeInTheDocument();
+    expect(screen.getByText(/Import duty without/)).toBeInTheDocument();
+    expect(screen.queryByText("Community levy")).toBeNull();
+  });
 });
