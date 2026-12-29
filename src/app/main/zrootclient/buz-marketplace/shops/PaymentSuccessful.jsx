@@ -78,7 +78,7 @@ function PaymentSuccessful({ userName = 'Guest', order, orderId, userEmail, deli
 							<button type="button" onClick={copy} style={{ border: `1px solid ${LINE}`, background: '#fff', borderRadius: 99, padding: '7px 14px', fontWeight: 800, color: O, cursor: 'pointer' }}>{copied ? 'Copied' : 'Copy'}</button>
 						</div>
 						<div style={{ padding: '0 16px 16px', fontSize: 14 }}>
-							{[['Items', money(itemsPrice)], ['Delivery', money(shipping)], ['VAT (7.5%)', money(vat)], ['Transaction fee', fee > 0 ? money(fee) : 'Free']].map(([k, v]) => (
+							{[['Items', money(itemsPrice)], ['Delivery', money(shipping)], [Number(vat) > 0 ? 'VAT' : 'VAT (none charged)', money(vat)], ['Transaction fee', fee > 0 ? money(fee) : 'Free']].map(([k, v]) => (
 								<div key={k} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', color: '#6b6358' }}><span>{k}</span><span>{v}</span></div>
 							))}
 							<div style={{ display: 'flex', justifyContent: 'space-between', borderTop: `1px solid ${LINE}`, marginTop: 4, paddingTop: 9, fontWeight: 800, fontSize: 16 }}><span>Total paid</span><span>{money(total)}</span></div>
