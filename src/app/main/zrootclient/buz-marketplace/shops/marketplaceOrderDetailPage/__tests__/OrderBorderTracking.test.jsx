@@ -27,6 +27,16 @@ describe('OrderBorderTracking', () => {
 		expect(screen.getByTestId('border-step-2').textContent).not.toContain('Cleared');
 	});
 
+	it('a warehouse order is at the warehouse first and Shipped only once handed to the delivery partner', () => {
+		const order = { warehouseRouted: true, isShipped: true, hasArrivedWarehouse: true, fulfillmentStage: 'PACKED', borderCrossing: steps(0) };
+		const { rerender } = render(<OrderBorderTracking order={order} />);
+		expect(screen.getByTestId('track-arrived').textContent).toContain('market warehouse');
+		expect(screen.getByTestId('track-shipped').textContent).toContain('Waiting');
+		expect(screen.queryByText('On its way here')).toBeNull();
+		rerender(<OrderBorderTracking order={{ ...order, fulfillmentStage: 'HANDED_TO_LOGISTICS' }} />);
+		expect(screen.getByTestId('border-step-0').textContent).toContain('On its way here');
+	});
+
 	it('offers nothing to press and never names an admin', () => {
 		const { container } = render(<OrderBorderTracking order={{ borderCrossing: steps(2) }} />);
 		expect(container.querySelector('button')).toBeNull();

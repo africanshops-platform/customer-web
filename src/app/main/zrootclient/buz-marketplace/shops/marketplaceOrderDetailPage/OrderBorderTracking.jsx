@@ -90,20 +90,30 @@ function Posts({ steps, shipped }) {
 export default function OrderBorderTracking({ order }) {
   const steps = Array.isArray(order?.borderCrossing) ? order.borderCrossing : [];
   if (!steps.length) return null;
-  const stages = [
-    { label: "Packaged", done: !!order.isPacked, note: "The seller has packed it" },
-    { label: "Shipped", done: !!order.isShipped, note: "It has left the seller" },
-    { label: "Arrived", done: !!order.hasArrivedWarehouse, note: "At your pickup point" },
-    { label: "Delivered", done: !!order.isDelivered, note: "You have it" },
-  ];
+  // An order through a market warehouse moves differently: the seller sends to the hub, and it only leaves the country once the hub hands it over.
+  const handed = ["HANDED_TO_LOGISTICS", "COMPLETED"].includes(order.fulfillmentStage);
+  const stages = order.warehouseRouted
+    ? [
+        { key: "sent", label: "Sent to the market warehouse", done: !!order.isShipped, note: "The seller has sent it" },
+        { key: "arrived", label: "At the market warehouse", done: !!order.hasArrivedWarehouse, note: "Received in the seller's country" },
+        { key: "packaged", label: "Packaged", done: !!order.isPacked, note: "Packed at the warehouse" },
+        { key: "shipped", label: "Shipped", done: handed, note: "With the delivery partner", posts: true },
+        { key: "delivered", label: "Delivered", done: !!order.isDelivered, note: "You have it" },
+      ]
+    : [
+        { key: "packaged", label: "Packaged", done: !!order.isPacked, note: "The seller has packed it" },
+        { key: "shipped", label: "Shipped", done: !!order.isShipped, note: "It has left the seller", posts: true },
+        { key: "arrived", label: "Arrived", done: !!order.hasArrivedWarehouse, note: "At your pickup point" },
+        { key: "delivered", label: "Delivered", done: !!order.isDelivered, note: "You have it" },
+      ];
 
   return (
     <Panel icon="📦" title="Tracking">
       <div data-testid="border-tracking">
         {stages.map((stage, i) => (
           <div
-            key={stage.label}
-            data-testid={`track-${stage.label.toLowerCase()}`}
+            key={stage.key}
+            data-testid={`track-${stage.key}`}
             style={{
               display: "flex",
               gap: 10,
@@ -117,7 +127,7 @@ export default function OrderBorderTracking({ order }) {
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 700 }}>{stage.label}</div>
               <small style={muted}>{stage.done ? stage.note : "Waiting"}</small>
-              {stage.label === "Shipped" && <Posts steps={steps} shipped={stage.done} />}
+              {stage.posts && <Posts steps={steps} shipped={stage.done} />}
             </div>
           </div>
         ))}
