@@ -100,12 +100,27 @@ export function packingStarted(order) {
 /** The customer may cancel an item only before packing starts (the server enforces the same rule). */
 export const canCancelItem = (order, item) => !item?.isCanceled && !item?.isDelivered && !packingStarted(order);
 
-/** What to tell the customer about an item that is no longer coming. */
-export function droppedLabel(reason) {
-	if (reason === 'CANCELED_BY_CUSTOMER') return 'Cancelled — refund requested';
+const timeOf = (when) =>
+	new Date(when).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
 
-	return reason ? 'Unavailable — refund on its way' : 'Cancelled';
+/** Where an item that did not come stands: the seller is asked first, then other sellers, and only then the refund (reg-335). */
+export function droppedLabel(item) {
+	if (item?.supplyState === 'CHASING') {
+		return `Delayed. We are asking the seller${item.supplyBy ? `, you will hear by ${timeOf(item.supplyBy)}` : ''}`;
+	}
+
+	if (item?.supplyState === 'OPEN_GAP') {
+		return `Looking for another seller${item.supplyBy ? ` until ${timeOf(item.supplyBy)}` : ''}`;
+	}
+
+	if (item?.droppedReason === 'CANCELED_BY_CUSTOMER') return 'Cancelled, refund requested';
+
+	return item?.droppedReason ? 'Unavailable, refund started' : 'Cancelled';
 }
+
+/** The buyer may take their money back instead of waiting for another seller. */
+export const canTakeRefund = (item) =>
+	Boolean(item?.isCanceled && !item.isRefundRequested && !item.refundDisputeId && (!item.droppedReason || item.supplyState === 'OPEN_GAP'));
 
 /**
  * The post-delivery complaint window (48h). `open`: the customer can still report an issue (a hold is placed

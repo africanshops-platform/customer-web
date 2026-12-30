@@ -10,7 +10,7 @@ import RaiseDisputeDialog from 'src/app/main/zrootclient/buz-disputes/RaiseDispu
 import { paymentSummary } from 'src/app/main/zrootclient/shared/paymentSummary';
 import { DeliveryCodePanel } from '../../components/DeliveryCodeCard';
 import OrderShell, { Fact, OrderHero, OrderState, Panel } from '../../../shared-activity/OrderShell';
-import { canCancelItem, complaintWindow, droppedLabel, isWarehouseRouted, warehouseStatusLabel, warehouseTimeline } from './shared-components/orderTracking';
+import { canCancelItem, canTakeRefund, complaintWindow, droppedLabel, isWarehouseRouted, warehouseStatusLabel, warehouseTimeline } from './shared-components/orderTracking';
 
 /** One goods order. */
 function MarketplaceOrderDetailWithSidebarsContentScrollPage() {
@@ -129,7 +129,7 @@ function MarketplaceOrderDetailWithSidebarsContentScrollPage() {
                   {orderItem.isDelivered || userOrder.isDelivered ? '✓ Delivered' : routed ? warehouseStatusLabel(userOrder) : state}
                 </span>
               )}
-              {orderItem.isCanceled && <span className="agh-pill grey">{droppedLabel(orderItem.droppedReason)}</span>}
+              {orderItem.isCanceled && <span className="agh-pill grey">{droppedLabel(orderItem)}</span>}
               {orderItem.isRefundRequested && <span className="agh-pill blue">Refund pending</span>}
             </div>
             <strong>₦{formatCurrency(orderItem.price * orderItem.quantity)}</strong>
@@ -138,8 +138,8 @@ function MarketplaceOrderDetailWithSidebarsContentScrollPage() {
             {canCancelItem(userOrder, orderItem) && (
               <button type="button" className="agd-btn danger" onClick={() => handleCancelDialogOpen(orderItem.id)}>Cancel item</button>
             )}
-            {orderItem.isCanceled && !orderItem.droppedReason && !orderItem.isRefundRequested && (
-              <button type="button" className="agd-btn" onClick={() => handleRefundDialogOpen(orderItem._id)}>Request refund</button>
+            {canTakeRefund(orderItem) && (
+              <button type="button" className="agd-btn" onClick={() => handleRefundDialogOpen(orderItem.id)}>{orderItem.supplyState === 'OPEN_GAP' ? 'Refund me instead' : 'Request refund'}</button>
             )}
           </div>
         </Panel>
