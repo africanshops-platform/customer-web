@@ -113,6 +113,8 @@ export function droppedLabel(item) {
 		return `Looking for another seller${item.supplyBy ? ` until ${timeOf(item.supplyBy)}` : ''}`;
 	}
 
+	if (item?.supplyState === 'CLAIMING') return 'Another seller is taking it';
+
 	if (item?.droppedReason === 'CANCELED_BY_CUSTOMER') return 'Cancelled, refund requested';
 
 	return item?.droppedReason ? 'Unavailable, refund started' : 'Cancelled';
