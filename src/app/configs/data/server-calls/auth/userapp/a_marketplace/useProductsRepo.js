@@ -349,13 +349,19 @@ export function useGetAuthUserSealedOrders() {
 	return useQuery(['__authuser_sealed_orders'], () => getUserSealedOrderItems(), { staleTime: 15000 });
 }
 
+/** The hub, the seller or another seller still has to decide about an item of this order (reg-335). */
+const hasWaitingItem = (data) =>
+	(data?.data?.order?.orderItems ?? []).some((i) => ['CHASING', 'OPEN_GAP', 'CLAIMING'].includes(i.supplyState));
+
 /** *Get orders and order items  */
 export function useGetAuthUserOrderItems(orderId) {
 	// if(!orderId || orderId === 'new'){
 	//   return {};
 	// }
 	return useQuery(['__authuser_order_items', orderId], () => getPlacedOrders(orderId), {
-		enabled: Boolean(orderId)
+		enabled: Boolean(orderId),
+		// An item can be offered to another seller or claimed while the page is open.
+		refetchInterval: (data) => (hasWaitingItem(data) ? 30000 : false)
 	});
 }
 
@@ -381,10 +387,12 @@ export function useCancleOrderItem() {
 				} else {
 					toast.info('something unexpected happened');
 				}
+			},
+			// Must sit in this same object: as a third argument it was ignored, so a refusal showed nothing.
+			onError: (error) => {
+				handleNestJSError(error);
+				queryClient.invalidateQueries(['__authuser_order_items']);
 			}
-		},
-		{
-			onError: handleNestJSError
 		}
 	);
 }
@@ -408,10 +416,12 @@ export function useRequestRefundOnOrderItem() {
 				} else {
 					toast.info('something unexpected happened');
 				}
+			},
+			// Must sit in this same object: as a third argument it was ignored, so a refusal showed nothing.
+			onError: (error) => {
+				handleNestJSError(error);
+				queryClient.invalidateQueries(['__authuser_order_items']);
 			}
-		},
-		{
-			onError: handleNestJSError
 		}
 	);
 }
