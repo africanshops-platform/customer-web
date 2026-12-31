@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import StayPage from '../../buz-bookings/user-reservations/userReservationDetailPage/UserReservationDetailWithSidebarsContentScrollPage';
 import FoodPage from '../../buz-foodmart/foodmartOrderDetailPage/FoodmartOrderDetailWithSidebarsContentScrollPage';
@@ -8,6 +8,8 @@ import GoodsPage from '../../buz-marketplace/shops/marketplaceOrderDetailPage/Ma
 const mockCancel = jest.fn();
 let mockFood;
 const mockCancelFood = jest.fn();
+const mockConfirm = jest.fn();
+jest.mock('app/shared-components/confirm', () => ({ ...jest.requireActual('app/shared-components/confirm'), confirm: (...a) => mockConfirm(...a) }));
 jest.mock('app/configs/data/server-calls/auth/userapp/a_foodmart/useFoodMartsRepo', () => ({
 	useGetAuthUserFoodOrdersAndItems: () => ({ data: { data: { rcs_order: mockFood } } }),
 	useGetMartMenu: () => ({}),
@@ -103,9 +105,9 @@ describe('Goods order page', () => {
 });
 
 describe('Stay page', () => {
-	it('shows the booked stay and cancels only after the customer confirms', () => {
+	it('shows the booked stay and cancels only after the customer confirms', async () => {
 		mockStay = { id: 'r1', bookingPropertyName: 'Rooms Sunnyside', totalPrice: 14000, startDate: new Date(Date.now() + 10 * 86400000).toISOString() };
-		const ask = jest.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+		mockConfirm.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
 		render(
 			<MemoryRouter>
 				<StayPage />
@@ -115,26 +117,25 @@ describe('Stay page', () => {
 		expect(screen.getByText('stay codes')).toBeInTheDocument();
 		const button = screen.getByRole('button', { name: 'Cancel this reservation' });
 		fireEvent.click(button);
+		await waitFor(() => expect(mockConfirm).toHaveBeenCalledTimes(1));
 		expect(mockCancelStay).not.toHaveBeenCalled();
 		fireEvent.click(button);
-		expect(mockCancelStay).toHaveBeenCalledWith({ reservationId: 'r1', isPaid: false });
-		ask.mockRestore();
+		await waitFor(() => expect(mockCancelStay).toHaveBeenCalledWith({ reservationId: 'r1', isPaid: false }));
 	});
 });
 
 describe('Stay page, paid booking (reg-166)', () => {
-	it('a paid stay more than 48 hours away cancels through the paid route flag and says what is refunded', () => {
+	it('a paid stay more than 48 hours away cancels through the paid route flag and says what is refunded', async () => {
 		mockStay = { id: 'r2', isPaid: true, bookingPropertyName: 'Sunnyvale', totalPrice: 66000, startDate: new Date(Date.now() + 10 * 86400000).toISOString() };
-		const ask = jest.spyOn(window, 'confirm').mockReturnValueOnce(true);
+		mockConfirm.mockResolvedValueOnce(true);
 		render(
 			<MemoryRouter>
 				<StayPage />
 			</MemoryRouter>
 		);
 		fireEvent.click(screen.getByRole('button', { name: 'Cancel this reservation' }));
-		expect(ask).toHaveBeenCalledWith(expect.stringMatching(/stay price will be refunded.*not refunded/i));
-		expect(mockCancelStay).toHaveBeenCalledWith({ reservationId: 'r2', isPaid: true });
-		ask.mockRestore();
+		await waitFor(() => expect(mockCancelStay).toHaveBeenCalledWith({ reservationId: 'r2', isPaid: true }));
+		expect(JSON.stringify(mockConfirm.mock.calls.at(-1))).toMatch(/stay price and the VAT will be refunded.*not refunded/i);
 	});
 
 	it('inside 48 hours there is no cancel button and the page says why', () => {
