@@ -46,7 +46,7 @@
 .agd-leg{margin-top:10px}
 /* reg-431: photos at delivery, and reporting a problem (right side on wide screens, centre on narrow ones) */
 .agd-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:10px}
-.agd-photos a{color:inherit!important;text-decoration:none!important}
+.agd-photos a{color:inherit!important;text-decoration:none!important;background:none!important;border:0!important}
 .agd-photos .pic{position:relative;display:block;height:170px;border-radius:14px;overflow:hidden;background:#e5e7eb;margin-bottom:6px}
 .agd-photos img{width:100%;height:100%;object-fit:cover}
 .agd-photos .pic small{position:absolute;left:8px;bottom:8px;background:#000000a6;color:#fff;border-radius:7px;padding:2px 8px;font-weight:700}
