@@ -75,6 +75,16 @@ function DisputeDetailPage() {
 
               <Typography className="whitespace-pre-wrap">{dispute.description}</Typography>
 
+              {dispute.photos?.length > 0 && (
+                <div className="flex flex-wrap gap-10">
+                  {dispute.photos.map((p, i) => (
+                    <a key={p.id} href={p.url} target="_blank" rel="noreferrer">
+                      <img src={p.url} alt={`Yours, ${i + 1}`} style={{ width: 110, height: 110, objectFit: "cover", borderRadius: 12 }} />
+                    </a>
+                  ))}
+                </div>
+              )}
+
               {dispute.resolutionNote && (
                 <Box className="p-16 rounded-lg" sx={{ bgcolor: "success.light" }}>
                   <Typography variant="caption" color="text.secondary">

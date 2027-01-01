@@ -38,7 +38,7 @@ function Leads() {
 }
 
 /** The right side of the activity pages: help requests in the top half, listings in the bottom half. */
-function RightRail({ noun, help }) {
+function RightRail({ noun, help, report }) {
 	const mine = useQuery('help-mine', mySupportTickets);
 	const requests = (mine?.data?.data?.items || []).slice(0, 4);
 
@@ -46,6 +46,7 @@ function RightRail({ noun, help }) {
 		<div className="aac-split">
 			<section className="aac-half agh-side">
 				<h3>🛟 Need help?</h3>
+				{report}
 				<p>{help ? `Tell us about this ${noun}. Our replies appear below.` : `Press Get help on the ${noun}, or send a general request.`}</p>
 				{help || (
 					<Link to="/help/new" className="agh-new">Start a request</Link>
