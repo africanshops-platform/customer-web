@@ -277,7 +277,7 @@ function BookingDetailPage() {
       aside={
         mapPin ? (
           <div className="agd-map">
-            <EngineeringShopFinderMap shops={[mapPin]} userPosition={null} />
+            <EngineeringShopFinderMap shops={[mapPin]} />
           </div>
         ) : null
       }

@@ -251,7 +251,7 @@ function ShopDetailMapSidebar({ shop }) {
 
       <div className="flex-1 rounded-2xl overflow-hidden shadow-2xl">
         {hasCoords ? (
-          <EngineeringShopFinderMap shops={[shop]} userPosition={null} />
+          <EngineeringShopFinderMap shops={[shop]} />
         ) : (
           <div className="w-full h-full rounded-2xl bg-white flex items-center justify-center text-gray-400">
             Location not set for this shop yet

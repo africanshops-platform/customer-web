@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Chip, CircularProgress, IconButton, Typography } from "@mui/material";
 import BuildIcon from "@mui/icons-material/Build";
-import MyLocationIcon from "@mui/icons-material/MyLocation";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import MapOutlinedIcon from "@mui/icons-material/MapOutlined";
@@ -18,9 +17,10 @@ import FusePageSimpleWithMargin from "@fuse/core/FusePageSimple/FusePageSimpleWi
 import useThemeMediaQuery from "@fuse/hooks/useThemeMediaQuery";
 import useGetEngineeringShops from "app/configs/data/server-calls/engineering/useEngineeringShopsRepo";
 import EngineeringShopFinderMap from "../components/maps/EngineeringShopFinderMap";
-import { haversineKm, formatDistance } from "../utils/geo";
-
-const ABUJA = [9.0765, 7.3986];
+import { formatDistance } from "../utils/geo";
+import { shopsNear } from "../utils/shopsNear";
+import NearMeBar from "../../shared-near/NearMeBar";
+import useNearMe from "../../shared-near/useNearMe";
 
 const SPECIALTIES = [
   { value: null, label: "All specialties", icon: AppsIcon },
@@ -117,7 +117,7 @@ function ShopCard({ shop, onClick }) {
   );
 }
 
-function ShopFinderHeader({ isPlaceholderLocation, locLoading, onToggleFilters, onToggleMap }) {
+function ShopFinderHeader({ onToggleFilters, onToggleMap }) {
   return (
     <div
       className="w-full text-white py-10 px-6 sm:px-10"
@@ -138,16 +138,6 @@ function ShopFinderHeader({ isPlaceholderLocation, locLoading, onToggleFilters, 
             Cars, generators, or heavy diesel equipment — find a nearby engineering shop, register
             your machine, and book a service.
           </p>
-          {isPlaceholderLocation && !locLoading && (
-            <div className="mt-3">
-              <Chip
-                icon={<MyLocationIcon sx={{ fontSize: "0.9rem" }} />}
-                label="Showing shops around Abuja — enable location for results near you"
-                size="small"
-                sx={{ backgroundColor: "rgba(255,255,255,0.15)", color: "white", "& .MuiChip-icon": { color: "white" } }}
-              />
-            </div>
-          )}
         </div>
 
         {onToggleMap && (
@@ -219,7 +209,7 @@ function ShopFinderFilterSidebar({ selectedSpecialty, onSelectSpecialty }) {
   );
 }
 
-function ShopFinderContent({ isLoading, isError, shops, onSelectShop }) {
+function ShopFinderContent({ isLoading, isError, shops, near, radiusKm, onSelectShop }) {
   if (isLoading) {
     return (
       <div className="w-full flex items-center justify-center py-24">
@@ -239,8 +229,10 @@ function ShopFinderContent({ isLoading, isError, shops, onSelectShop }) {
         style={{ background: "linear-gradient(180deg, #fafaf9 0%, #fff7ed 100%)" }}
       >
         <DirectionsCarFilledIcon sx={{ fontSize: "3.5rem", color: "#fdba74" }} />
-        <h2 className="text-lg font-bold text-gray-900 mt-4">No repair shops match that filter yet</h2>
-        <p className="text-gray-500 mt-1 max-w-sm">Try a different specialty, or check back soon as more shops join the platform.</p>
+        <h2 className="text-lg font-bold text-gray-900 mt-4">{near ? `No repair shops within ${radiusKm} km` : "No repair shops match that filter yet"}</h2>
+        <p className="text-gray-500 mt-1 max-w-sm">{near
+            ? "Try another distance, place or specialty."
+            : "Try a different specialty, or check back soon as more shops join the platform."}</p>
       </div>
     );
   }
@@ -260,7 +252,7 @@ function ShopFinderContent({ isLoading, isError, shops, onSelectShop }) {
  * orange-branded instead of blue, so the map genuinely takes the full
  * screen height the same way it does on the Bookings page.
  */
-function ShopFinderMapSidebar({ shops, userPosition, isPlaceholderLocation, onSelectShop }) {
+function ShopFinderMapSidebar({ shops, near, radiusKm, userPoint }) {
   return (
     <div
       className="flex flex-col h-screen p-6"
@@ -282,9 +274,9 @@ function ShopFinderMapSidebar({ shops, userPosition, isPlaceholderLocation, onSe
       <div className="flex-1 rounded-2xl overflow-hidden shadow-2xl">
         <EngineeringShopFinderMap
           shops={shops}
-          userPosition={userPosition}
-          isPlaceholderLocation={isPlaceholderLocation}
-          onSelectShop={onSelectShop}
+          near={near}
+          radiusKm={radiusKm}
+          userPoint={userPoint}
         />
       </div>
 
@@ -311,57 +303,23 @@ function ShopFinderPage() {
   const isMobile = useThemeMediaQuery((theme) => theme.breakpoints.down("lg"));
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(!isMobile);
   const [rightSidebarOpen, setRightSidebarOpen] = useState(!isMobile);
-  const [userPosition, setUserPosition] = useState(null);
-  const [locLoading, setLocLoading] = useState(true);
-  const [isPlaceholderLocation, setIsPlaceholderLocation] = useState(false);
   const [selectedSpecialty, setSelectedSpecialty] = useState(null);
+  const nm = useNearMe();
+  const { near, radiusKm, widenIfEmpty } = nm;
 
   useEffect(() => {
     setLeftSidebarOpen(!isMobile);
     setRightSidebarOpen(!isMobile);
   }, [isMobile]);
 
-  useEffect(() => {
-    if (!navigator?.geolocation) {
-      setIsPlaceholderLocation(true);
-      setLocLoading(false);
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setUserPosition([pos.coords.latitude, pos.coords.longitude]);
-        setLocLoading(false);
-      },
-      () => {
-        setIsPlaceholderLocation(true);
-        setLocLoading(false);
-      },
-      { timeout: 10000, maximumAge: 60000 },
-    );
-  }, []);
-
-  const effectiveUserPosition = userPosition ?? (isPlaceholderLocation ? ABUJA : null);
-
   const { data: shopsResp, isLoading, isError } = useGetEngineeringShops(selectedSpecialty);
-  const rawShops = shopsResp?.data || [];
+  // The server sends every live shop, so the distance and the radius are worked out here, as the phone app does.
+  const shops = useMemo(() => shopsNear(shopsResp?.data, near?.point, radiusKm), [shopsResp, near, radiusKm]);
 
-  const shops = useMemo(() => {
-    const withDistance = rawShops.map((shop) => {
-      const hasCoords = shop.latitude != null && shop.longitude != null;
-      const distanceKm =
-        hasCoords && effectiveUserPosition
-          ? haversineKm(effectiveUserPosition[0], effectiveUserPosition[1], shop.latitude, shop.longitude)
-          : null;
-      return { ...shop, distanceKm };
-    });
-
-    return withDistance.sort((a, b) => {
-      if (a.distanceKm == null && b.distanceKm == null) return 0;
-      if (a.distanceKm == null) return 1;
-      if (b.distanceKm == null) return -1;
-      return a.distanceKm - b.distanceKm;
-    });
-  }, [rawShops, effectiveUserPosition]);
+  // Nothing in the radius: widen step by step rather than leave an empty list (5 > 10 > 25 > 50 km).
+  useEffect(() => {
+    if (near && !isLoading && !isError && shops.length === 0) widenIfEmpty();
+  }, [near, isLoading, isError, shops.length, widenIfEmpty]);
 
   const handleSelectShop = (id) => navigate(`/engineering/shops/${id}`);
 
@@ -369,19 +327,35 @@ function ShopFinderPage() {
     <Root
       header={
         <ShopFinderHeader
-          isPlaceholderLocation={isPlaceholderLocation}
-          locLoading={locLoading}
           onToggleFilters={isMobile ? () => setLeftSidebarOpen((v) => !v) : undefined}
           onToggleMap={isMobile ? () => setRightSidebarOpen((v) => !v) : undefined}
         />
       }
       content={
-        <ShopFinderContent
-          isLoading={isLoading || locLoading}
-          isError={isError}
-          shops={shops}
-          onSelectShop={handleSelectShop}
-        />
+        <div className="flex flex-col w-full">
+          <div className="px-6 sm:px-10 pt-6">
+            <NearMeBar
+              near={near}
+              radiusKm={radiusKm}
+              widenedFrom={nm.widenedFrom}
+              status={nm.gps.status}
+              total={shops.length}
+              isLoading={isLoading}
+              onUseMyLocation={nm.useMyLocation}
+              onPickPlace={nm.pickPlace}
+              onRadius={nm.changeRadius}
+              onClear={nm.clear}
+            />
+          </div>
+          <ShopFinderContent
+            isLoading={isLoading}
+            isError={isError}
+            shops={shops}
+            near={near}
+            radiusKm={radiusKm}
+            onSelectShop={handleSelectShop}
+          />
+        </div>
       }
       leftSidebarOpen={leftSidebarOpen}
       leftSidebarOnClose={() => setLeftSidebarOpen(false)}
@@ -393,9 +367,9 @@ function ShopFinderPage() {
       rightSidebarContent={
         <ShopFinderMapSidebar
           shops={shops}
-          userPosition={effectiveUserPosition}
-          isPlaceholderLocation={isPlaceholderLocation}
-          onSelectShop={handleSelectShop}
+          near={near}
+          radiusKm={radiusKm}
+          userPoint={nm.gps.position}
         />
       }
       scroll="content"

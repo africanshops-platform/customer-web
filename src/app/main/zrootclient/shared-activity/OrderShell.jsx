@@ -86,7 +86,7 @@ export function OrderState({ isLoading, isError, missing, noun }) {
 }
 
 /** One order, stay or repair job (reg-091): the activity sidebar left, the record centre, help and listings right; any map sits under the record. */
-function OrderShell({ kind, noun, help, aside, children }) {
+function OrderShell({ kind, noun, help, report, aside, children }) {
 	const list = ACTIVITY.find((a) => a.kind === kind) || ACTIVITY[0];
 	const isMobile = useThemeMediaQuery((theme) => theme.breakpoints.down('lg'));
 	const [leftOpen, setLeftOpen] = useState(!isMobile);
@@ -116,7 +116,7 @@ function OrderShell({ kind, noun, help, aside, children }) {
 			leftSidebarContent={<ActivitySidebar kind={kind} />}
 			rightSidebarOpen={rightOpen}
 			rightSidebarOnClose={() => setRightOpen(false)}
-			rightSidebarContent={<RightRail noun={noun} help={help ? <GetHelp {...help} /> : null} />}
+			rightSidebarContent={<RightRail noun={noun} report={report} help={help ? <GetHelp {...help} /> : null} />}
 			scroll="content"
 		/>
 	);

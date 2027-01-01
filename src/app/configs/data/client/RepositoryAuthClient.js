@@ -911,3 +911,8 @@ export const cancelEstateViewingApi = (id) => AuthApi().put(`/real-estate/viewin
 
 /** Empty the signed-in buyer's marketplace cart (reg-358). The server clears the caller's own cart whatever the id in the path. */
 export const clearCommodityCartApi = () => AuthApi().put('/cart-session/all/clear-cart');
+
+/** reg-431: photos of the items, taken when the order was handed over. */
+export const getDeliveryProofApi = (orderId) => AuthApi().get(`/user-orders/${orderId}/delivery-proof`);
+export const answerDeliveryProofApi = (orderId, answer) => AuthApi().put(`/user-orders/${orderId}/delivery-proof/answer`, { answer });
+export const allowBuyerPhotoApi = (orderId, allowed) => AuthApi().put(`/user-orders/${orderId}/delivery-proof/buyer-photo`, { allowed });
