@@ -36,6 +36,15 @@ jest.mock('app/configs/data/server-calls/auth/userapp/a_marketplace/useProductsR
 	useCancleOrderItem: () => ({ mutate: mockCancel }),
 	useRequestRefundOnOrderItem: () => ({ mutate: jest.fn() })
 }));
+let mockProof = {};
+const mockAnswer = jest.fn();
+const mockAllow = jest.fn();
+jest.mock('app/configs/data/server-calls/auth/userapp/a_marketplace/useDeliveryProof', () => ({
+	useDeliveryProof: () => mockProof,
+	useAnswerDeliveryProof: () => ({ mutate: mockAnswer }),
+	useAllowBuyerPhoto: () => ({ mutate: mockAllow })
+}));
+jest.mock('src/app/main/zrootclient/buz-disputes/ReportGoodsDialog', () => () => null);
 jest.mock('app/configs/data/client/RepositoryAuthClient', () => ({}));
 jest.mock('app/configs/data/client/RepositoryClient', () => ({}));
 jest.mock('react-query', () => ({ useQuery: () => ({ data: undefined }) }));
@@ -72,6 +81,36 @@ describe('Order page names', () => {
 			const used = fs.readFileSync(`${__dirname}/../../${f}`, 'utf8').match(/<OrderShell\s+kind="(\w+)"/g);
 			used.forEach((u) => expect(ACTIVITY.map((a) => a.kind)).toContain(u.split('"')[1]));
 		});
+	});
+});
+
+describe('Photos at delivery (reg-431)', () => {
+	const photo = { id: 'p1', url: 'https://x/p1', kind: 'ITEM', orderItemId: 'i1', itemName: 'Rice 50kg', takenAt: '2027-01-01T13:32:00Z' };
+	const base = { id: 'abcdef123456', createdAt: '2026-12-01', totalPrice: 10000, orderItems: [{ id: 'i1', name: 'Rice 50kg', price: 5000, quantity: 2 }] };
+	afterEach(() => {
+		mockProof = {};
+	});
+
+	it('at the door: the buyer sees the photo, answers, and is in no photo unless they turn it on', () => {
+		mockOrder = base;
+		mockProof = { data: { photos: [photo], takenBy: 'RIDER', buyerPhotoAllowed: false } };
+		open();
+		expect(screen.getByText(/Your rider is at the door/)).toBeInTheDocument();
+		fireEvent.click(screen.getByRole('button', { name: 'Looks good' }));
+		expect(mockAnswer).toHaveBeenCalledWith('GOOD');
+		const toggle = screen.getByLabelText('Put me in a photo too');
+		expect(toggle).not.toBeChecked();
+		fireEvent.click(toggle);
+		expect(mockAllow).toHaveBeenCalledWith(true);
+	});
+
+	it('after delivery a failed read stays on the page and can be tried again', () => {
+		mockOrder = { ...base, isDelivered: true };
+		mockProof = { isError: true, refetch: jest.fn() };
+		open();
+		expect(screen.getByText(/Photos at delivery/)).toBeInTheDocument();
+		fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+		expect(mockProof.refetch).toHaveBeenCalled();
 	});
 });
 

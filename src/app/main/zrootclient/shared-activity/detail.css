@@ -44,3 +44,19 @@
 .agd-map>div{height:100%!important}
 .agd-map .afs-map{height:100%}
 .agd-leg{margin-top:10px}
+/* reg-431: photos at delivery, and reporting a problem (right side on wide screens, centre on narrow ones) */
+.agd-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:10px}
+.agd-photos a{color:inherit!important;text-decoration:none!important;background:none!important;border:0!important}
+.agd-photos .pic{position:relative;display:block;height:170px;border-radius:14px;overflow:hidden;background:#e5e7eb;margin-bottom:6px}
+.agd-photos img{width:100%;height:100%;object-fit:cover}
+.agd-photos .pic small{position:absolute;left:8px;bottom:8px;background:#000000a6;color:#fff;border-radius:7px;padding:2px 8px;font-weight:700}
+.agd-said{margin-top:12px;border-radius:10px;padding:9px 12px;font-weight:700;background:#f0fdf4;color:#166534}
+.agd-said.bad{background:#fff7ed;color:#9a3412}
+.agd-btn.good{background:#15803d;border-color:#15803d;color:#fff}
+.agd-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #fed7aa}
+.agd-toggle small{display:block;color:#4b5563}
+.agd-left{display:flex;justify-content:space-between;gap:10px}
+.agd-left b{white-space:nowrap;color:#9a3412}
+.agd-bar{height:7px;border-radius:6px;background:#fed7aa;margin:8px 0 12px;overflow:hidden}
+.agd-bar i{display:block;height:100%;background:#ea580c}
+@media(min-width:1280px){.agd-narrow{display:none}}

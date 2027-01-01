@@ -6,11 +6,14 @@ import { useGetAuthUserOrderItems } from 'app/configs/data/server-calls/auth/use
 import { useCancleOrderItem, useRequestRefundOnOrderItem } from 'app/configs/data/server-calls/auth/userapp/a_marketplace/useProductsRepo';
 import OrderRouteMap from './OrderRouteMap';
 import OrderBorderTracking from './OrderBorderTracking';
-import RaiseDisputeDialog from 'src/app/main/zrootclient/buz-disputes/RaiseDisputeDialog';
+import ReportGoodsDialog from 'src/app/main/zrootclient/buz-disputes/ReportGoodsDialog';
+import { useDeliveryProof } from 'app/configs/data/server-calls/auth/userapp/a_marketplace/useDeliveryProof';
+import { CheckYourItems, PhotosAtDelivery } from './DeliveryPhotos';
+import ReportProblem from './ReportProblem';
 import { paymentSummary } from 'src/app/main/zrootclient/shared/paymentSummary';
 import { DeliveryCodePanel } from '../../components/DeliveryCodeCard';
 import OrderShell, { Fact, OrderHero, OrderState, Panel } from '../../../shared-activity/OrderShell';
-import { canCancelItem, canTakeRefund, complaintWindow, droppedLabel, isWarehouseRouted, warehouseStatusLabel, warehouseTimeline } from './shared-components/orderTracking';
+import { canCancelItem, canTakeRefund, droppedLabel, isWarehouseRouted, warehouseStatusLabel, warehouseTimeline } from './shared-components/orderTracking';
 
 /** One goods order. */
 function MarketplaceOrderDetailWithSidebarsContentScrollPage() {
@@ -21,6 +24,9 @@ function MarketplaceOrderDetailWithSidebarsContentScrollPage() {
   const paid = paymentSummary(userOrder?.totalPrice, userOrder?.paymentResult);
   const cancelOrderItem = useCancleOrderItem();
   const requestRefund = useRequestRefundOnOrderItem();
+
+  // reg-431: photos of the items, taken at hand-over.
+  const proof = useDeliveryProof(orderId, { enabled: Boolean(userOrder) && !userOrder.isCancelled, live: !userOrder?.isDelivered });
 
   // Dialog states
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
@@ -96,10 +102,10 @@ function MarketplaceOrderDetailWithSidebarsContentScrollPage() {
       ];
   const reference = userOrder.paymentResult?.reference;
   const items = userOrder.orderItems || [];
-  const windowState = complaintWindow(userOrder);
+  const report = <ReportProblem order={userOrder} onReport={() => setDisputeDialogOpen(true)} />;
 
   return (
-    <OrderShell kind="goods" noun="order" help={{ type: 'GOODS', id: orderId, items: items.map((i) => ({ id: i.id, name: i.name })) }}>
+    <OrderShell kind="goods" noun="order" report={report} help={{ type: 'GOODS', id: orderId, items: items.map((i) => ({ id: i.id, name: i.name })) }}>
       <OrderHero
         icon="🛍️"
         title={`Order #${String(userOrder.id || userOrder._id || '').slice(-8).toUpperCase() || 'N/A'}`}
@@ -110,6 +116,9 @@ function MarketplaceOrderDetailWithSidebarsContentScrollPage() {
         amount={`₦${formatCurrency(userOrder.totalPrice)}`}
         steps={steps}
       />
+
+      {!userOrder.isDelivered && proof.data?.photos.length > 0 && <CheckYourItems orderId={orderId} proof={proof.data} />}
+      {userOrder.isDelivered && <PhotosAtDelivery orderId={orderId} proof={proof.data} failed={proof.isError} onRetry={() => proof.refetch()} />}
 
       {/* Delivery code: shown once at checkout; here the customer can only ask for a NEW one */}
       <DeliveryCodePanel order={userOrder} orderId={orderId} />
@@ -145,23 +154,8 @@ function MarketplaceOrderDetailWithSidebarsContentScrollPage() {
         </Panel>
       ))}
 
-      {/* Gated on the ORDER-level flag, which is what the backend checks for a problem report. */}
-      {userOrder.isDelivered && (
-        <Panel icon="⚠️" title="Problem with what arrived?" tone="warm">
-          {windowState.state === 'open' && (
-            <p data-testid="complaint-window-open">
-              You have about {windowState.hoursLeft} hour{windowState.hoursLeft === 1 ? '' : 's'} left to report an issue with this order.
-            </p>
-          )}
-          {windowState.state === 'closed' ? (
-            <p data-testid="complaint-window-closed">The window to report an issue with this order has closed.</p>
-          ) : (
-            <div className="agd-acts">
-              <button type="button" className="agd-btn danger" onClick={() => setDisputeDialogOpen(true)}>Report an issue</button>
-            </div>
-          )}
-        </Panel>
-      )}
+      {/* On wide screens this sits in the right section; there the right section is always in reach. */}
+      <div className="agd-narrow">{report}</div>
 
       <Panel icon="💳" title="Payment">
         <Fact label="Payment method">{userOrder.paymentResult?.paymentMethod}</Fact>
@@ -179,7 +173,14 @@ function MarketplaceOrderDetailWithSidebarsContentScrollPage() {
 
       <OrderRouteMap order={userOrder} />
 
-      <RaiseDisputeDialog open={disputeDialogOpen} onClose={() => setDisputeDialogOpen(false)} orderId={orderId} orderType="PRODUCT" />
+      {disputeDialogOpen && (
+        <ReportGoodsDialog
+          orderId={orderId}
+          items={items.filter((i) => !i.isCanceled).map((i) => ({ id: i.id, name: i.name }))}
+          deliveryPhotos={proof.data?.photos}
+          onClose={() => setDisputeDialogOpen(false)}
+        />
+      )}
 
         {/* Cancel Confirmation Dialog */}
         <Dialog
