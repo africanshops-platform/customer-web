@@ -916,3 +916,12 @@ export const clearCommodityCartApi = () => AuthApi().put('/cart-session/all/clea
 export const getDeliveryProofApi = (orderId) => AuthApi().get(`/user-orders/${orderId}/delivery-proof`);
 export const answerDeliveryProofApi = (orderId, answer) => AuthApi().put(`/user-orders/${orderId}/delivery-proof/answer`, { answer });
 export const allowBuyerPhotoApi = (orderId, allowed) => AuthApi().put(`/user-orders/${orderId}/delivery-proof/buyer-photo`, { allowed });
+
+/** Bulk requests (reg-329): one buyer asks for more than one seller has. */
+export const getBulkGoodsApi = () => AuthApi().get('/bulk-requests/goods');
+export const getMyBulkRequestsApi = (cursor) => AuthApi().get('/bulk-requests', { params: cursor ? { cursor } : {} });
+export const getMyBulkRequestApi = (id) => AuthApi().get(`/bulk-requests/${id}`);
+export const createBulkRequestApi = (dto) => AuthApi().post('/bulk-requests', dto);
+export const cancelBulkRequestApi = (id) => AuthApi().put(`/bulk-requests/${id}/cancel`, {});
+/** Stands in for the payment on a developer's computer; the server refuses it everywhere else. */
+export const pretendPayBulkRequestApi = (id) => AuthApi().post(`/bulk-requests/${id}/pretend-payment`, {});

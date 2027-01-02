@@ -11,6 +11,7 @@ import {
   BeachAccess,
   ChevronRight,
   ReportProblemOutlined,
+  ScaleOutlined,
 } from "@mui/icons-material";
 import ContactValue from 'app/shared-components/contact-value/ContactValue';
 
@@ -45,6 +46,12 @@ const UserAccountLeads = () => {
       label: "Trips",
       icon: BeachAccess,
       to: "/bookings/my-reservations",
+    },
+    {
+      id: "bulk",
+      label: "Bulk requests",
+      icon: ScaleOutlined,
+      to: "/bulk-requests/user",
     },
     {
       id: "disputes",
