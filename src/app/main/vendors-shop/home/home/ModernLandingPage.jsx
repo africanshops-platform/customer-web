@@ -18,6 +18,7 @@ const FOOD = photo('1517248135467-4c7edcad34c4');
 const STORE = photo('1441986300917-64674bd600d8');
 const ESTATE = photo('1560518883-ce09059eeffa');
 const WORK = photo('1486262715619-67b85e0b08d3');
+const FARM = '/assets/images/bulk/yellow-maize.jpg';
 
 const HERO = [
 	[SHOP, 'Marketplaces', 'Seamless shopping and booking', 'From marketplaces to reservations.', 'Explore now', '/marketplace/shop'],
@@ -36,7 +37,8 @@ const SERVICES = [
 	{ tab: 'Hotels', title: 'Hotels & Apartments', text: 'Accommodation for business and leisure', img: STAY, to: '/bookings/listings', items: ['Hotels', 'Apartments'], Hub: BookingsHub },
 	{ tab: 'Dining', title: 'Restaurants & Dining', text: "Experience Africa's vibrant culinary scene and nightlife", img: FOOD, to: '/foodmarts/listings', items: ['Restaurants', 'Clubs & spots'], Hub: RestaurantAndSpotsHub },
 	{ tab: 'Real Estate', title: 'Real Estate & Investments', text: 'Homes, offices and land', img: ESTATE, to: '/realestate/listings', items: ['Residential', 'Commercial', 'Land'] },
-	{ tab: 'Engineering', title: 'Engineering Services', text: 'Find repair shops near you', img: WORK, to: '/engineering/find-shops', items: ['Automobile', 'Generators', 'Diesel & Heavy Equipment'] }
+	{ tab: 'Engineering', title: 'Engineering Services', text: 'Find repair shops near you', img: WORK, to: '/engineering/find-shops', items: ['Automobile', 'Generators', 'Diesel & Heavy Equipment'] },
+	{ tab: 'AgroTerraYield', title: 'AgroTerraYield', text: 'See what farms across Africa are growing, and when it is ready', img: FARM, to: '/agroterra', items: ['Cash crops', 'Food crops', 'Minerals'] }
 ];
 
 const STEPS = [

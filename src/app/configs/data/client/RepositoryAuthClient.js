@@ -925,3 +925,7 @@ export const createBulkRequestApi = (dto) => AuthApi().post('/bulk-requests', dt
 export const cancelBulkRequestApi = (id) => AuthApi().put(`/bulk-requests/${id}/cancel`, {});
 /** Stands in for the payment on a developer's computer; the server refuses it everywhere else. */
 export const pretendPayBulkRequestApi = (id) => AuthApi().post(`/bulk-requests/${id}/pretend-payment`, {});
+
+/** Farms and mines the signed-in buyer follows (reg-441). Private to the buyer. */
+export const getMyFollowedProducersApi = () => AuthApi().get('/agro-map/following');
+export const followProducerApi = (id, follow) => (follow ? AuthApi().post(`/agro-map/producers/${id}/follow`, {}) : AuthApi().delete(`/agro-map/producers/${id}/follow`));
