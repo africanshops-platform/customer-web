@@ -14,16 +14,19 @@ import { toast } from 'app/shared-components/toast';
  * #################################################################
  */
 
-export function useGetMyDisputes(filters = {}) {
+export function useGetMyDisputes(filters = {}, options = {}) {
 	return useQuery(['__my_disputes', filters], () => getMyDisputesApi(filters), {
 		keepPreviousData: true,
-		staleTime: 15000
+		staleTime: 15000,
+		...options
 	});
 }
 
 export function useGetMyDisputeDetail(disputeId) {
 	return useQuery(['__my_dispute', disputeId], () => getMyDisputeDetailApi(disputeId), {
-		enabled: Boolean(disputeId)
+		enabled: Boolean(disputeId),
+		// The other side or support may write, or support may decide, while it is open on the screen.
+		refetchInterval: (d) => (d?.data?.canReply ? 30000 : false)
 	});
 }
 
@@ -32,10 +35,10 @@ export function useCreateDispute() {
 
 	return useMutation((dto) => createDisputeApi(dto), {
 		onSuccess: () => {
-			toast.success('Dispute submitted.');
+			toast.success('Complaint sent.');
 			queryClient.invalidateQueries('__my_disputes');
 		},
-		onError: (error) => handleApiError(error, 'Failed to submit dispute')
+		onError: (error) => handleApiError(error, 'We could not send your complaint')
 	});
 }
 
@@ -45,9 +48,9 @@ export function useAddDisputeNote() {
 
 	return useMutation(({ disputeId, note }) => addMyDisputeNoteApi(disputeId, note), {
 		onSuccess: (_data, variables) => {
-			toast.success('Reply sent.');
+			toast.success('Message sent.');
 			queryClient.invalidateQueries(['__my_dispute', variables.disputeId]);
 		},
-		onError: (error) => handleApiError(error, 'Failed to send reply')
+		onError: (error) => handleApiError(error, 'We could not send your message')
 	});
 }

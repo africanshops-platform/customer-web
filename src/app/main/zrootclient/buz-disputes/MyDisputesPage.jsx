@@ -1,19 +1,15 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { styled } from "@mui/material/styles";
 import FusePageSimple from "@fuse/core/FusePageSimple";
 import FuseLoading from "@fuse/core/FuseLoading";
 import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
-import { Box, FormControl, InputLabel, MenuItem, Select, Typography, Button } from "@mui/material";
-import {
-  ReportProblemRounded,
-  ChevronRight,
-  HourglassTopRounded,
-  VisibilityRounded,
-  CheckCircleRounded,
-  BlockRounded,
-} from "@mui/icons-material";
+import { Box, Typography, Button } from "@mui/material";
+import { ReportProblemRounded, ChevronRight } from "@mui/icons-material";
 import { useGetMyDisputes } from "app/configs/data/server-calls/auth/userapp/a_disputes/useDisputesRepo";
+import PillSwitch from "../shared-directory/PillSwitch";
+import { Pill } from "./ComplaintParts";
+import { pillOf, titleOf } from "./complaintModel";
 
 const Root = styled(FusePageSimple)(({ theme }) => ({
   "& .FusePageSimple-header": {
@@ -23,48 +19,6 @@ const Root = styled(FusePageSimple)(({ theme }) => ({
     backgroundColor: "#f9fafb",
   },
 }));
-
-const STATUSES = [
-  "OPEN",
-  "UNDER_REVIEW",
-  "RESOLVED_REFUND_CUSTOMER",
-  "RESOLVED_RELEASE_MERCHANT",
-  "RESOLVED_NO_ACTION",
-  "CLOSED",
-];
-
-const STATUS_META = {
-  OPEN: { label: "Open", icon: HourglassTopRounded, color: "#ea580c", bg: "rgba(249,115,22,0.12)" },
-  UNDER_REVIEW: { label: "Under review", icon: VisibilityRounded, color: "#2563eb", bg: "rgba(59,130,246,0.12)" },
-  RESOLVED_REFUND_CUSTOMER: {
-    label: "Refund approved",
-    icon: CheckCircleRounded,
-    color: "#16a34a",
-    bg: "rgba(34,197,94,0.12)",
-  },
-  RESOLVED_RELEASE_MERCHANT: {
-    label: "Released to merchant",
-    icon: CheckCircleRounded,
-    color: "#16a34a",
-    bg: "rgba(34,197,94,0.12)",
-  },
-  RESOLVED_NO_ACTION: { label: "No action taken", icon: BlockRounded, color: "#6b7280", bg: "rgba(107,114,128,0.12)" },
-  CLOSED: { label: "Closed", icon: BlockRounded, color: "#6b7280", bg: "rgba(107,114,128,0.12)" },
-};
-
-function StatusPill({ status }) {
-  const meta = STATUS_META[status] || STATUS_META.CLOSED;
-  const Icon = meta.icon;
-  return (
-    <div
-      className="flex items-center gap-6 px-12 py-4 rounded-full font-semibold text-13 shrink-0"
-      style={{ background: meta.bg, color: meta.color }}
-    >
-      <Icon sx={{ fontSize: 16 }} />
-      {meta.label}
-    </div>
-  );
-}
 
 function DisputeCard({ dispute, index }) {
   return (
@@ -88,19 +42,19 @@ function DisputeCard({ dispute, index }) {
         <div className="flex items-center gap-16 min-w-0">
           <div
             className="w-44 h-44 rounded-xl flex items-center justify-center shrink-0"
-            style={{ background: "linear-gradient(135deg, #f97316 0%, #ea580c 100%)" }}
+            style={{ background: dispute.image ? `url("${dispute.image}") center/cover` : "linear-gradient(135deg, #f97316 0%, #ea580c 100%)" }}
           >
-            <ReportProblemRounded sx={{ color: "white", fontSize: 22 }} />
+            {dispute.image ? null : <ReportProblemRounded sx={{ color: "white", fontSize: 22 }} />}
           </div>
           <div className="min-w-0">
-            <Typography className="font-bold truncate">{dispute.subject}</Typography>
+            <Typography className="font-bold truncate">{titleOf(dispute).name}</Typography>
             <Typography variant="caption" color="text.secondary" className="truncate block">
-              {dispute.merchantName} · {new Date(dispute.updatedAt).toLocaleDateString()}
+              {[titleOf(dispute).reason, dispute.merchantName].filter(Boolean).join(" · ")} · {new Date(dispute.updatedAt).toLocaleDateString()}
             </Typography>
           </div>
         </div>
         <div className="flex items-center gap-8 shrink-0">
-          <StatusPill status={dispute.status} />
+          <Pill {...pillOf(dispute.stage)} />
           <ChevronRight sx={{ color: "#d1d5db" }} />
         </div>
       </Box>
@@ -110,18 +64,13 @@ function DisputeCard({ dispute, index }) {
 
 function MyDisputesPage() {
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState("");
+  const [group, setGroup] = useState("open");
 
-  const { data, isLoading } = useGetMyDisputes({ page, limit: 20, status: status || undefined });
+  const { data, isLoading, isError, refetch } = useGetMyDisputes({ page, limit: 20, group });
   const items = data?.data?.items ?? [];
   const totalPages = data?.data?.totalPages ?? 1;
-
-  const openCount = useMemo(() => items.filter((d) => d.status === "OPEN").length, [items]);
-  const reviewCount = useMemo(() => items.filter((d) => d.status === "UNDER_REVIEW").length, [items]);
-  const resolvedCount = useMemo(
-    () => items.filter((d) => d.status.startsWith("RESOLVED")).length,
-    [items],
-  );
+  const { openCount, decidedCount } = data?.data ?? {};
+  const none = !openCount && !decidedCount;
 
   return (
     <Root
@@ -139,55 +88,43 @@ function MyDisputesPage() {
             </div>
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-16">
               <div>
-                <Typography className="text-24 font-extrabold text-white tracking-tight">My Disputes</Typography>
+                <Typography className="text-24 font-extrabold text-white tracking-tight">My complaints</Typography>
                 <Typography className="text-white/80">
-                  Issues you've reported on your orders, and where they stand.
+                  Problems you reported on your orders, and where they stand.
                 </Typography>
-              </div>
-              <div className="flex gap-24">
-                <div className="text-center">
-                  <Typography className="text-24 font-extrabold text-white">{openCount}</Typography>
-                  <Typography variant="caption" className="text-white/80">Open</Typography>
-                </div>
-                <div className="text-center">
-                  <Typography className="text-24 font-extrabold text-white">{reviewCount}</Typography>
-                  <Typography variant="caption" className="text-white/80">In review</Typography>
-                </div>
-                <div className="text-center">
-                  <Typography className="text-24 font-extrabold text-white">{resolvedCount}</Typography>
-                  <Typography variant="caption" className="text-white/80">Resolved</Typography>
-                </div>
               </div>
             </div>
           </motion.div>
 
-          <div className="flex items-center justify-end">
-            <FormControl size="small" className="min-w-136" sx={{ bgcolor: "background.paper", borderRadius: 1 }}>
-              <InputLabel>Status</InputLabel>
-              <Select
-                label="Status"
-                value={status}
-                onChange={(e) => {
-                  setStatus(e.target.value);
-                  setPage(1);
-                }}
-              >
-                <MenuItem value="">All</MenuItem>
-                {STATUSES.map((s) => (
-                  <MenuItem key={s} value={s}>
-                    {STATUS_META[s]?.label ?? s.replace(/_/g, " ")}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </div>
+          <PillSwitch
+            value={group}
+            onChange={(g) => {
+              setGroup(g);
+              setPage(1);
+            }}
+            options={[
+              { key: "open", label: "Open", count: openCount },
+              { key: "decided", label: "Decided", count: decidedCount },
+            ]}
+          />
         </div>
       }
       content={
         <div className="w-full p-16 sm:p-24 pt-0">
           {isLoading && <FuseLoading />}
 
-          {!isLoading && items.length === 0 && (
+          {isError && (
+            <div className="flex flex-col items-center gap-12 py-48">
+              <Typography>We could not load your complaints just now.</Typography>
+              <Button variant="outlined" onClick={() => refetch()}>Try again</Button>
+            </div>
+          )}
+
+          {!isLoading && !isError && items.length === 0 && !none && (
+            <Typography className="py-48 text-center">{group === "open" ? "None open." : "None decided yet."}</Typography>
+          )}
+
+          {!isLoading && !isError && none && (
             <motion.div
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -202,8 +139,8 @@ function MyDisputesPage() {
               </div>
               <Typography className="font-bold text-18">Nothing to report — good news!</Typography>
               <Typography color="text.secondary" className="text-center max-w-320">
-                You haven't raised any issues yet. If something goes wrong with a delivered order, open it and
-                choose "Report an issue".
+                You have not reported a problem. If something is wrong with an order you received, open the order and
+                press "Report a problem".
               </Typography>
               <Button
                 component={NavLinkAdapter}

@@ -1,0 +1,55 @@
+/* reg-437: the complaint page (docs/ui-ux/drawings/complaint-page-v1.html) */
+.cmp{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;padding:16px;align-items:start;color:#111827;font-size:14px;line-height:1.45}
+@media(min-width:1100px){.cmp{grid-template-columns:250px minmax(0,1fr) 300px;gap:16px}}
+.cmp-col{display:grid;gap:14px;min-width:0}
+@media(max-width:1099px){.cmp-money{display:contents}.cmp-money>:first-child{order:1}.cmp-main{order:2}.cmp-money>:not(:first-child){order:3}.cmp-list{order:4}}
+.cmp-card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px #0000001a;min-width:0}
+.cmp-card.hot{border:2px solid #f97316}
+.cmp-card.warm{background:#fff7ed}
+.cmp-card h2{font-size:16px;font-weight:700;margin:0}
+.cmp-m{color:#4b5563;font-size:12.5px}
+.cmp-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.cmp-pill{border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap;display:inline-block;background:#f3f4f6;color:#374151}
+.cmp-pill.orange{background:#fff7ed;color:#9a3412}.cmp-pill.green{background:#f0fdf4;color:#166534}.cmp-pill.red{background:#fef2f2;color:#991b1b}
+.cmp-pill.small{font-size:11px;padding:2px 8px}
+.cmp-switch{margin:10px 0;display:flex}
+.cmp-switch [role=tab]{padding:0 12px!important;gap:6px!important;font-size:13.5px!important}
+.cmp-it{display:flex;gap:10px;padding:10px;border-radius:12px;align-items:center;color:#111827!important;text-decoration:none!important}
+.cmp-it:hover{background:#f9fafb}
+.cmp-it.on{background:#fff7ed;box-shadow:inset 3px 0 #f97316}
+.cmp-it>div{min-width:0;flex:1}
+.cmp-it b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-pic{flex:none;border-radius:12px;background:#f3f4f6 center/cover;display:grid;place-items:center}
+.cmp-item{display:flex;gap:14px;align-items:center;min-width:0}
+.cmp-item b.t{font-size:18px;overflow-wrap:anywhere}
+.cmp a.cmp-link{color:#c2410c;font-weight:700;background:none;border:0;text-decoration:none}
+.cmp-photos{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px}
+.cmp-photos ul{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 0;padding:0;list-style:none}
+.cmp-photos a{display:block;background:none!important;border:0!important}
+.cmp-photos img{width:128px;height:128px;object-fit:cover;border-radius:12px;background:#e5e7eb;display:block}
+.cmp-talk{display:grid;gap:12px;margin-top:12px}
+.cmp-msg{max-width:82%;border-radius:14px;padding:11px 14px;background:#f3f4f6;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmp-msg.me{background:#fff7ed;margin-left:auto}
+.cmp-msg.support{background:#eef2ff}
+.cmp-msg .cmp-row{margin-bottom:2px;flex-wrap:nowrap}
+.cmp-sys{text-align:center;color:#4b5563;font-size:12.5px}
+.cmp-said{display:flex;gap:12px;border-radius:14px;padding:16px;background:#f9fafb;border:1px solid #e5e7eb}
+.cmp-said.good{background:#f0fdf4;border-color:#15803d55}
+.cmp-said>i{flex:none;width:38px;height:38px;border-radius:50%;background:#4b5563;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800}
+.cmp-said.good>i{background:#15803d}
+.cmp-said b.t{font-size:16px;display:block}
+.cmp-said p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmp textarea{display:block;width:100%;margin-top:16px;border:1px solid #9ca3af;border-radius:12px;padding:12px 14px;min-height:76px;background:#fff;color:#111827;resize:vertical}
+.cmp textarea:focus-visible,.cmp-go:focus-visible{outline:3px solid #fdba74;outline-offset:1px}
+.cmp-go{background:#c2410c;color:#fff!important;border-radius:10px;padding:11px 18px;font-weight:700}
+.cmp-go:disabled{background:#e5e7eb;color:#4b5563!important}
+.cmp-big{font-size:26px;font-weight:800;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.cmp-steps{list-style:none;margin:14px 0 0;padding:0}
+.cmp-steps li{display:flex;gap:11px;position:relative;padding-bottom:12px}
+.cmp-steps li:last-child{padding-bottom:0}
+.cmp-steps li:not(:last-child):before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:#e5e7eb}
+.cmp-steps i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;background:#e5e7eb;color:#4b5563}
+.cmp-steps .done i{background:#15803d;color:#fff}.cmp-steps .now i{background:#c2410c;color:#fff}
+.cmp-steps b{display:block;font-size:13.5px}.cmp-steps .next b{font-weight:600;color:#4b5563}
+.cmp-btn{display:block;border-radius:10px;padding:12px 18px;font-weight:700;text-align:center;background:#e5e7eb;color:#4b5563}
+.cmp a.cmp-btn.on{background:#15803d;color:#fff!important;text-decoration:none}
