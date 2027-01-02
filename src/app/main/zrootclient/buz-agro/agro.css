@@ -35,7 +35,7 @@
 .agt-leaflet .leaflet-tile-pane{filter:saturate(.72) sepia(.14)}
 .agt-pin{position:absolute;display:flex;align-items:center;gap:6px;transform:translate(-50%,-50%);border:2px solid #fff;background:var(--f);color:#fff;border-radius:30px;padding:5px 6px 5px 9px;font:700 12.5px Sora,sans-serif;white-space:nowrap;box-shadow:0 6px 16px #0f3d2e55;transition:transform .22s,background .22s}
 .agt-pin i{font-style:normal;font-size:14px}.agt-pin em{font-style:normal;font-size:11px;background:#ffffff2e;border-radius:20px;padding:1px 7px}
-.agt-pin b{font-weight:700;max-width:150px;overflow:hidden;text-overflow:ellipsis}.agt-pin.s{gap:3px;padding:4px 5px 4px 7px}
+.agt-pin b{font-weight:700;max-width:150px;overflow:hidden;text-overflow:ellipsis}.agt-pin.s{gap:3px;padding:4px 7px}
 .agt-pin.m{background:#5b4636}.agt-pin:hover{transform:translate(-50%,-50%) scale(1.07)}
 .agt-pin.on{background:var(--g);color:var(--s);transform:translate(-50%,-50%) scale(1.14)}.agt-pin.on em{background:#3a2a1e22}
 .agt-pin.on::before{content:'';position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:50%;background:radial-gradient(#f2a90077,#f2a90000 68%);z-index:-1;pointer-events:none}

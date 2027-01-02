@@ -73,7 +73,7 @@ export function namedPins(spots) {
 	const halfOf = (name) => 34 + Math.min(name.length, 18) * 4;
 	spots.forEach(({ id, x, y, name }, i) => {
 		const half = halfOf(name);
-		const crowded = spots.some((o) => o.id !== id && Math.abs(o.x - x) < half + (named.get(o.id) ?? 22) && Math.abs(o.y - y) < 32);
+		const crowded = spots.some((o) => o.id !== id && Math.abs(o.x - x) < half + (named.get(o.id) ?? 18) && Math.abs(o.y - y) < 32);
 		if (i === 0 || !crowded) named.set(id, half);
 	});
 	return new Set(named.keys());

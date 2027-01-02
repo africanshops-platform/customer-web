@@ -13,7 +13,7 @@ function pill(region, on, named) {
 	return L.divIcon({
 		className: '',
 		iconSize: [0, 0],
-		html: `<div class="agt-pin${on ? ' on' : ''}${mine ? ' m' : ''}${named ? '' : ' s'}"><i>${emojiOf(first)}</i>${named ? `<b>${escapeHtml(region.name)}</b>` : ''}<em>${Number(region.producers)}</em></div>`
+		html: `<div class="agt-pin${on ? ' on' : ''}${mine ? ' m' : ''}${named ? '' : ' s'}"><i>${emojiOf(first)}</i>${named ? `<b>${escapeHtml(region.name)}</b>` : ''}${named || region.producers > 1 ? `<em>${Number(region.producers)}</em>` : ''}</div>`
 	});
 }
 
