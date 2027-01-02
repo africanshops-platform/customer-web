@@ -48,7 +48,7 @@ const UserAccountLeads = () => {
     },
     {
       id: "disputes",
-      label: "My Disputes",
+      label: "My complaints",
       icon: ReportProblemOutlined,
       to: "/disputes/user/my-disputes",
     },
