@@ -24,6 +24,7 @@ import AfricanshopsMessengerAppConfig from "../main/africanshops-messenger/Afric
 import blogAppConfig from "../main/newsblog/blogAppConfig";
 import userMarketPlacePagesConfig from "../main/zrootclient/buz-marketplace/userMarketPlacePagesConfig";
 import userDisputesPagesConfig from "../main/zrootclient/buz-disputes/userDisputesPagesConfig";
+import bulkPagesConfig from "../main/zrootclient/buz-bulk/bulkPagesConfig";
 import userFoodMartPagesConfig from "../main/zrootclient/buz-foodmart/userFoodMartPagesConfig";
 import UserSettingsAppConfig from "../main/zrootclient/settings/UserSettingsAppConfig";
 import userProfileAppConfig from "../main/zrootclient/profile/userProfileAppConfig";
@@ -132,6 +133,7 @@ const routeConfigs = [
    * #########################################################################################
    * */
   userDisputesPagesConfig,
+  bulkPagesConfig,
   /****
    * #########################################################################################
    * Africanshops DISPUTES Configs ends Here
