@@ -349,6 +349,11 @@ export const getEstatePropertyApi = (estatePropId) =>
  * ESTATES-PROPERTIES ROUTES LISTED ENDS HERE
  ====================================================================================================== */
 
+/** AgroTerraYield map (reg-441): farms and licensed mines by country, state and LGA. Public. */
+export const getAgroRegionsApi = (params) => Api().get('/agro-map/regions', { params });
+export const getAgroProducersApi = (params) => Api().get('/agro-map/producers', { params });
+export const getAgroProducerApi = (id) => Api().get(`/agro-map/producers/${id}`);
+
 /** =====================================================================================================
  * ENGINEERING SERVICES ROUTES LISTED BELOW STARTS — public shop directory,
  * no auth needed to browse (registering a machine / booking is authenticated,

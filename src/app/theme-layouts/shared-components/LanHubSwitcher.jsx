@@ -97,6 +97,13 @@ function LanHubSwitcher() {
           </ListItemIcon>
           <ListItemText primary={`Engineering Services`} />
         </MenuItem>
+
+        <MenuItem component={NavLinkAdapter} to="/agroterra">
+          <ListItemIcon className="min-w-40">
+            <FuseSvgIcon>heroicons-outline:map</FuseSvgIcon>
+          </ListItemIcon>
+          <ListItemText primary="AgroTerraYield" />
+        </MenuItem>
       </Popover>
     </>
   );
