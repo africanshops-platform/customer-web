@@ -1,4 +1,5 @@
-import { TileLayer } from 'react-leaflet';
+import { useEffect } from 'react';
+import { TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
 
 /**
@@ -8,6 +9,18 @@ import L from 'leaflet';
 export const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 export function MapTiles() {
+	const map = useMap();
+
+	// Leaflet focuses the map on every press, which scrolled the side column under the pointer: the click then missed the pin
+	// and the first press on any map did nothing. Focus it without scrolling.
+	useEffect(() => {
+		const el = map.getContainer();
+		el.focus = () => HTMLElement.prototype.focus.call(el, { preventScroll: true });
+		return () => {
+			delete el.focus;
+		};
+	}, [map]);
+
 	return <TileLayer url={TILE_URL} maxZoom={19} attribution="&copy; OpenStreetMap" />;
 }
 

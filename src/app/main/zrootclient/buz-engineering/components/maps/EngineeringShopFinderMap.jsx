@@ -1,4 +1,3 @@
-import { MapTiles } from "../../../shared-near/defaultMap";
 import { useEffect, useMemo } from "react";
 import "leaflet/dist/leaflet.css";
 import { MapContainer, Marker, Popup, useMap } from "react-leaflet";
@@ -6,6 +5,9 @@ import L from "leaflet";
 import NavLinkAdapter from "@fuse/core/NavLinkAdapter";
 import { Typography, Chip } from "@mui/material";
 import BuildIcon from "@mui/icons-material/Build";
+import { groupByLocation } from "src/app/main/zrootclient/shared-near/nearby";
+import { NearbyOverlays, StackMarkers, labelIcon } from "src/app/main/zrootclient/shared-near/NearbyMapLayers";
+import { MapTiles } from "../../../shared-near/defaultMap";
 import { formatDistance } from "../../utils/geo";
 
 delete L.Icon.Default.prototype._getIconUrl;
@@ -13,26 +15,6 @@ L.Icon.Default.mergeOptions({
   iconRetinaUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
   iconUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
   shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
-});
-
-// Orange drop-pin — repair shop, matching the platform's traditional brand
-// orange (same family as Bookings' own map pin).
-const shopMarkerIcon = new L.Icon({
-  iconUrl:
-    "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCAzMiA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTE2IDQ4QzE2IDQ4IDMyIDI5LjMzMzMgMzIgMTZDMzIgNy4xNjM0NCAyNC44MzY2IDAgMTYgMEM3LjE2MzQ0IDAgMCA3LjE2MzQ0IDAgMTZDMCAyOS4zMzMzIDE2IDQ4IDE2IDQ4WiIgZmlsbD0iI0VBNTgwQyIvPgo8Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSI4IiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K",
-  iconSize: [32, 48],
-  iconAnchor: [16, 48],
-  popupAnchor: [0, -48],
-});
-
-// Blue drop-pin — the customer's own location (kept distinct from the
-// orange shop pins so the two are never confused on the map).
-const userMarkerIcon = new L.Icon({
-  iconUrl:
-    "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCAzMiA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTE2IDQ4QzE2IDQ4IDMyIDI5LjMzMzMgMzIgMTZDMzIgNy4xNjM0NCAyNC44MzY2IDAgMTYgMEM3LjE2MzQ0IDAgMCA3LjE2MzQ0IDAgMTZDMCAyOS4zMzMzIDE2IDQ4IDE2IDQ4WiIgZmlsbD0iIzI1NjNFQiIvPgo8Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSI4IiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K",
-  iconSize: [28, 42],
-  iconAnchor: [14, 42],
-  popupAnchor: [0, -42],
 });
 
 const NIGERIA_CENTER = [9.0765, 7.3986]; // Abuja — used only when nothing else is known yet
@@ -51,51 +33,34 @@ function MapBounds({ positions }) {
 }
 
 /**
- * EngineeringShopFinderMap
- * Plots every repair shop with real coordinates plus the customer's own
- * location (when known), auto-fitting bounds to all of them.
- *
- * Tile provider note (2026-09-24): this originally reused Bookings'/Real
- * Estate's CARTO Positron tile URL (basemaps.cartocdn.com), but live-testing
- * found CARTO now serves real "API KEY REQUIRED" watermark tiles and
- * intermittent 503s for anonymous/keyless traffic — confirmed via the
- * browser's own network tab, not guessed. This is a real, currently-live,
- * platform-wide regression (every map on this app uses the same CARTO URL),
- * not something specific to this page. Switched this map to Esri's "World
- * Light Gray Base" tiles instead — same clean, light aesthetic, genuinely
- * free with no API key or account required. Worth applying to every other
- * map on this app as a follow-up; out of scope to fix platform-wide here.
+ * Repair shops on the shared near-me map (reg-428), the same look as food, bookings and real estate: orange repair chips,
+ * one blue count marker for shops at the same spot, the radius circle and the search point. The shop page and the booking
+ * page show it with a single shop and no search point.
  */
-function EngineeringShopFinderMap({ shops, userPosition, isPlaceholderLocation, selectedShopId, onSelectShop }) {
-  const validShops = useMemo(
-    () =>
-      (shops || []).filter(
-        (shop) => shop?.latitude != null && shop?.longitude != null && !Number.isNaN(shop.latitude) && !Number.isNaN(shop.longitude),
-      ),
-    [shops],
-  );
+function EngineeringShopFinderMap({ shops, near = null, radiusKm = null, userPoint = null }) {
+  const groups = useMemo(() => groupByLocation(shops), [shops]);
+  const singles = groups.filter((g) => g.items.length === 1).map((g) => g.items[0]);
+  const stacks = groups
+    .filter((g) => g.items.length > 1)
+    .map((g) => ({ ...g, items: g.items.map((shop) => ({ ...shop, title: shop.name })) }));
+  const shopCount = groups.reduce((n, g) => n + g.items.length, 0);
 
-  const shopPositions = useMemo(
-    () => validShops.map((shop) => [parseFloat(shop.latitude), parseFloat(shop.longitude)]),
-    [validShops],
-  );
-
-  const allPositions = userPosition ? [...shopPositions, userPosition] : shopPositions;
-
-  const center = useMemo(() => {
-    if (userPosition) return userPosition;
-    if (shopPositions.length > 0) return shopPositions[0];
-    return NIGERIA_CENTER;
-  }, [userPosition, shopPositions]);
+  // The search point is always framed together with the shops, so a shop a few km away is never off-screen.
+  const positions = useMemo(() => {
+    const points = groups.map((g) => [g.lat, g.lng]);
+    if (near?.point) points.push([near.point.lat, near.point.lng]);
+    return points;
+  }, [groups, near]);
+  const center = near?.point ? [near.point.lat, near.point.lng] : (positions[0] ?? NIGERIA_CENTER);
 
   return (
     <div className="w-full h-full relative rounded-2xl overflow-hidden shadow-lg">
       <div
-        className="absolute top-0 left-0 right-0 z-[1000] p-4"
+        className="absolute top-0 left-0 right-0 z-[1000] p-4 flex justify-end pointer-events-none"
         style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.4) 0%, transparent 100%)" }}
       >
         <Chip
-          label={`${validShops.length} repair shop${validShops.length === 1 ? "" : "s"}`}
+          label={`${shopCount} repair shop${shopCount === 1 ? "" : "s"}`}
           sx={{
             backgroundColor: "rgba(234, 88, 12, 0.95)",
             color: "white",
@@ -108,32 +73,23 @@ function EngineeringShopFinderMap({ shops, userPosition, isPlaceholderLocation, 
 
       <MapContainer
         center={center}
-        zoom={allPositions.length > 0 ? 11 : 6}
+        zoom={positions.length > 0 ? 11 : 6}
         scrollWheelZoom
         zoomControl
         className="w-full h-full"
         style={{ minHeight: "100%" }}
       >
-        {/* Esri World Light Gray Base — free, no API key. See file-header note. */}
         <MapTiles />
-        
+        <MapBounds positions={positions} />
 
-        <MapBounds positions={allPositions} />
+        <NearbyOverlays near={near} radiusKm={radiusKm} userPoint={userPoint} />
+        <StackMarkers stacks={stacks} linkFor={(shop) => `/engineering/shops/${shop.id}`} priceText={() => ""} />
 
-        {userPosition && (
-          <Marker position={userPosition} icon={userMarkerIcon}>
-            <Popup>
-              <strong>{isPlaceholderLocation ? "Estimated location" : "Your location"}</strong>
-            </Popup>
-          </Marker>
-        )}
-
-        {validShops.map((shop) => (
+        {singles.map((shop) => (
           <Marker
             key={shop.id}
             position={[parseFloat(shop.latitude), parseFloat(shop.longitude)]}
-            icon={shopMarkerIcon}
-            eventHandlers={{ click: () => onSelectShop?.(shop.id) }}
+            icon={labelIcon("🔧 Repairs")}
           >
             <Popup maxWidth={340} className="engineering-shop-popup">
               <div className="flex flex-col gap-3 p-1">
